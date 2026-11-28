@@ -1,0 +1,33 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="MAIN" Id="{45b4bab1-5ef6-4038-a1c1-76ecc634eeae}" SpecialFunc="None">
+    <Declaration><![CDATA[//---------------------------------------------------------------------------------------------------------------
+//
+//  HAUD 2026.01.16
+//
+//  - ExternControl
+//
+//    - placeholder programm for specific implementation of machine logic
+//
+//---------------------------------------------------------------------------------------------------------------
+PROGRAM MAIN
+VAR
+	bInit 				          : BOOL;
+  eInit                   : E_PROGRESS := E_PROGRESS.PROGRESS_DONE; // empty right now, so init is done
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[//---------------------------------------------------------------------------------------------------------------
+// VISU POOL
+//  - collect data to display
+//  - set commands to structures
+//---------------------------------------------------------------------------------------------------------------
+VISU_POOL();
+//---------------------------------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------]]></ST>
+    </Implementation>
+    <LineIds Name="MAIN">
+      <LineId Id="11" Count="7" />
+    </LineIds>
+  </POU>
+</TcPlcObject>
