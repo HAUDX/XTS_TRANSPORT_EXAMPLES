@@ -659,16 +659,6 @@ XTS_TRANSPORT_LAYER by Daniel Hauer</Description>
     <PlaceholderReference Include="Tc3_XTS_Utility">
       <DefaultResolution>Tc3_XTS_Utility, * (Beckhoff Automation GmbH)</DefaultResolution>
       <Namespace>Tc3_XTS_Utility</Namespace>
-      <Parameters>
-        <Parameter ListName="TCIOXTSENVIRONMENTPARAMETERLIST">
-          <Key>MAXXTSMOVERSPERXPU</Key>
-          <Value>169</Value>
-        </Parameter>
-        <Parameter ListName="TCIOXTSENVIRONMENTPARAMETERLIST">
-          <Key>MAXXTSNCTBASEUNITINTERFACES</Key>
-          <Value>169</Value>
-        </Parameter>
-      </Parameters>
     </PlaceholderReference>
     <PlaceholderReference Include="VisuDialogs">
       <DefaultResolution>VisuDialogs, * (System)</DefaultResolution>

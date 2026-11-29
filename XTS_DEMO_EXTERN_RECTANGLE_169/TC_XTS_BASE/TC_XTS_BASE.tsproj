@@ -5930,6 +5930,77 @@ and will return to Group State Standby when the situation permits.
 			</ArrayInfo>
 		</DataType>
 		<DataType>
+			<Name GUID="{4E71B856-AD98-A8EA-48A1-CEDFE0C021DB}" AutoDeleteType="true">E_PROGRESS</Name>
+			<Comment><![CDATA[{attribute 'strict'}]]></Comment>
+			<BitSize>16</BitSize>
+			<BaseType GUID="{18071995-0000-0000-0000-000000000005}">UINT</BaseType>
+			<EnumInfo>
+				<Text><![CDATA[PROGRESS_INVALID]]></Text>
+				<Enum>0</Enum>
+				<Comment><![CDATA[ progress has 2 use cases
+ 1. as offset to cyclic interface's state 
+    for the requested command/function
+    e.g. State := <Enum equivalent to eCmd> + E_PROGRESS
+
+ 2. as state feedback (result) from (any) method]]></Comment>
+			</EnumInfo>
+			<EnumInfo>
+				<Text><![CDATA[PROGRESS_NOT_EXIST]]></Text>
+				<Enum>100</Enum>
+			</EnumInfo>
+			<EnumInfo>
+				<Text><![CDATA[PROGRESS_INIT]]></Text>
+				<Enum>1000</Enum>
+			</EnumInfo>
+			<EnumInfo>
+				<Text><![CDATA[PROGRESS_BUSY]]></Text>
+				<Enum>2000</Enum>
+			</EnumInfo>
+			<EnumInfo>
+				<Text><![CDATA[PROGRESS_PREPARE]]></Text>
+				<Enum>3000</Enum>
+			</EnumInfo>
+			<EnumInfo>
+				<Text><![CDATA[PROGRESS_STARTUP]]></Text>
+				<Enum>4000</Enum>
+			</EnumInfo>
+			<EnumInfo>
+				<Text><![CDATA[PROGRESS_CHECK]]></Text>
+				<Enum>5000</Enum>
+			</EnumInfo>
+			<EnumInfo>
+				<Text><![CDATA[PROGRESS_OCCUPIED]]></Text>
+				<Enum>6000</Enum>
+			</EnumInfo>
+			<EnumInfo>
+				<Text><![CDATA[PROGRESS_WORKING]]></Text>
+				<Enum>7000</Enum>
+			</EnumInfo>
+			<EnumInfo>
+				<Text><![CDATA[PROGRESS_STILL_WORKING]]></Text>
+				<Enum>8000</Enum>
+			</EnumInfo>
+			<EnumInfo>
+				<Text><![CDATA[PROGRESS_ERROR]]></Text>
+				<Enum>9000</Enum>
+			</EnumInfo>
+			<EnumInfo>
+				<Text><![CDATA[PROGRESS_DONE]]></Text>
+				<Enum>10000</Enum>
+			</EnumInfo>
+			<Properties>
+				<Property>
+					<Name>generate_implicit_init_function</Name>
+				</Property>
+				<Property>
+					<Name>qualified_only</Name>
+				</Property>
+				<Property>
+					<Name>to_string</Name>
+				</Property>
+			</Properties>
+		</DataType>
+		<DataType>
 			<Name GUID="{5D5C5CD1-1C13-1519-8591-167BF322AE67}" IecBaseType="true" AutoDeleteType="true">ARRAY [1..160] OF ARRAY [1..8] OF BYTE</Name>
 			<BitSize>10240</BitSize>
 			<BaseType GUID="{18071995-0000-0000-0000-000000000001}">BYTE</BaseType>
@@ -5969,7 +6040,7 @@ and will return to Group State Standby when the situation permits.
 			</ArrayInfo>
 		</DataType>
 		<DataType>
-			<Name GUID="{58A4BC7E-8B3A-E7BE-3EC5-BD2C68D52A6D}" AutoDeleteType="true">E_INSTANCE_CMD</Name>
+			<Name GUID="{25FDCCBA-C425-5003-E4DB-768CD70B5EC6}" AutoDeleteType="true">E_INSTANCE_CMD</Name>
 			<BitSize>16</BitSize>
 			<BaseType GUID="{18071995-0000-0000-0000-000000000005}">UINT</BaseType>
 			<EnumInfo>
@@ -6006,6 +6077,9 @@ and will return to Group State Standby when the situation permits.
 			</EnumInfo>
 			<Properties>
 				<Property>
+					<Name>generate_implicit_init_function</Name>
+				</Property>
+				<Property>
 					<Name>qualified_only</Name>
 				</Property>
 				<Property>
@@ -6013,9 +6087,6 @@ and will return to Group State Standby when the situation permits.
 				</Property>
 				<Property>
 					<Name>strict</Name>
-				</Property>
-				<Property>
-					<Name>generate_implicit_init_function</Name>
 				</Property>
 			</Properties>
 		</DataType>
@@ -348201,7 +348272,7 @@ and will return to Group State Standby when the situation permits.
 				</Instance>
 			</Project>
 			<Project GUID="{00BE0468-0531-4D3C-A850-75BC3062D9F6}" Name="ExternControl" PrjFilePath="ExternControl\ExternControl.plcproj" TmcFilePath="ExternControl\ExternControl.tmc" CompilerDefines="WIN" ReloadTmc="true" AmsPort="852" FileArchiveSettings="#x000e" SymbolicMapping="true">
-				<Instance Id="#x08502040" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{3C9A56A4-7547-CE2C-64B1-99E4917A3C49}" TmcPath="ExternControl\ExternControl.tmc">
+				<Instance Id="#x08502040" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{E2DF6BB4-5CBC-C3F5-65D6-60FD74E5F82C}" TmcPath="ExternControl\ExternControl.tmc">
 					<Name>ExternControl Instance</Name>
 					<CLSID ClassFactory="TcPlc30">{08500001-0000-0000-F000-000000000064}</CLSID>
 					<Vars VarGrpType="2" AreaNo="1">
@@ -348209,7 +348280,7 @@ and will return to Group State Standby when the situation permits.
 						<Var>
 							<Name>MAIN_APP.eInit</Name>
 							<Comment><![CDATA[ local startup transmitted to TowerControl]]></Comment>
-							<Type GUID="{E5B4B710-2AC3-1039-86D5-33777854E02B}">E_PROGRESS</Type>
+							<Type GUID="{4E71B856-AD98-A8EA-48A1-CEDFE0C021DB}">E_PROGRESS</Type>
 						</Var>
 						<Var>
 							<Name>MAPPING_XTS_out.TransportControl.byCtrl</Name>
@@ -348265,7 +348336,7 @@ and will return to Group State Standby when the situation permits.
 						<Var>
 							<Name>MAIN_APP.eInitXtsTransport</Name>
 							<Comment><![CDATA[ initialization from XtsTransport PLC]]></Comment>
-							<Type GUID="{E5B4B710-2AC3-1039-86D5-33777854E02B}">E_PROGRESS</Type>
+							<Type GUID="{4E71B856-AD98-A8EA-48A1-CEDFE0C021DB}">E_PROGRESS</Type>
 						</Var>
 					</Vars>
 					<UnrestoredVarLinks ImportTime="2026-11-03T13:35:19">
@@ -348298,7 +348369,7 @@ and will return to Group State Standby when the situation permits.
 				</Instance>
 			</Project>
 			<Project GUID="{6D569018-A503-40F6-AB32-DE4D6AD91487}" Name="XtsTransport" PrjFilePath="XtsTransport\XtsTransport.plcproj" TmcFilePath="XtsTransport\XtsTransport.tmc" CompilerDefines="STATION_MAP, MOVER_SELECTOR, WIN" ReloadTmc="true" AmsPort="853" FileArchiveSettings="#x000e" SymbolicMapping="true">
-				<Instance Id="#x08502080" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{17D573D4-D000-81C2-24FD-721F1060A86D}" TmcPath="XtsTransport\XtsTransport.tmc">
+				<Instance Id="#x08502080" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{9D0D6026-F2A6-015F-ACEF-822BB82D7187}" TmcPath="XtsTransport\XtsTransport.tmc">
 					<Name>XtsTransport Instance</Name>
 					<CLSID ClassFactory="TcPlc30">{08500001-0000-0000-F000-000000000064}</CLSID>
 					<Vars VarGrpType="2" AreaNo="1">
@@ -348306,7 +348377,7 @@ and will return to Group State Standby when the situation permits.
 						<Var>
 							<Name>MAIN_APP.eInit</Name>
 							<Comment><![CDATA[ startup state machine after MAIN is initialized]]></Comment>
-							<Type GUID="{E5B4B710-2AC3-1039-86D5-33777854E02B}">E_PROGRESS</Type>
+							<Type GUID="{4E71B856-AD98-A8EA-48A1-CEDFE0C021DB}">E_PROGRESS</Type>
 						</Var>
 						<Var>
 							<Name>MAPPING_XTS_out.MoverState.byState</Name>
@@ -349030,7 +349101,7 @@ and will return to Group State Standby when the situation permits.
 						<Var>
 							<Name>MAIN_APP.eInitForce</Name>
 							<Comment><![CDATA[ manual trigger for reinitialisation OnChange of E_INSTANCE_CMD.INIT]]></Comment>
-							<Type GUID="{58A4BC7E-8B3A-E7BE-3EC5-BD2C68D52A6D}">E_INSTANCE_CMD</Type>
+							<Type GUID="{25FDCCBA-C425-5003-E4DB-768CD70B5EC6}">E_INSTANCE_CMD</Type>
 						</Var>
 						<Var>
 							<Name>GVL_XTS.CaGroupRef.NcToPlc</Name>

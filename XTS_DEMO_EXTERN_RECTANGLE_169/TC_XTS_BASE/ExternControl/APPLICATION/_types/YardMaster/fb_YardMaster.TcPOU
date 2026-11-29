@@ -231,6 +231,7 @@ OF
 
     IF (_XtsTransportState.State > E_PROGRESS.PROGRESS_ERROR)
     THEN
+      _XtsTransportCtrl.Cmd               := E_XTS_TRANSPORT_CTRL.CMD_NULL;
       _eState                             := E_PROGRESS.PROGRESS_PREPARE;
     END_IF
   //---------------------------------------------------------------------------------------------------------------
@@ -249,7 +250,8 @@ OF
 
     IF (_XtsTransportState.State = E_XTS_TRANSPORT_STATE.TRANSPORT_GROUP_CLEAR + E_PROGRESS.PROGRESS_ERROR)
     THEN
-      _eState                             := E_PROGRESS.PROGRESS_PREPARE;
+      _XtsTransportCtrl.Cmd               := E_XTS_TRANSPORT_CTRL.CMD_NULL;
+      //_eState                             := E_PROGRESS.PROGRESS_PREPARE;
 
     ELSIF (_XtsTransportState.State = E_XTS_TRANSPORT_STATE.TRANSPORT_GROUP_CLEAR + E_PROGRESS.PROGRESS_DONE)
     THEN 
@@ -963,7 +965,11 @@ END_VAR
     <LineIds Name="fb_YardMaster.Clear">
       <LineId Id="1" Count="19" />
       <LineId Id="95" Count="0" />
-      <LineId Id="21" Count="45" />
+      <LineId Id="21" Count="18" />
+      <LineId Id="109" Count="0" />
+      <LineId Id="40" Count="17" />
+      <LineId Id="108" Count="0" />
+      <LineId Id="58" Count="8" />
       <LineId Id="96" Count="0" />
       <LineId Id="67" Count="3" />
       <LineId Id="97" Count="0" />
