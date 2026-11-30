@@ -46,6 +46,12 @@ END_VAR
       <Declaration><![CDATA[METHOD Cycle : e_progress // cyclic call for checking XtsStation state masks and command input from process
 ]]></Declaration>
     </Method>
+    <Method Name="GetFirstMoverInRange" Id="{7e7a1028-55d3-41d6-9c78-81c1e81ae0cf}">
+      <Declaration><![CDATA[METHOD GetFirstMoverInRange : ST_STATION_STATE // mover in station info
+VAR_INPUT
+  nStation            : UINT;   // index of GVL_XTS.StationState[nStation]
+END_VAR]]></Declaration>
+    </Method>
     <Method Name="GetMoverInStation" Id="{3350c3bf-f36d-4f29-991c-4c10f93be4db}">
       <Declaration><![CDATA[METHOD GetMoverInStation : ST_MOVER_INFO // mover in station info
 VAR_INPUT

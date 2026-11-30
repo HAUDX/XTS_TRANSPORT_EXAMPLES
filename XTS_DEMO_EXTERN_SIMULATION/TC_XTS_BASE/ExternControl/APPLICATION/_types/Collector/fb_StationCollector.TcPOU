@@ -71,7 +71,7 @@ VAR
   _nStationQueue              : ARRAY[1..SIZEOF(T_PROCESS)*8] OF UINT; // single queues from sub stations
   _nProcessQueue              : UINT; // sum of all sub station queues
 
-  _AllStationMoverPerMinute   : UINT;
+  _AllStationMoverPerMinute   : UDINT;
   _tonPartsPerMinute          : Tc2_Standard.TON;
 
   _nMoverCountTotal           : UDINT;
@@ -246,6 +246,40 @@ Check                 := TRUE;
 ]]></ST>
       </Implementation>
     </Method>
+    <Method Name="GetFirstMoverInRange" Id="{f482e001-ec94-4d6d-ae77-c478a2a8b9ff}">
+      <Declaration><![CDATA[METHOD GetFirstMoverInRange : ST_STATION_STATE // mover in station info
+VAR_INPUT
+  nStation            : UINT;   // index of GVL_XTS.StationState[nStation]
+END_VAR
+VAR
+  _idx : UINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT Check() THEN RETURN; END_IF
+
+IF NOT (nStation > 0) OR
+   NOT (nStation < MAX_STATION+1)
+THEN
+  RETURN;
+ELSE
+  IF NOT (_stStationState[nStation].nMoverId > 0)
+  THEN
+    FOR _idx := _nStationFirst TO _nStationLast
+    DO
+      IF (_stStationState[_idx].nMoverId > 0)
+      THEN
+        GetFirstMoverInRange       := _stStationState[_idx];
+        RETURN;
+      END_IF
+    END_FOR
+  ELSE
+    GetFirstMoverInRange           := _stStationState[nStation];
+  END_IF
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
     <Method Name="GetMoverInStation" Id="{4b76e008-5398-4da7-812c-fea48c4582fc}">
       <Declaration><![CDATA[METHOD GetMoverInStation : ST_MOVER_INFO // mover in station info
 VAR_INPUT
@@ -347,16 +381,16 @@ VAR_INST
 
   _nMoverPerMinute,
   _nMoverCount,
-  _nMoverCountOld       : ARRAY[1..MAX_STATION]  OF UINT;
+  _nMoverCountOld       : ARRAY[1..MAX_STATION]  OF UDINT;
 
   _nMoverCountEnter,
-  _nMoverCountEnterOld  : ARRAY[1..MAX_STATION]  OF UINT;
+  _nMoverCountEnterOld  : ARRAY[1..MAX_STATION]  OF UDINT;
 
   _nMoverCountStart,
-  _nMoverCountStartOld  : ARRAY[1..MAX_STATION]  OF UINT;
+  _nMoverCountStartOld  : ARRAY[1..MAX_STATION]  OF UDINT;
 
 
-  _interAllStationsCounter    : UINT;
+  _interAllStationsCounter    : UDINT;
 END_VAR
 ]]></Declaration>
       <Implementation>
@@ -552,7 +586,7 @@ IF _tonPartsperMinute.q
 THEN
   _tonPartsperMinute(IN:=FALSE);
 
-  IF (_MessageLevel > E_MessageType.eMessageError)
+  IF (_MessageLevel > E_MessageType.eMessageEmpty)
   THEN
     _stMsg.eType            := E_MessageType.eMessageBatch;
     _stMsg.eDevice          := e_Device.MetricsXts + TO_UINT(_nProcessId);
@@ -673,7 +707,7 @@ To_T_Process      := wtmp;]]></ST>
       </Implementation>
     </Method>
     <LineIds Name="fb_StationCollector">
-      <LineId Id="2" Count="0" />
+      <LineId Id="1" Count="0" />
     </LineIds>
     <LineIds Name="fb_StationCollector.BitDel">
       <LineId Id="1" Count="4" />
@@ -688,21 +722,10 @@ To_T_Process      := wtmp;]]></ST>
       <LineId Id="1" Count="11" />
     </LineIds>
     <LineIds Name="fb_StationCollector.Check">
-      <LineId Id="1" Count="0" />
-      <LineId Id="57" Count="1" />
-      <LineId Id="2" Count="2" />
-      <LineId Id="62" Count="0" />
-      <LineId Id="60" Count="0" />
-      <LineId Id="63" Count="1" />
-      <LineId Id="67" Count="4" />
-      <LineId Id="65" Count="0" />
-      <LineId Id="5" Count="2" />
-      <LineId Id="72" Count="2" />
-      <LineId Id="8" Count="11" />
-      <LineId Id="75" Count="2" />
-      <LineId Id="20" Count="11" />
-      <LineId Id="78" Count="2" />
-      <LineId Id="32" Count="24" />
+      <LineId Id="1" Count="76" />
+    </LineIds>
+    <LineIds Name="fb_StationCollector.GetFirstMoverInRange">
+      <LineId Id="1" Count="21" />
     </LineIds>
     <LineIds Name="fb_StationCollector.GetMoverInStation">
       <LineId Id="1" Count="14" />

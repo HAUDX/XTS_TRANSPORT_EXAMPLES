@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1">
-  <DUT Name="e_Device" Id="{49a45510-69de-498f-90ba-4acc553bb3f6}">
+  <DUT Name="e_Device" Id="{8e489d4c-9add-4094-acdd-1f14f5323cf1}">
     <Declaration><![CDATA[{attribute 'to_string'}
 TYPE e_Device :
 (
@@ -45,6 +45,7 @@ TYPE e_Device :
   ProcessListCtrl   := 21000,
   TicketListCtrl    := 22000,
   Conductor         := 23000,
+  YardMaster        := 24000,
 
   Application       := 30000,   // entries from application are written into dedicated txt file.
 

@@ -26,13 +26,13 @@
       <SubType>Code</SubType>
       <LinkAlways>true</LinkAlways>
     </Compile>
+    <Compile Include="APPLICATION\Instances\fb_DistributorByQueue.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Include="APPLICATION\Instances\fb_DistributorByTicket.TcPOU">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="APPLICATION\Instances\fb_ProcessByTicket.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="APPLICATION\Instances\fb_DistributorByQueue.TcPOU">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="APPLICATION\MAIN_APP.TcPOU">
@@ -41,9 +41,6 @@
     <Compile Include="APPLICATION\MAIN_APPLICATION.TcVIS">
       <SubType>Code</SubType>
       <DependentUpon>Visualization Manager.TcVMO</DependentUpon>
-    </Compile>
-    <Compile Include="APPLICATION\StationParameter_28000_1.TcPOU">
-      <SubType>Code</SubType>
     </Compile>
     <Compile Include="APPLICATION\VISU_POOL.TcPOU">
       <SubType>Code</SubType>
@@ -560,11 +557,6 @@
     <PlaceholderResolution Include="System_VisuElemBase">
       <Resolution>VisuElemBase, * (System)</Resolution>
     </PlaceholderResolution>
-  </ItemGroup>
-  <ItemGroup>
-    <SubObject Include="MAIN_APP.Init">
-      <ExcludeFromBuild>true</ExcludeFromBuild>
-    </SubObject>
   </ItemGroup>
   <ProjectExtensions>
     <PlcProjectOptions>

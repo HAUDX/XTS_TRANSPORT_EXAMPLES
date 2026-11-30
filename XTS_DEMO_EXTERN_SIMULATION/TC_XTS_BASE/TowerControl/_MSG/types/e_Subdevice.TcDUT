@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1">
-  <DUT Name="e_Subdevice" Id="{258bcf05-dc60-49b7-a982-75d223c5dd1d}">
+  <DUT Name="e_Subdevice" Id="{5f5ca3fe-8180-429e-97f9-6bb29a0d7412}">
     <Declaration><![CDATA[{attribute 'strict'}
 {attribute 'to_string'}
 TYPE e_Subdevice :
@@ -197,6 +197,7 @@ TYPE e_Subdevice :
   Instance_DistributorByQueue,
   Instance_DistributorByTicket,
   Instance_ProcessByTicket,
+  Instance_TicketConductor,
 
   Ticket_LinkedList_Ctrl        := 12100,
   Ticket_LinkedList_Com_Init,
