@@ -414,7 +414,7 @@ DO
   OF
     //-----------------------------------------------------------------------------
     E_STATION_TYPE.STATION_PROCESS:
-      GVL_XTS.Station[nStation].MessageLevel    := GVL_MSG_XTS.MessageLevelStations[nStation] := E_MessageType.eMessageEmpty;
+      GVL_XTS.Station[nStation].MessageLevel    := GVL_MSG_XTS.MessageLevelStations[nStation] := E_MessageType.eMessageError;
 
       GVL_XTS.Station[nStation].StationId       := nStation;  // Know Thyself!
 
@@ -579,7 +579,8 @@ OF
     OF
       E_PROGRESS.PROGRESS_INVALID,
       E_PROGRESS.PROGRESS_DONE:
-        IF (GVL_MSG_XTS.MessageTransportIndex > GVL_MSG_XTS.MAX_MESSAGE/100) OR
+(*
+        IF (GVL_MSG_XTS.MessageTransportIndex > GVL_MSG_XTS.MAX_MESSAGE/10) OR
            (GVL_MSG_XTS.MessageTransportError > 0)
         THEN
           GVL_MSG_XTS.TransportMessageCtrl.Cmd      := E_MESSAGE_CTRL.MSG_CTRL_WRITE;
@@ -590,6 +591,8 @@ OF
             GVL_MSG_XTS.TransportMessageCtrl.Cmd    := E_MESSAGE_CTRL.MSG_CTRL_WRITE;
           END_IF
         END_IF
+*)
+            GVL_MSG_XTS.TransportMessageCtrl.Cmd    := E_MESSAGE_CTRL.MSG_CTRL_IDLE;
     END_CASE
 
   E_MESSAGE_STATE.MSG_STATE_WRITE:
@@ -782,7 +785,12 @@ tStationSelectedQueue                 := GVL_XTS.StationQueue[nStationSelected];
       <LineId Id="462" Count="0" />
       <LineId Id="67" Count="121" />
       <LineId Id="465" Count="0" />
-      <LineId Id="189" Count="198" />
+      <LineId Id="189" Count="172" />
+      <LineId Id="466" Count="0" />
+      <LineId Id="362" Count="10" />
+      <LineId Id="470" Count="0" />
+      <LineId Id="469" Count="0" />
+      <LineId Id="373" Count="14" />
       <LineId Id="464" Count="0" />
       <LineId Id="388" Count="57" />
       <LineId Id="463" Count="0" />

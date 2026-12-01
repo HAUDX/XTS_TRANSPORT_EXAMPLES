@@ -187,7 +187,6 @@ OF
       E_PROGRESS.PROGRESS_INIT:
         _eStateProgress                       := E_PROGRESS.PROGRESS_BUSY;
         _stCollectorCtrl.ActivateStation      := 0;
-        _stCollectorCtrl.NestMask             := 1;
         
     // E_INSTANCE_STATE.DISABLED:
     //-------------------------------------------------------------------------
@@ -439,6 +438,7 @@ OF
         _nTargetIndex[1]                      := TO_USINT(_nTargetStationLast);
         // write Xts target onto CollectorInterface
         _ItfProcessCollector[_nProcess].TargetIndex := _nTargetIndex;
+        _ItfProcessCollector[_nProcess].TargetMask  := _wTargetMask;
   
         IF (_MessageLevel > E_MessageType.eMessageError)
         THEN
@@ -649,7 +649,10 @@ END_VAR
       </Set>
     </Property>
     <LineIds Name="fb_DistributorByQueue">
-      <LineId Id="1508" Count="467" />
+      <LineId Id="1508" Count="132" />
+      <LineId Id="1642" Count="250" />
+      <LineId Id="2073" Count="0" />
+      <LineId Id="1893" Count="82" />
       <LineId Id="2032" Count="14" />
       <LineId Id="2054" Count="12" />
       <LineId Id="2069" Count="2" />

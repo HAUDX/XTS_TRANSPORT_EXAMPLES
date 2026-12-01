@@ -32,6 +32,8 @@ VAR_INPUT
   Start         : BOOL;           // Back to the front
   DwellTime     : TIME;           // Sounding of the clock that ticks
   StationMask   : T_PROCESS;      // molded day by day
+  {attribute 'displaymode':='bin'}
+  NestMask      : BYTE;
 END_VAR
 VAR
   // process index
@@ -42,6 +44,7 @@ VAR
   _stInstanceCtrl         : REFERENCE TO ARRAY[1..MAX_PROCESS] OF ST_INSTANCE_CTRL;
   _stInstanceState        : REFERENCE TO ARRAY[1..MAX_PROCESS] OF ST_INSTANCE_STATE;
 
+  {attribute 'displaymode':='bin'}
   _wActivateStation       : T_PROCESS;
   _stProcessData          : ST_PROCESS_DATA;
 
@@ -55,6 +58,8 @@ VAR
   _nTicketCountLimit      : UDINT;  // if <> 0 --> limit is active
 
   _tdx                    : UINT;
+  {attribute 'displaymode':='bin'}
+  _wNestMaskTarget        : BYTE;
 END_VAR
 ]]></Declaration>
     <Implementation>
@@ -84,6 +89,7 @@ CASE _nState OF
           memset(ADR(_stProcessData), 0, SIZEOF(_stProcessData));
           _nState                             := 20;
           _wActivateStation                   := StationMask; // this one is important, must be double checked before sending
+          _wNestMaskTarget                    := NestMask;
         END_IF
 
       E_INSTANCE_STATE.ENABLED:
@@ -127,6 +133,7 @@ CASE _nState OF
               memset(ADR(_stProcessData), 0, SIZEOF(_stProcessData));
               _nState                         := 30;
               _wActivateStation               := StationMask; // this one is important, must be double checked before sending
+              _wNestMaskTarget                := NestMask;
             END_IF
         END_CASE
     END_CASE
@@ -143,14 +150,20 @@ END_CASE
 CASE _nState OF
 
   100:
+    IF (_nTicketCount MOD 7 = 0)
+    THEN
+      _stProcessData.NestMask   := 2#10101;
+    ELSE
+      _stProcessData.NestMask   := _wNestMaskTarget;
+    END_IF
     //-----------------------------------------------------------------------------  
     // the tickets
     //-----------------------------------------------------------------------------
     // first send the ticket to the Distributor
     _WriteResult                          := _ItfTicketList.AddTailValue(_stProcessData);
     // second write the ticket for the Process
-    _stProcessData.nProcessId             := _nProcessConnect;
-    _stProcessData.nTargetId              := _nProcessConnectTarget;
+    _stProcessData.ProcessId             := _nProcessConnect;
+    _stProcessData.TargetId              := _nProcessConnectTarget;
     // third send the ticket to the Process
     _WriteResult                          := _ItfTicketList.AddTailValue(_stProcessData);
     //-----------------------------------------------------------------------------
@@ -313,14 +326,14 @@ END_VAR
 ]]></Declaration>
       <Implementation>
         <ST><![CDATA[// transfer station mask only in the range possible to handle in connected process (StationCount)
-_stProcessData.nProcessId                 := _nProcess;
-_stProcessData.nTargetId                  := _nProcessConnect;
+_stProcessData.ProcessId                 := _nProcess;
+_stProcessData.TargetId                  := _nProcessConnect;
 
 FOR _tdx := 1 TO _stInstanceState[_nProcessConnect].StationCount
 DO
   IF (BitGet(_wActivateStation, _tdx-1))
   THEN
-    _stProcessData.wTarget                := BitSet(_stProcessData.wTarget, _tdx-1);
+    _stProcessData.Target                := BitSet(_stProcessData.Target, _tdx-1);
   END_IF      
 END_FOR
 
@@ -329,7 +342,9 @@ TruncMask := TRUE;]]></ST>
     </Method>
     <LineIds Name="fb_DisposableHeros">
       <LineId Id="115" Count="0" />
-      <LineId Id="2" Count="30" />
+      <LineId Id="2" Count="24" />
+      <LineId Id="130" Count="0" />
+      <LineId Id="27" Count="5" />
       <LineId Id="117" Count="1" />
       <LineId Id="116" Count="0" />
       <LineId Id="33" Count="6" />
@@ -337,7 +352,13 @@ TruncMask := TRUE;]]></ST>
       <LineId Id="123" Count="4" />
       <LineId Id="44" Count="1" />
       <LineId Id="52" Count="0" />
-      <LineId Id="54" Count="60" />
+      <LineId Id="54" Count="15" />
+      <LineId Id="129" Count="0" />
+      <LineId Id="70" Count="15" />
+      <LineId Id="131" Count="3" />
+      <LineId Id="128" Count="0" />
+      <LineId Id="135" Count="0" />
+      <LineId Id="86" Count="28" />
     </LineIds>
     <LineIds Name="fb_DisposableHeros.BitGet">
       <LineId Id="1" Count="5" />

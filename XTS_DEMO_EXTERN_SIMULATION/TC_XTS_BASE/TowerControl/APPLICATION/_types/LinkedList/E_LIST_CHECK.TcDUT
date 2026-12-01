@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1">
-  <DUT Name="E_LIST_CHECK" Id="{00587327-a262-4a76-a1f3-f834a40e2eda}">
+  <DUT Name="E_LIST_CHECK" Id="{7182120a-d2f7-49f0-89e0-49c02eabe835}">
     <Declaration><![CDATA[{attribute 'qualified_only'}
 {attribute 'strict'}
 {attribute 'to_string'}
@@ -11,6 +11,7 @@ TYPE E_LIST_CHECK :
   REFERENCE_STATE_INVALID,
   REFERENCE_DATA_INPUT_INVALID,
   REFERENCE_DATA_OUTPUT_INVALID,
+  LIST_ITF_INVALID,
 
   CHECK_DONE              := 10000
 );

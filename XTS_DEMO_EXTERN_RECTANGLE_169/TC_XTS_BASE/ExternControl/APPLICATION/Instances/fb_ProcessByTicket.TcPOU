@@ -211,7 +211,6 @@ OF
         memset(ADR(_stListResult), 0, SIZEOF(_stListResult));
 
         _stCollectorCtrl.ActivateStation      := 0;
-        _stCollectorCtrl.NestMask             := 1;
 
         _nPrc                                 := _nProcess;
         _nTargetInfeed                        := _nProcessTargetInfeed;
@@ -366,6 +365,7 @@ OF
         ELSE
           // update target data with ticket data
           _nTargetOutfeed                     := _stProcessData.nTargetId;
+          _wTargetMask                        := _stProcessData.NestMask;
           _nTargetStationLast                 := _ItfProcessCollector[_nTargetOutfeed].StationLast;
           _nTargetStationFirst                := _ItfProcessCollector[_nTargetOutfeed].StationFirst;
 
@@ -665,6 +665,7 @@ OF
         _nTargetIndex[1+_idx-_ItfProcessCollector[_nPrc].StationFirst]  := TO_USINT(_ItfProcessCollector[_nTargetOutfeed].StationLast);
   
         _ItfProcessCollector[_nPrc].TargetIndex := _nTargetIndex; // write Xts target onto my ProcessCollector interface
+        _ItfProcessCollector[_nPrc].TargetMask  := _wTargetMask;
       END_FOR
     END_CASE
     //-------------------------------------------------------------------------
@@ -828,9 +829,12 @@ END_VAR
       <LineId Id="664" Count="0" />
       <LineId Id="2" Count="29" />
       <LineId Id="710" Count="3" />
-      <LineId Id="32" Count="222" />
+      <LineId Id="32" Count="82" />
+      <LineId Id="116" Count="138" />
       <LineId Id="673" Count="0" />
-      <LineId Id="255" Count="15" />
+      <LineId Id="255" Count="13" />
+      <LineId Id="751" Count="0" />
+      <LineId Id="269" Count="1" />
       <LineId Id="674" Count="1" />
       <LineId Id="271" Count="65" />
       <LineId Id="750" Count="0" />
@@ -840,7 +844,9 @@ END_VAR
       <LineId Id="735" Count="14" />
       <LineId Id="734" Count="0" />
       <LineId Id="732" Count="0" />
-      <LineId Id="358" Count="246" />
+      <LineId Id="358" Count="187" />
+      <LineId Id="752" Count="0" />
+      <LineId Id="546" Count="58" />
       <LineId Id="607" Count="0" />
       <LineId Id="630" Count="24" />
       <LineId Id="665" Count="7" />

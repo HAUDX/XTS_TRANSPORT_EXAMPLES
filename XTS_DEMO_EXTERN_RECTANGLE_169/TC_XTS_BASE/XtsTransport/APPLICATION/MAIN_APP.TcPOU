@@ -29,6 +29,9 @@ VAR
   rDefaultVeloMin,
   rDefaultAccDec,
   rDefaultJerk          : REAL;            // hardcoded dyn constraints for this example!
+
+  nVariant              : UINT := 1;
+  nVariantOld           : uint;
 END_VAR
 ]]></Declaration>
     <Implementation>
@@ -79,7 +82,7 @@ OF
       rDefaultGap                             :=      78.0;
       rDefaultVeloMin                         :=   1_500.0;
       rDefaultAccDec                          :=  12_500.0;
-      rDefaultJerk                            := 100_000.0;
+      rDefaultJerk                            := 350_000.0;
 
       //StationParameterExample();
       StationParameter_28000_1();
@@ -129,6 +132,25 @@ GVL_APPLICATION.StationConfig.StationParameter:= ADR(GVL_XTS.StationParameter);
 GVL_APPLICATION.StationConfig();        // call xml configuration
 //-----------------------------------------------------------------------------
 //-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+// inline parameter switch test
+//-----------------------------------------------------------------------------
+IF (nVariant <> nVariantOld)
+THEN
+  CASE nVariant
+  OF
+    1:
+    StationParameter_28000_1();
+    2:
+    StationParameter_28000_2();
+  ELSE
+    StationParameter_28000_1();
+  END_CASE
+  nVariantOld                                 := nVariant;
+END_IF
+//-----------------------------------------------------------------------------
+// inline parameter switch test
+//-----------------------------------------------------------------------------
 ]]></ST>
     </Implementation>
     <LineIds Name="MAIN_APP">
@@ -160,6 +182,13 @@ GVL_APPLICATION.StationConfig();        // call xml configuration
       <LineId Id="565" Count="0" />
       <LineId Id="598" Count="4" />
       <LineId Id="567" Count="25" />
+      <LineId Id="655" Count="7" />
+      <LineId Id="670" Count="0" />
+      <LineId Id="669" Count="0" />
+      <LineId Id="672" Count="0" />
+      <LineId Id="671" Count="0" />
+      <LineId Id="673" Count="0" />
+      <LineId Id="663" Count="5" />
       <LineId Id="506" Count="0" />
     </LineIds>
   </POU>

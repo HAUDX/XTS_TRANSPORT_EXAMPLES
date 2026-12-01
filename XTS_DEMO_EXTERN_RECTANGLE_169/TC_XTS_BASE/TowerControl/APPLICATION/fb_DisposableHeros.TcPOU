@@ -44,6 +44,9 @@ VAR
 
   {attribute 'displaymode':='bin'}
   _wActivateStation       : T_PROCESS;
+  {attribute 'displaymode':='bin'}
+  _wNestMask              : BYTE;
+
   _stProcessData          : ST_PROCESS_DATA;
 
   _ItfTicketList          : I_Process_LinkedList;
@@ -154,9 +157,12 @@ OF
   30:
     IF NOT (_bRandomize)
     THEN
+      // the strict, static order
       _nState                                 := 100;
       TruncMask();
+      _stProcessData.NestMask := _wNestMask   := 2#1111;
     ELSE
+      // you want the bitmasks to be out of order?
       _nState                                 :=  90;
       _eResult                                := ListData(FALSE);
     END_IF
@@ -164,9 +170,11 @@ END_CASE
 CASE _nState 
 OF
   90:
+    // You are out of oder!
     _eResult                                  := ListData(TRUE);
     IF (_eResult = E_PROGRESS.PROGRESS_DONE)
     THEN
+      // The whole court room is out of order!
       _nState                                 := 100;
       TruncMask();
     END_IF
@@ -176,12 +184,14 @@ OF
  100:
   IF NOT (_stProcessData.wTarget > 0)
   THEN
+    // Pulling your strings, justice is done!
     _nMaskZeroCount                           := _nMaskZeroCount + 1;
     _nTicketCount                             := _nTicketCount + 1;
     _nState                                   := 30;
   ELSE
     IF (_ItfTicketList.Free > 1)
     THEN
+      // Justice is lost, justice is raped, justice is gone
       _nState                                 := 101;
     END_IF
   END_IF
@@ -192,11 +202,16 @@ OF
     //-----------------------------------------------------------------------------  
     // the tickets
     //-----------------------------------------------------------------------------
+    //  Seeking no truth, winning is all
+    //-----------------------------------------------------------------------------
     // first send the ticket to the Distributor
     _WriteResult                          := _ItfTicketList.AddTailValue(_stProcessData);
     // second write the ticket for the Process
     _stProcessData.nProcessId             := _nProcessConnect;
     _stProcessData.nTargetId              := _nProcessConnectTarget;
+    //-----------------------------------------------------------------------------
+    //  Find it so grim, so true, so real
+    //-----------------------------------------------------------------------------
     // third send the ticket to the Process
     _WriteResult                          := _ItfTicketList.AddTailValue(_stProcessData);
     //-----------------------------------------------------------------------------
@@ -209,6 +224,7 @@ OF
   1000:
     IF NOT (_nTicketCountLimit > 0)
     THEN
+      // so grim, so true, so real
       _nState                             := 0;
     ELSE
       IF (_nTicketCount < _nTicketCountLimit)
@@ -696,34 +712,50 @@ END_IF
       <LineId Id="160" Count="0" />
       <LineId Id="75" Count="4" />
       <LineId Id="116" Count="1" />
+      <LineId Id="168" Count="0" />
       <LineId Id="80" Count="1" />
+      <LineId Id="186" Count="0" />
       <LineId Id="119" Count="0" />
+      <LineId Id="169" Count="0" />
       <LineId Id="121" Count="0" />
       <LineId Id="120" Count="0" />
       <LineId Id="118" Count="0" />
       <LineId Id="122" Count="1" />
       <LineId Id="159" Count="0" />
       <LineId Id="125" Count="0" />
+      <LineId Id="170" Count="0" />
       <LineId Id="127" Count="0" />
       <LineId Id="126" Count="0" />
-      <LineId Id="128" Count="1" />
+      <LineId Id="128" Count="0" />
+      <LineId Id="171" Count="0" />
+      <LineId Id="129" Count="0" />
       <LineId Id="147" Count="0" />
       <LineId Id="130" Count="0" />
       <LineId Id="148" Count="1" />
       <LineId Id="158" Count="0" />
       <LineId Id="151" Count="2" />
+      <LineId Id="173" Count="0" />
       <LineId Id="167" Count="0" />
       <LineId Id="166" Count="0" />
       <LineId Id="154" Count="1" />
       <LineId Id="163" Count="1" />
+      <LineId Id="175" Count="0" />
       <LineId Id="157" Count="0" />
       <LineId Id="165" Count="0" />
       <LineId Id="156" Count="0" />
       <LineId Id="82" Count="1" />
       <LineId Id="161" Count="0" />
-      <LineId Id="85" Count="16" />
+      <LineId Id="85" Count="3" />
+      <LineId Id="179" Count="0" />
+      <LineId Id="184" Count="0" />
+      <LineId Id="89" Count="4" />
+      <LineId Id="183" Count="0" />
+      <LineId Id="181" Count="1" />
+      <LineId Id="94" Count="7" />
       <LineId Id="162" Count="0" />
-      <LineId Id="103" Count="11" />
+      <LineId Id="103" Count="2" />
+      <LineId Id="178" Count="0" />
+      <LineId Id="106" Count="8" />
     </LineIds>
     <LineIds Name="fb_DisposableHeros.BitGet">
       <LineId Id="1" Count="5" />

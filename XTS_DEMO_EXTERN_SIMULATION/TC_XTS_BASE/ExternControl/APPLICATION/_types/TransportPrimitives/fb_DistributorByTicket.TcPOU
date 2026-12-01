@@ -189,7 +189,6 @@ OF
         memset(ADR(_stListResult), 0, SIZEOF(_stListResult));
 
         _stCollectorCtrl.ActivateStation      := 0; // clear activation mask of my process
-        _stCollectorCtrl.NestMask             := 1; // my process target has one nest
 
         _nPrc                                 := _nProcess;
         _nTarget                              := _nProcessTarget;
@@ -266,13 +265,13 @@ OF
               _stMsg.iErrorNumber             := _nPrc;
               _stMsg.sText                    := concat(TO_STRING(_eStateInstance), ': ');
               _stMsg.sText                    := concat(_stMsg.sText, '_ListResult.stData.wTarget: ');
-              _stMsg.sText                    := concat(_stMsg.sText, _ItfProcessCollector[_nPrc].BitsToString(_stListResult.stData.wTarget));
+              _stMsg.sText                    := concat(_stMsg.sText, _ItfProcessCollector[_nPrc].BitsToString(_stListResult.stData.Target));
               f_MessageSet(_stMsg);
             END_IF
 
             _stProcessData                    := _stListResult.stData;  // list result contains data for target process
 
-            IF (_stProcessData.wTarget > 0)
+            IF (_stProcessData.Target > 0)
             THEN
               _eStateProgress                 := E_PROGRESS.PROGRESS_CHECK;
 
@@ -290,14 +289,14 @@ OF
             END_IF
 
             // check target mask for entries
-            IF NOT (_stProcessData.wTarget > 0)
+            IF NOT (_stProcessData.Target > 0)
             THEN
               _stMsg.eType                    := E_MessageType.eMessageWarning;
               _stMsg.eSubdevice               := e_Subdevice.Instance_DistributorByTicket;
               _stMsg.iErrorNumber             := 666;
               _stMsg.sText                    := concat(TO_STRING(_eStateInstance), ': ');
               _stMsg.sText                    := concat(_stMsg.sText, '_ProcessData.wTarget: ');
-              _stMsg.sText                    := concat(_stMsg.sText, _ItfProcessCollector[_nProcess].BitsToString(_stProcessData.wTarget));
+              _stMsg.sText                    := concat(_stMsg.sText, _ItfProcessCollector[_nProcess].BitsToString(_stProcessData.Target));
               f_MessageSet(_stMsg);
             END_IF
           END_IF
@@ -309,13 +308,13 @@ OF
     OF
       E_PROGRESS.PROGRESS_CHECK:
         // do some plausibility checks on the ticket data
-        IF NOT (_stProcessData.nTargetId > 0) OR
-           NOT (_stProcessData.nTargetId < E_INSTANCE.INSTANCE_MAX) OR
-           NOT (_stProcessData.nTargetId <> _nProcess)
+        IF NOT (_stProcessData.TargetId > 0) OR
+           NOT (_stProcessData.TargetId < E_INSTANCE.INSTANCE_MAX) OR
+           NOT (_stProcessData.TargetId <> _nProcess)
         THEN
           _stMsg.eType                        := E_MessageType.eMessageError;
           _stMsg.eSubdevice                   := e_Subdevice.Instance_DistributorByTicket;
-          _stMsg.iErrorNumber                 := _stProcessData.nTargetId;
+          _stMsg.iErrorNumber                 := _stProcessData.TargetId;
           _stMsg.sText                        := concat(TO_STRING(_eStateInstance), ': _stProcessData.nTargetId: ');
           _stMsg.sText                        := concat(_stMsg.sText, TO_STRING(E_PROGRESS.PROGRESS_ERROR));
           f_MessageSet(_stMsg);
@@ -325,7 +324,7 @@ OF
           _eStateProgress                     := E_PROGRESS.PROGRESS_BUSY;
         ELSE
           // update target data with ticket data
-          _nTarget                            := _stProcessData.nTargetId;
+          _nTarget                            := _stProcessData.TargetId;
           _nTargetStationLast                 := _ItfProcessCollector[_nTarget].StationLast;
           _nTargetStationFirst                := _ItfProcessCollector[_nTarget].StationFirst;
 
@@ -337,9 +336,9 @@ OF
             THEN
               _stMsg.eType                    := E_MessageType.eMessageInfo;
               _stMsg.eSubdevice               := e_Subdevice.Instance_DistributorByTicket;
-              _stMsg.iErrorNumber             := _stProcessData.nTargetId;
-              _stMsg.sText                    := concat(TO_STRING(_stProcessData.nProcessId), ': _stProcessData.nTargetId: ');
-              _stMsg.sText                    := concat(_stMsg.sText, TO_STRING(_stProcessData.nTargetId));
+              _stMsg.iErrorNumber             := _stProcessData.TargetId;
+              _stMsg.sText                    := concat(TO_STRING(_stProcessData.ProcessId), ': _stProcessData.nTargetId: ');
+              _stMsg.sText                    := concat(_stMsg.sText, TO_STRING(_stProcessData.TargetId));
               f_MessageSet(_stMsg);
             END_IF
           END_IF
@@ -478,16 +477,20 @@ OF
       // get target index for mover from process list entry
       FOR _idx := _nTargetStationLast TO _nTargetStationFirst BY(-1)
       DO
-        IF (ItfProcessCollector[_nPrc].BitGet(_stProcessData.wTarget, _idx-_nTargetStationFirst))
+        IF (ItfProcessCollector[_nPrc].BitGet(_stProcessData.Target, _idx-_nTargetStationFirst))
         THEN
           _eStateProgress                     := E_PROGRESS.PROGRESS_BUSY;
 
           _nTargetIndex[1]                    := TO_USINT(_idx);
-          _ItfProcessCollector[_nPrc].TargetIndex := _nTargetIndex; // write Xts target onto my ProcessCollector interface
+          _wTargetMask                        := _stProcessData.NestMask;
+
+          _ItfProcessCollector[_nPrc].TargetIndex := _nTargetIndex;       // write Xts target onto my ProcessCollector interface
+          _ItfProcessCollector[_nPrc].TargetMask  := _wTargetMask;        // one mask to rule them all!
+
 
           // got the target, now delete the just found bit of this job
-          _stProcessData.wTarget              := _ItfProcessCollector[_nPrc].
-                                                 BitDel(_stProcessData.wTarget, _idx-_nTargetStationFirst);
+          _stProcessData.Target               := _ItfProcessCollector[_nPrc].
+                                                 BitDel(_stProcessData.Target, _idx-_nTargetStationFirst);
 
           IF (_MessageLevel > E_MessageType.eMessageInfo)
           THEN
@@ -495,7 +498,7 @@ OF
             _stMsg.eSubdevice                 := e_Subdevice.Instance_DistributorByTicket;
             _stMsg.iErrorNumber               := _idx;
             _stMsg.sText                      := concat('_ProcessData.wTarget: ', 
-                                                 _ItfProcessCollector[_nPrc].BitsToString(_stProcessData.wTarget));
+                                                 _ItfProcessCollector[_nPrc].BitsToString(_stProcessData.Target));
             f_MessageSet(_stMsg);
           END_IF
           IF (_MessageLevel > E_MessageType.eMessageError)
@@ -546,7 +549,7 @@ OF
         CASE _stCollectorState.State
         OF
           E_PROCESS_STATE.PROCESS_DISABLE:
-            IF (_stProcessData.wTarget <> 0)
+            IF (_stProcessData.Target <> 0)
             THEN
               _stCollectorCtrl.Cmd               := E_PROCESS_CTRL.PROCESS_ENABLE; // switch on my state machine in _ItfProcessCollector
               _stCollectorCtrl.ActivateStation   := 1;                             // enable my XtsStation in _ItfProcessCollector (BufferInfeed has only one XtsStation)
@@ -706,7 +709,7 @@ END_VAR
       </Set>
     </Property>
     <LineIds Name="fb_DistributorByTicket">
-      <LineId Id="1" Count="610" />
+      <LineId Id="1" Count="613" />
     </LineIds>
     <LineIds Name="fb_DistributorByTicket.Clear">
       <LineId Id="1" Count="6" />

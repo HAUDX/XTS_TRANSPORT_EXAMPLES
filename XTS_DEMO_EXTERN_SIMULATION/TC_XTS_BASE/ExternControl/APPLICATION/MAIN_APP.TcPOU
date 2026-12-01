@@ -29,8 +29,6 @@ VAR
 
   idx                           : UINT;
   nProcess                      : E_INSTANCE;
-  {attribute 'displaymode':='bin'}
-  TargetMask                    : ARRAY[1..MAX_PROCESS] OF ARRAY[1..SIZEOF(T_PROCESS)*8] OF BYTE;
 
   // message pipeline(s) handling
   eMtrState,
@@ -186,12 +184,10 @@ OF
 
     //-----------------------------------------------------------------------------
     //#############################################################################
-    TargetMask[DISTRIBUTOR_ROCKER][1]                                        := 2#_0001_1111;
     //-----------------------------------------------------------------------------
     GVL_APPLICATION.ProcessCollector[DISTRIBUTOR_ROCKER].ProcessId           := DISTRIBUTOR_ROCKER;
     GVL_APPLICATION.ProcessCollector[DISTRIBUTOR_ROCKER].StationFirst        :=    9;
     GVL_APPLICATION.ProcessCollector[DISTRIBUTOR_ROCKER].StationLast         :=    9;
-    GVL_APPLICATION.ProcessCollector[DISTRIBUTOR_ROCKER].TargetMask          := TargetMask[DISTRIBUTOR_ROCKER];
     //-----------------------------------------------------------------------------
     GVL_APPLICATION.InstanceDistributorRocker.ProcessId                      := DISTRIBUTOR_ROCKER;
     GVL_APPLICATION.InstanceDistributorRocker.ProcessTarget                  := PROCESS_ROCKER;
@@ -222,12 +218,10 @@ OF
 
     //-----------------------------------------------------------------------------
     //#############################################################################
-    TargetMask[DISTRIBUTOR_ASSEMBLY_CHECK][1]                                := 2#_0001_1111;
     //-----------------------------------------------------------------------------
     GVL_APPLICATION.ProcessCollector[DISTRIBUTOR_ASSEMBLY_CHECK].ProcessId   := DISTRIBUTOR_ASSEMBLY_CHECK;
     GVL_APPLICATION.ProcessCollector[DISTRIBUTOR_ASSEMBLY_CHECK].StationFirst:=    13;
     GVL_APPLICATION.ProcessCollector[DISTRIBUTOR_ASSEMBLY_CHECK].StationLast :=    13;
-    GVL_APPLICATION.ProcessCollector[DISTRIBUTOR_ASSEMBLY_CHECK].TargetMask          := TargetMask[DISTRIBUTOR_ASSEMBLY_CHECK];
     //-----------------------------------------------------------------------------
     GVL_APPLICATION.InstanceDistributorCheck.ProcessId                       := DISTRIBUTOR_ASSEMBLY_CHECK;
     GVL_APPLICATION.InstanceDistributorCheck.ProcessTarget                   := PROCESS_ASSEMBLY_CHECK;
@@ -327,7 +321,6 @@ DO
   GVL_APPLICATION.ProcessCollector[nProcess].MoverInfo        REF= GVL_XTS.MoverInfo;
   GVL_APPLICATION.ProcessCollector[nProcess].StationCtrl      REF= GVL_XTS.StationCtrl;
   GVL_APPLICATION.ProcessCollector[nProcess].StationState     REF= GVL_XTS.StationState;
-  GVL_APPLICATION.ProcessCollector[nProcess].TargetMask       := TargetMask[nProcess];
   GVL_APPLICATION.ProcessCollector[nProcess].Cycle();
 END_FOR
 
@@ -596,22 +589,16 @@ END_CASE
       <LineId Id="400" Count="2" />
       <LineId Id="563" Count="9" />
       <LineId Id="758" Count="0" />
-      <LineId Id="472" Count="1" />
-      <LineId Id="990" Count="0" />
-      <LineId Id="474" Count="0" />
+      <LineId Id="472" Count="2" />
       <LineId Id="404" Count="2" />
-      <LineId Id="987" Count="0" />
       <LineId Id="573" Count="9" />
       <LineId Id="746" Count="0" />
       <LineId Id="475" Count="2" />
       <LineId Id="408" Count="2" />
       <LineId Id="583" Count="9" />
       <LineId Id="735" Count="0" />
-      <LineId Id="478" Count="1" />
-      <LineId Id="991" Count="0" />
-      <LineId Id="480" Count="0" />
+      <LineId Id="478" Count="2" />
       <LineId Id="412" Count="2" />
-      <LineId Id="1002" Count="0" />
       <LineId Id="593" Count="9" />
       <LineId Id="415" Count="0" />
       <LineId Id="481" Count="2" />
@@ -657,9 +644,7 @@ END_CASE
       <LineId Id="514" Count="0" />
       <LineId Id="517" Count="0" />
       <LineId Id="515" Count="0" />
-      <LineId Id="372" Count="3" />
-      <LineId Id="1004" Count="0" />
-      <LineId Id="376" Count="0" />
+      <LineId Id="372" Count="4" />
       <LineId Id="367" Count="0" />
       <LineId Id="1003" Count="0" />
       <LineId Id="881" Count="4" />

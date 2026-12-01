@@ -5704,15 +5704,6 @@ and will return to Group State Standby when the situation permits.
 			</ArrayInfo>
 		</DataType>
 		<DataType>
-			<Name GUID="{20DC6834-450D-45F9-0CA0-FFD67A31D79B}" IecBaseType="true" AutoDeleteType="true">ARRAY [1..8] OF BYTE</Name>
-			<BitSize>64</BitSize>
-			<BaseType GUID="{18071995-0000-0000-0000-000000000001}">BYTE</BaseType>
-			<ArrayInfo>
-				<LBound>1</LBound>
-				<Elements>8</Elements>
-			</ArrayInfo>
-		</DataType>
-		<DataType>
 			<Name GUID="{62031628-0E4B-F432-63E7-1471B412E9A3}" IecBaseType="true" AutoDeleteType="true">ARRAY [1..12] OF BYTE</Name>
 			<BitSize>96</BitSize>
 			<BaseType GUID="{18071995-0000-0000-0000-000000000001}">BYTE</BaseType>
@@ -43105,18 +43096,18 @@ and will return to Group State Standby when the situation permits.
 		</Motion>
 		<Plc>
 			<Project GUID="{C3B5B646-B91E-4061-A1AD-6B8809F76D51}" Name="TowerControl" PrjFilePath="TowerControl\TowerControl.plcproj" TmcFilePath="TowerControl\TowerControl.tmc" ReloadTmc="true" AmsPort="851" FileArchiveSettings="#x000e" SymbolicMapping="true">
-				<Instance Id="#x08502000" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{A37E99CA-A897-11E2-39A3-55170393F044}" TmcPath="TowerControl\TowerControl.tmc">
+				<Instance Id="#x08502000" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{C2893502-31DD-3587-3D3E-E92B418986DA}" TmcPath="TowerControl\TowerControl.tmc">
 					<Name>TowerControl Instance</Name>
 					<CLSID ClassFactory="TcPlc30">{08500001-0000-0000-F000-000000000064}</CLSID>
 					<Vars VarGrpType="2" AreaNo="1">
 						<Name>PlcTask_2 Outputs</Name>
 						<Var>
-							<Name>MAPPING_out.YardControl.byCtrl</Name>
-							<Type GUID="{A973D240-0BBB-8261-35B4-E09CC3C8301C}">ARRAY [1..2] OF BYTE</Type>
+							<Name>MAPPING_out.TicketListInput.byData</Name>
+							<Type GUID="{62031628-0E4B-F432-63E7-1471B412E9A3}">ARRAY [1..12] OF BYTE</Type>
 						</Var>
 						<Var>
-							<Name>MAPPING_out.TicketListInput.byData</Name>
-							<Type GUID="{20DC6834-450D-45F9-0CA0-FFD67A31D79B}">ARRAY [1..8] OF BYTE</Type>
+							<Name>MAPPING_out.YardControl.byCtrl</Name>
+							<Type GUID="{A973D240-0BBB-8261-35B4-E09CC3C8301C}">ARRAY [1..2] OF BYTE</Type>
 						</Var>
 						<Var>
 							<Name>MAPPING_out.TicketListControl.byCtrl</Name>
@@ -43139,7 +43130,7 @@ and will return to Group State Standby when the situation permits.
 						</Var>
 						<Var>
 							<Name>MAPPING_in.TicketListOutput.byData</Name>
-							<Type GUID="{20DC6834-450D-45F9-0CA0-FFD67A31D79B}">ARRAY [1..8] OF BYTE</Type>
+							<Type GUID="{62031628-0E4B-F432-63E7-1471B412E9A3}">ARRAY [1..12] OF BYTE</Type>
 						</Var>
 						<Var>
 							<Name>MAPPING_in.TicketListState.byState</Name>
@@ -43189,7 +43180,7 @@ and will return to Group State Standby when the situation permits.
 				</Instance>
 			</Project>
 			<Project GUID="{00BE0468-0531-4D3C-A850-75BC3062D9F6}" Name="ExternControl" PrjFilePath="ExternControl\ExternControl.plcproj" TmcFilePath="ExternControl\ExternControl.tmc" ReloadTmc="true" AmsPort="852" FileArchiveSettings="#x000e" SymbolicMapping="true">
-				<Instance Id="#x08502040" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{6CCADEDF-3A8A-B3D5-E9F6-AB18B502E15B}" TmcPath="ExternControl\ExternControl.tmc">
+				<Instance Id="#x08502040" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{08BA6996-AF5A-8E74-9E56-7CFA917CAB46}" TmcPath="ExternControl\ExternControl.tmc">
 					<Name>ExternControl Instance</Name>
 					<CLSID ClassFactory="TcPlc30">{08500001-0000-0000-F000-000000000064}</CLSID>
 					<Vars VarGrpType="2" AreaNo="1">
@@ -43213,7 +43204,7 @@ and will return to Group State Standby when the situation permits.
 						</Var>
 						<Var>
 							<Name>MAPPING_XTS_out.TicketListOutput.byData</Name>
-							<Type GUID="{20DC6834-450D-45F9-0CA0-FFD67A31D79B}">ARRAY [1..8] OF BYTE</Type>
+							<Type GUID="{62031628-0E4B-F432-63E7-1471B412E9A3}">ARRAY [1..12] OF BYTE</Type>
 						</Var>
 						<Var>
 							<Name>MAPPING_XTS_out.TicketListState.byState</Name>
@@ -43236,7 +43227,7 @@ and will return to Group State Standby when the situation permits.
 						</Var>
 						<Var>
 							<Name>MAPPING_XTS_in.TicketListInput.byData</Name>
-							<Type GUID="{20DC6834-450D-45F9-0CA0-FFD67A31D79B}">ARRAY [1..8] OF BYTE</Type>
+							<Type GUID="{62031628-0E4B-F432-63E7-1471B412E9A3}">ARRAY [1..12] OF BYTE</Type>
 						</Var>
 						<Var>
 							<Name>MAPPING_XTS_in.TicketListControl.byCtrl</Name>

@@ -162,7 +162,7 @@ END_VAR
       </Set>
     </Property>
     <Property Name="TargetMask" Id="{97c81684-a138-46a9-a7b0-4f9a1da37afc}" FolderPath="properties process\">
-      <Declaration><![CDATA[PROPERTY TargetMask : ARRAY[1..SIZEOF(T_PROCESS)*8] OF BYTE]]></Declaration>
+      <Declaration><![CDATA[PROPERTY TargetMask : BYTE]]></Declaration>
       <Get Name="Get" Id="{d2febaa4-4f7e-49f5-bc18-6cad66dd7b47}">
         <Declaration><![CDATA[]]></Declaration>
       </Get>

@@ -543,10 +543,11 @@ OF
             _stMsg.iErrorNumber       := _ix;
             _stMsg.sText              := concat(TO_STRING(_stState[_nStationId].State), ': ');
             _stMsg.sText              := concat(_stMsg.sText, Tc2_Utilities.BYTE_TO_BINSTR(_stState[_nStationId].nMask, TO_INT(MAX_STATION_NEST)));
-            IF (_eMessageLevel > E_MessageType.eMessageEmpty)
-            THEN
               f_MessageSet(_stMsg);
-            END_IF
+//             IF (_eMessageLevel > E_MessageType.eMessageEmpty)
+//             THEN
+//               f_MessageSet(_stMsg);
+//             END_IF
 
             _stState[_nStationId].nMask := TO_USINT(BitDel(TO_WORD(_stState[_nStationId].nMask), _ix-1));
           END_IF
@@ -954,6 +955,7 @@ _stState[_nStationId].nQueue          := TO_USINT(_ItfStation[_nStationId].Count
       <LineId Id="6761" Count="8" />
       <LineId Id="7312" Count="1" />
       <LineId Id="6770" Count="138" />
+      <LineId Id="7355" Count="0" />
       <LineId Id="7315" Count="1" />
       <LineId Id="6911" Count="0" />
       <LineId Id="7314" Count="0" />
