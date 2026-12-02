@@ -5672,15 +5672,6 @@ and will return to Group State Standby when the situation permits.
 			</ArrayInfo>
 		</DataType>
 		<DataType>
-			<Name GUID="{20DC6834-450D-45F9-0CA0-FFD67A31D79B}" IecBaseType="true" AutoDeleteType="true">ARRAY [1..8] OF BYTE</Name>
-			<BitSize>64</BitSize>
-			<BaseType GUID="{18071995-0000-0000-0000-000000000001}">BYTE</BaseType>
-			<ArrayInfo>
-				<LBound>1</LBound>
-				<Elements>8</Elements>
-			</ArrayInfo>
-		</DataType>
-		<DataType>
 			<Name GUID="{62031628-0E4B-F432-63E7-1471B412E9A3}" IecBaseType="true" AutoDeleteType="true">ARRAY [1..12] OF BYTE</Name>
 			<BitSize>96</BitSize>
 			<BaseType GUID="{18071995-0000-0000-0000-000000000001}">BYTE</BaseType>
@@ -5875,57 +5866,6 @@ and will return to Group State Standby when the situation permits.
 			</ArrayInfo>
 		</DataType>
 		<DataType>
-			<Name GUID="{58A4BC7E-8B3A-E7BE-3EC5-BD2C68D52A6D}" AutoDeleteType="true">E_INSTANCE_CMD</Name>
-			<BitSize>16</BitSize>
-			<BaseType GUID="{18071995-0000-0000-0000-000000000005}">UINT</BaseType>
-			<EnumInfo>
-				<Text><![CDATA[NULL]]></Text>
-				<Enum>0</Enum>
-			</EnumInfo>
-			<EnumInfo>
-				<Text><![CDATA[INIT]]></Text>
-				<Enum>1</Enum>
-			</EnumInfo>
-			<EnumInfo>
-				<Text><![CDATA[DISABLE]]></Text>
-				<Enum>2</Enum>
-			</EnumInfo>
-			<EnumInfo>
-				<Text><![CDATA[ENABLE]]></Text>
-				<Enum>3</Enum>
-			</EnumInfo>
-			<EnumInfo>
-				<Text><![CDATA[WORK]]></Text>
-				<Enum>4</Enum>
-			</EnumInfo>
-			<EnumInfo>
-				<Text><![CDATA[PROCEED]]></Text>
-				<Enum>100</Enum>
-			</EnumInfo>
-			<EnumInfo>
-				<Text><![CDATA[FINISH]]></Text>
-				<Enum>101</Enum>
-			</EnumInfo>
-			<EnumInfo>
-				<Text><![CDATA[CLEAR]]></Text>
-				<Enum>102</Enum>
-			</EnumInfo>
-			<Properties>
-				<Property>
-					<Name>qualified_only</Name>
-				</Property>
-				<Property>
-					<Name>to_string</Name>
-				</Property>
-				<Property>
-					<Name>strict</Name>
-				</Property>
-				<Property>
-					<Name>generate_implicit_init_function</Name>
-				</Property>
-			</Properties>
-		</DataType>
-		<DataType>
 			<Name GUID="{EB1F033C-2651-4B56-9F0C-CB33B288FCFC}" Namespace="MC" TcBaseType="true">CDT_MCTOPLC_GROUP_CM</Name>
 			<BitSize>1536</BitSize>
 			<SubItem>
@@ -6085,7 +6025,7 @@ and will return to Group State Standby when the situation permits.
 		<ImageData Id="1024">424dd6020000000000003600000028000000100000000e0000000100180000000000a0020000c30e0000c30e00000000000000000000ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ff0d5fe2ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ff0d5fe2ff00ffff00ffff00ffff00ffff00ffff00ffff00ff0d5fe20d5fe20d5fe20d5fe20d5fe20d5fe20d5fe20d5fe20d5fe2ff00ffff00ffff00ffff00ffff00ffff00ffff00ff170517ff00ffff00ffff00ffff00ffff00ffff00ff170517ff00ffff00ffff00ffff00ffff00ffff00ffff00ff1705171705171705172525254a4a4a4a4a4a252525170517170517170517ff00ffff00ffff00ffff00ffff00ffff00ff170517828282828282828282170517170517828282828282828282170517ff00ffff00ffff00ffff00ffff00ffff00ff170517828282170517828282828282828282818181170517828282170517ff00ffff00ffff00ffff00ffff00ff000000000000828282170517828282423e42423e42828282170517828282000000000000ff00ffff00ffff00ffff00ff1705175b5b5b828282170517828282423e42423e42828282170517828282535353170517ff00ffff00ffff00ff0000001705176b6b6b828282828282828282423e42423e42828282828282828282646464170517000000ff00ffff00ffff00ffff00ff1705171705174a4a4a8282828282828282828282824a4a4a170517170517ff00fffe00feff00ffff00ffff00ffff00ffff00ffff00ff2f2f2f1705171705171705171705172f2f2fff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ff</ImageData>
 		<ImageData Id="1025">424dd6020000000000003600000028000000100000000e0000000100180000000000a0020000c30e0000c30e00000000000000000000ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ff0d5fe2ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ff0d5fe2ff00ffff00ffff00ffff00ffff00ffff00ffff00ff0d5fe20d5fe20d5fe20d5fe20d5fe20d5fe20d5fe20d5fe20d5fe2ff00ffff00ffff00ffff00ffff00ffff00ffff00ff170517ff00ffff00ffff00ffff00ffff00ffff00ff170517ff00ffff00ffff00ffff00ffff00ffff00ffff00ff1705171705171705172525254a4a4a4a4a4a252525170517170517170517ff00ffff00ffff00ffff00ffff00ffff00ff170517edc532edc532edc532170517170517edc532edc532edc532170517ff00ffff00ffff00ffff00ffff00ffff00ff170517edc532170517edc532edc532edc532edc532170517edc532170517ff00ffff00ffff00ffff00ffff00ff000000000000edc532170517edc532423e42423e42edc532170517edc532000000000000ff00ffff00ffff00ffff00ff170517a68a23edc532170517edc532423e42423e42edc532170517edc532a68a23170517ff00ffff00ffff00ff000000170517c3a229edc532edc532edc532423e42423e42edc532edc532edc532c3a229170517000000ff00ffff00ffff00ffff00ff1705171705174a4a4aedc532edc532edc532edc5324a4a4a170517170517ff00fffe00feff00ffff00ffff00ffff00ffff00ffff00ff2f2f2f1705171705171705171705172f2f2fff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ff</ImageData>
 	</ImageDatas>
-	<Project ProjectGUID="{0D33BF96-E768-4312-8E76-7F2D2635C2C0}" TargetNetId="5.163.199.237.1.1" Target64Bit="true" ShowHideConfigurations="#x6">
+	<Project ProjectGUID="{0D33BF96-E768-4312-8E76-7F2D2635C2C0}" TargetNetId="192.168.1.73.1.1" Target64Bit="true" ShowHideConfigurations="#x6">
 		<System>
 			<Settings MaxCpus="8" NonWinCpus="6" RouterMemory="134217728" MaxStackSize="512">
 				<Cpu CpuId="2" BaseTime="2500"/>
@@ -127078,8 +127018,8 @@ and will return to Group State Standby when the situation permits.
 			</NC>
 		</Motion>
 		<Plc>
-			<Project GUID="{C3B5B646-B91E-4061-A1AD-6B8809F76D51}" Name="TowerControl" PrjFilePath="TowerControl\TowerControl.plcproj" TmcFilePath="TowerControl\TowerControl.tmc" ReloadTmc="true" AmsPort="851" FileArchiveSettings="#x000e" SymbolicMapping="true">
-				<Instance Id="#x08502000" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{3F89906F-9E02-22D0-4FBC-9ACD8DA4F61A}" TmcPath="TowerControl\TowerControl.tmc">
+			<Project GUID="{C3B5B646-B91E-4061-A1AD-6B8809F76D51}" Name="TowerControl" PrjFilePath="TowerControl\TowerControl.plcproj" TmcFilePath="TowerControl\TowerControl.tmc" CompilerDefines="WIN" ReloadTmc="true" AmsPort="851" FileArchiveSettings="#x000e" SymbolicMapping="true">
+				<Instance Id="#x08502000" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{6E633724-9A54-B0CB-37D3-847432D388BC}" TmcPath="TowerControl\TowerControl.tmc">
 					<Name>TowerControl Instance</Name>
 					<CLSID ClassFactory="TcPlc30">{08500001-0000-0000-F000-000000000064}</CLSID>
 					<Vars VarGrpType="2" AreaNo="1">
@@ -127094,7 +127034,7 @@ and will return to Group State Standby when the situation permits.
 						</Var>
 						<Var>
 							<Name>MAPPING_out.TicketListInput.byData</Name>
-							<Type GUID="{20DC6834-450D-45F9-0CA0-FFD67A31D79B}">ARRAY [1..8] OF BYTE</Type>
+							<Type GUID="{62031628-0E4B-F432-63E7-1471B412E9A3}">ARRAY [1..12] OF BYTE</Type>
 						</Var>
 						<Var>
 							<Name>MAPPING_out.InstanceCtrl.byCtrl</Name>
@@ -127113,7 +127053,7 @@ and will return to Group State Standby when the situation permits.
 						</Var>
 						<Var>
 							<Name>MAPPING_in.TicketListOutput.byData</Name>
-							<Type GUID="{20DC6834-450D-45F9-0CA0-FFD67A31D79B}">ARRAY [1..8] OF BYTE</Type>
+							<Type GUID="{62031628-0E4B-F432-63E7-1471B412E9A3}">ARRAY [1..12] OF BYTE</Type>
 						</Var>
 						<Var>
 							<Name>MAPPING_in.TicketListState.byState</Name>
@@ -127155,8 +127095,8 @@ and will return to Group State Standby when the situation permits.
 					</TaskPouOids>
 				</Instance>
 			</Project>
-			<Project GUID="{00BE0468-0531-4D3C-A850-75BC3062D9F6}" Name="ExternControl" PrjFilePath="ExternControl\ExternControl.plcproj" TmcFilePath="ExternControl\ExternControl.tmc" ReloadTmc="true" AmsPort="852" FileArchiveSettings="#x000e" SymbolicMapping="true">
-				<Instance Id="#x08502040" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{DF26CB00-F84F-05EC-E767-E403D1A236D2}" TmcPath="ExternControl\ExternControl.tmc">
+			<Project GUID="{00BE0468-0531-4D3C-A850-75BC3062D9F6}" Name="ExternControl" PrjFilePath="ExternControl\ExternControl.plcproj" TmcFilePath="ExternControl\ExternControl.tmc" CompilerDefines="WIN" ReloadTmc="true" AmsPort="852" FileArchiveSettings="#x000e" SymbolicMapping="true">
+				<Instance Id="#x08502040" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{1841FEE6-DE4F-0B37-D974-3D7B78C98779}" TmcPath="ExternControl\ExternControl.tmc">
 					<Name>ExternControl Instance</Name>
 					<CLSID ClassFactory="TcPlc30">{08500001-0000-0000-F000-000000000064}</CLSID>
 					<Vars VarGrpType="2" AreaNo="1">
@@ -127165,6 +127105,10 @@ and will return to Group State Standby when the situation permits.
 							<Name>MAIN_APP.eInit</Name>
 							<Comment><![CDATA[ local startup transmitted to TowerControl]]></Comment>
 							<Type GUID="{E5B4B710-2AC3-1039-86D5-33777854E02B}">E_PROGRESS</Type>
+						</Var>
+						<Var>
+							<Name>MAPPING_XTS_out.TransportControl.byCtrl</Name>
+							<Type GUID="{A973D240-0BBB-8261-35B4-E09CC3C8301C}">ARRAY [1..2] OF BYTE</Type>
 						</Var>
 						<Var>
 							<Name>MAPPING_XTS_out.YardState.byState</Name>
@@ -127176,15 +127120,11 @@ and will return to Group State Standby when the situation permits.
 						</Var>
 						<Var>
 							<Name>MAPPING_XTS_out.TicketListOutput.byData</Name>
-							<Type GUID="{20DC6834-450D-45F9-0CA0-FFD67A31D79B}">ARRAY [1..8] OF BYTE</Type>
+							<Type GUID="{62031628-0E4B-F432-63E7-1471B412E9A3}">ARRAY [1..12] OF BYTE</Type>
 						</Var>
 						<Var>
 							<Name>MAPPING_XTS_out.TicketListState.byState</Name>
 							<Type GUID="{62031628-0E4B-F432-63E7-1471B412E9A3}">ARRAY [1..12] OF BYTE</Type>
-						</Var>
-						<Var>
-							<Name>MAPPING_XTS_out.TransportControl.byCtrl</Name>
-							<Type GUID="{A973D240-0BBB-8261-35B4-E09CC3C8301C}">ARRAY [1..2] OF BYTE</Type>
 						</Var>
 						<Var>
 							<Name>MAPPING_XTS_out.StationControl.byCtrl</Name>
@@ -127203,7 +127143,7 @@ and will return to Group State Standby when the situation permits.
 						</Var>
 						<Var>
 							<Name>MAPPING_XTS_in.TicketListInput.byData</Name>
-							<Type GUID="{20DC6834-450D-45F9-0CA0-FFD67A31D79B}">ARRAY [1..8] OF BYTE</Type>
+							<Type GUID="{62031628-0E4B-F432-63E7-1471B412E9A3}">ARRAY [1..12] OF BYTE</Type>
 						</Var>
 						<Var>
 							<Name>MAPPING_XTS_in.TicketListControl.byCtrl</Name>
@@ -127223,6 +127163,18 @@ and will return to Group State Standby when the situation permits.
 							<Type GUID="{E5B4B710-2AC3-1039-86D5-33777854E02B}">E_PROGRESS</Type>
 						</Var>
 					</Vars>
+					<UnrestoredVarLinks ImportTime="2026-12-02T07:56:04">
+						<OwnerA Name="InputDst" Prefix="TIPC^ExternControl^ExternControl Instance" Type="1">
+							<OwnerB Name="TIPC^TowerControl^TowerControl Instance">
+								<Link VarA="MAPPING_XTS_in.TicketListInput.byData" TypeA="ARRAY [1..8] OF BYTE" InOutA="0" GuidA="{20DC6834-450D-45F9-0CA0-FFD67A31D79B}" VarB="PlcTask_2 Outputs^MAPPING_out.TicketListInput.byData" RestoreInfo="TypeMismatch" OldTypeA="ARRAY [1..8] OF BYTE" OldGuidA="{20DC6834-450D-45F9-0CA0-FFD67A31D79B}" NewTypeA="ARRAY [1..12] OF BYTE" NewGuidA="{62031628-0E4B-F432-63E7-1471B412E9A3}"/>
+							</OwnerB>
+						</OwnerA>
+						<OwnerA Name="OutputSrc" Prefix="TIPC^ExternControl^ExternControl Instance" Type="2">
+							<OwnerB Name="TIPC^TowerControl^TowerControl Instance">
+								<Link VarA="MAPPING_XTS_out.TicketListOutput.byData" TypeA="ARRAY [1..8] OF BYTE" InOutA="1" GuidA="{20DC6834-450D-45F9-0CA0-FFD67A31D79B}" VarB="PlcTask_2 Inputs^MAPPING_in.TicketListOutput.byData" RestoreInfo="TypeMismatch" OldTypeA="ARRAY [1..8] OF BYTE" OldGuidA="{20DC6834-450D-45F9-0CA0-FFD67A31D79B}" NewTypeA="ARRAY [1..12] OF BYTE" NewGuidA="{62031628-0E4B-F432-63E7-1471B412E9A3}"/>
+							</OwnerB>
+						</OwnerA>
+					</UnrestoredVarLinks>
 					<Contexts>
 						<Context>
 							<Id>0</Id>
@@ -127240,15 +127192,14 @@ and will return to Group State Standby when the situation permits.
 					</TaskPouOids>
 				</Instance>
 			</Project>
-			<Project GUID="{6D569018-A503-40F6-AB32-DE4D6AD91487}" Name="XtsTransport" PrjFilePath="XtsTransport\XtsTransport.plcproj" TmcFilePath="XtsTransport\XtsTransport.tmc" CompilerDefines="STATION_MAP, MOVER_SELECTOR" ReloadTmc="true" AmsPort="853" FileArchiveSettings="#x000e" SymbolicMapping="true">
-				<Instance Id="#x08502080" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{F02B8098-854C-1917-3295-A9FC0FB79EC5}" TmcPath="XtsTransport\XtsTransport.tmc">
+			<Project GUID="{6D569018-A503-40F6-AB32-DE4D6AD91487}" Name="XtsTransport" PrjFilePath="XtsTransport\XtsTransport.plcproj" TmcFilePath="XtsTransport\XtsTransport.tmc" CompilerDefines="STATION_MAP, MOVER_SELECTOR, WIN" ReloadTmc="true" AmsPort="853" FileArchiveSettings="#x000e" SymbolicMapping="true">
+				<Instance Id="#x08502080" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{4E983779-BA00-460A-B4DE-437777BBD4D3}" TmcPath="XtsTransport\XtsTransport.tmc">
 					<Name>XtsTransport Instance</Name>
 					<CLSID ClassFactory="TcPlc30">{08500001-0000-0000-F000-000000000064}</CLSID>
 					<Vars VarGrpType="2" AreaNo="1">
 						<Name>PlcTask Outputs</Name>
 						<Var>
-							<Name>MAIN_APP.eInit</Name>
-							<Comment><![CDATA[ startup state machine after MAIN is initialized]]></Comment>
+							<Name>MAIN_APP.eInitXtsTransport</Name>
 							<Type GUID="{E5B4B710-2AC3-1039-86D5-33777854E02B}">E_PROGRESS</Type>
 						</Var>
 						<Var>
@@ -127487,15 +127438,6 @@ and will return to Group State Standby when the situation permits.
 							<Type GUID="{A973D240-0BBB-8261-35B4-E09CC3C8301C}">ARRAY [1..2] OF BYTE</Type>
 						</Var>
 						<Var>
-							<Name>MAIN_APP.eInitForce</Name>
-							<Comment><![CDATA[ manual trigger for reinitialisation OnChange of E_INSTANCE_CMD.INIT]]></Comment>
-							<Type GUID="{58A4BC7E-8B3A-E7BE-3EC5-BD2C68D52A6D}">E_INSTANCE_CMD</Type>
-						</Var>
-						<Var>
-							<Name>MAIN_APP.nStationStartIndex</Name>
-							<Type>UINT</Type>
-						</Var>
-						<Var>
 							<Name>GVL_XTS.CaGroupRef.NcToPlc</Name>
 							<Type GUID="{467F4325-10DF-4BC1-88DD-E8240EB4F8E3}" Namespace="MC">CDT_MCTOPLC_GROUP</Type>
 						</Var>
@@ -127697,21 +127639,21 @@ and will return to Group State Standby when the situation permits.
 							<Id>0</Id>
 							<Name>PlcTask</Name>
 							<ManualConfig>
-								<OTCID>#x020100a0</OTCID>
+								<OTCID>#x02010080</OTCID>
 							</ManualConfig>
-							<Priority>13</Priority>
-							<CycleTime>1000000</CycleTime>
+							<Priority>15</Priority>
+							<CycleTime>2000000</CycleTime>
 						</Context>
 					</Contexts>
 					<JsonDynPous><![CDATA[null]]></JsonDynPous>
 					<TaskPouOids>
-						<TaskPouOid Prio="13" OTCID="#x08502081"/>
+						<TaskPouOid Prio="15" OTCID="#x08502081"/>
 					</TaskPouOids>
 				</Instance>
 			</Project>
 		</Plc>
 		<Io>
-			<Device Id="1" Disabled="true" DevType="111" DevFlags="#x0003" AmsPort="28673" AmsNetId="5.163.199.237.2.1" RemoteName="Device 1" InfoImageId="2">
+			<Device Id="1" Disabled="true" DevType="111" DevFlags="#x0003" AmsPort="28673" AmsNetId="192.168.1.73.2.1" RemoteName="Device 1" InfoImageId="2">
 				<Name>Device 1</Name>
 				<AddressInfo>
 					<Pnp>
@@ -129061,7 +129003,7 @@ and will return to Group State Standby when the situation permits.
 				</Box>
 				<EtherCAT ManualDcSelect="true" DcSyncMode="3"/>
 			</Device>
-			<Device Id="2" Disabled="true" DevType="111" DevFlags="#x0003" AmsPort="28674" AmsNetId="5.163.199.237.3.1" RemoteName="Device 3" InfoImageId="4">
+			<Device Id="2" Disabled="true" DevType="111" DevFlags="#x0003" AmsPort="28674" AmsNetId="192.168.1.73.3.1" RemoteName="Device 3" InfoImageId="4">
 				<Name>Device 3</Name>
 				<AddressInfo>
 					<Pnp>
@@ -130411,7 +130353,7 @@ and will return to Group State Standby when the situation permits.
 				</Box>
 				<EtherCAT DcSyncMode="3"/>
 			</Device>
-			<Device Id="3" Disabled="true" DevType="111" DevFlags="#x0003" AmsPort="28675" AmsNetId="5.163.199.237.4.1" RemoteName="Device 4" InfoImageId="6">
+			<Device Id="3" Disabled="true" DevType="111" DevFlags="#x0003" AmsPort="28675" AmsNetId="192.168.1.73.4.1" RemoteName="Device 4" InfoImageId="6">
 				<Name>Device 4</Name>
 				<AddressInfo>
 					<Pnp>
@@ -131761,7 +131703,7 @@ and will return to Group State Standby when the situation permits.
 				</Box>
 				<EtherCAT DcSyncMode="3"/>
 			</Device>
-			<Device Id="4" Disabled="true" DevType="111" DevFlags="#x0003" AmsPort="28676" AmsNetId="5.163.199.237.5.1" RemoteName="Device 5" InfoImageId="8">
+			<Device Id="4" Disabled="true" DevType="111" DevFlags="#x0003" AmsPort="28676" AmsNetId="192.168.1.73.5.1" RemoteName="Device 5" InfoImageId="8">
 				<Name>Device 5</Name>
 				<AddressInfo>
 					<Pnp>
@@ -133445,7 +133387,7 @@ and will return to Group State Standby when the situation permits.
 				</Box>
 				<EtherCAT DcSyncMode="3"/>
 			</Device>
-			<Device Id="5" Disabled="true" DevType="111" DevFlags="#x0003" AmsPort="28677" AmsNetId="5.163.199.237.6.1" RemoteName="Device 6" InfoImageId="10">
+			<Device Id="5" Disabled="true" DevType="111" DevFlags="#x0003" AmsPort="28677" AmsNetId="192.168.1.73.6.1" RemoteName="Device 6" InfoImageId="10">
 				<Name>Device 6</Name>
 				<AddressInfo>
 					<Pnp>
@@ -134795,7 +134737,7 @@ and will return to Group State Standby when the situation permits.
 				</Box>
 				<EtherCAT DcSyncMode="3"/>
 			</Device>
-			<Device Id="6" Disabled="true" DevType="111" DevFlags="#x0003" AmsPort="28678" AmsNetId="5.163.199.237.7.1" RemoteName="Device 7" InfoImageId="12">
+			<Device Id="6" Disabled="true" DevType="111" DevFlags="#x0003" AmsPort="28678" AmsNetId="192.168.1.73.7.1" RemoteName="Device 7" InfoImageId="12">
 				<Name>Device 7</Name>
 				<AddressInfo>
 					<Pnp>
@@ -136145,7 +136087,7 @@ and will return to Group State Standby when the situation permits.
 				</Box>
 				<EtherCAT DcSyncMode="3"/>
 			</Device>
-			<Device Id="7" Disabled="true" DevType="111" DevFlags="#x0003" AmsPort="28679" AmsNetId="5.163.199.237.8.1" RemoteName="Device 8" InfoImageId="14">
+			<Device Id="7" Disabled="true" DevType="111" DevFlags="#x0003" AmsPort="28679" AmsNetId="192.168.1.73.8.1" RemoteName="Device 8" InfoImageId="14">
 				<Name>Device 8</Name>
 				<AddressInfo>
 					<Pnp>
@@ -137495,7 +137437,7 @@ and will return to Group State Standby when the situation permits.
 				</Box>
 				<EtherCAT DcSyncMode="3"/>
 			</Device>
-			<Device Id="8" Disabled="true" DevType="111" DevFlags="#x0003" AmsPort="28680" AmsNetId="5.163.199.237.9.1" RemoteName="Device 9" InfoImageId="16">
+			<Device Id="8" Disabled="true" DevType="111" DevFlags="#x0003" AmsPort="28680" AmsNetId="192.168.1.73.9.1" RemoteName="Device 9" InfoImageId="16">
 				<Name>Device 9</Name>
 				<AddressInfo>
 					<Pnp>
@@ -138514,11 +138456,11 @@ and will return to Group State Standby when the situation permits.
 		</Io>
 	</Project>
 	<Mappings>
-		<MappingInfo Identifier="{00000000-2041-0850-4020-500880205008}" Id="#x02030020"/>
-		<MappingInfo Identifier="{05000010-2081-0850-1000-120580205008}" Id="#x02030040" Watchdog="04000000080000000400000004000000"/>
-		<MappingInfo Identifier="{05000010-2081-0850-1001-040380205008}" Id="#x02030050" Watchdog="04000000080000000400000004000000"/>
+		<MappingInfo Identifier="{00000000-2001-0850-0020-500880205008}" Id="#x02030050"/>
+		<MappingInfo Identifier="{05000010-2081-0850-1000-120580205008}" Id="#x02030030" Watchdog="04000000040000000400000004000000"/>
+		<MappingInfo Identifier="{05000010-2081-0850-1001-040380205008}" Id="#x02030020" Watchdog="04000000040000000400000004000000"/>
 		<MappingInfo Identifier="{08502041-2001-0850-4020-500800205008}" Id="#x02030010" Watchdog="08000000040000000400000004000000"/>
-		<MappingInfo Identifier="{08502081-2001-0850-8020-500800205008}" Id="#x02030030" Watchdog="08000000040000000400000004000000"/>
+		<MappingInfo Identifier="{08502041-2081-0850-4020-500880205008}" Id="#x02030040" Watchdog="08000000040000000400000004000000"/>
 		<OwnerA Name="TIID^Device 1">
 			<OwnerB Name="TIRC^TcCOM Objects^XTS ProcessingUnit 1^Part 1^Module 1">
 				<Link VarA="Term 1 (AT2002-0250)^CC Inputs^Current actual value Ch.1" VarB="Data Pointer^CurrentActualValues[0]"/>
@@ -140660,7 +140602,7 @@ and will return to Group State Standby when the situation permits.
 				<Link VarA="PlcTask Outputs^MAPPING_XTS_out.YardState.byState" VarB="PlcTask_2 Inputs^MAPPING_in.YardState.byState"/>
 			</OwnerB>
 			<OwnerB Name="TIPC^XtsTransport^XtsTransport Instance">
-				<Link VarA="PlcTask Inputs^MAIN_APP.eInitXtsTransport" VarB="PlcTask Outputs^MAIN_APP.eInit"/>
+				<Link VarA="PlcTask Inputs^MAIN_APP.eInitXtsTransport" VarB="PlcTask Outputs^MAIN_APP.eInitXtsTransport"/>
 				<Link VarA="PlcTask Inputs^MAPPING_XTS_in.StationState.byState" VarB="PlcTask Outputs^MAPPING_XTS_out.StationState.byState"/>
 				<Link VarA="PlcTask Inputs^MAPPING_XTS_in.TransportState.byState" VarB="PlcTask Outputs^MAPPING_XTS_out.TransportState.byState"/>
 				<Link VarA="PlcTask Outputs^MAPPING_XTS_out.StationControl.byCtrl" VarB="PlcTask Inputs^MAPPING_XTS_in.StationControl.byCtrl"/>
@@ -140669,7 +140611,7 @@ and will return to Group State Standby when the situation permits.
 		</OwnerA>
 		<OwnerA Name="TIPC^TowerControl^TowerControl Instance">
 			<OwnerB Name="TIPC^XtsTransport^XtsTransport Instance">
-				<Link VarA="PlcTask_2 Inputs^MAIN_APP.eInitXtsTransport" VarB="PlcTask Outputs^MAIN_APP.eInit"/>
+				<Link VarA="PlcTask_2 Inputs^MAIN_APP.eInitXtsTransport" VarB="PlcTask Outputs^MAIN_APP.eInitXtsTransport"/>
 				<Link VarA="PlcTask_2 Inputs^MAPPING_in.MoverSelectorState.byState" VarB="PlcTask Outputs^MAPPING_XTS_out.MoverState.byState"/>
 				<Link VarA="PlcTask_2 Outputs^MAPPING_out.MoverSelectorControl.byCtrl" VarB="PlcTask Inputs^MAPPING_XTS_in.MoverCtrl.byCtrl"/>
 			</OwnerB>

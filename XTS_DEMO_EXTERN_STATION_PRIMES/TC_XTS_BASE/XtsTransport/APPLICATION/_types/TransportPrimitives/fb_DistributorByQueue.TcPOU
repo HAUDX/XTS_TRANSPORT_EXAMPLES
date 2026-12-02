@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1">
-  <POU Name="fb_DistributorByQueue" Id="{0c3bbcb7-2e32-448d-927f-70f07eaaefdd}" SpecialFunc="None">
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.20">
+  <POU Name="fb_DistributorByQueue" Id="{6b0cb069-5c46-448c-a4eb-0489a17fa505}" SpecialFunc="None">
     <Declaration><![CDATA[//---------------------------------------------------------------------------------------------------------------
 //
 //  HAUD 2026.10.20
@@ -187,7 +187,6 @@ OF
       E_PROGRESS.PROGRESS_INIT:
         _eStateProgress                       := E_PROGRESS.PROGRESS_BUSY;
         _stCollectorCtrl.ActivateStation      := 0;
-        _stCollectorCtrl.NestMask             := 1;
         
     // E_INSTANCE_STATE.DISABLED:
     //-------------------------------------------------------------------------
@@ -439,6 +438,7 @@ OF
         _nTargetIndex[1]                      := TO_USINT(_nTargetStationLast);
         // write Xts target onto CollectorInterface
         _ItfProcessCollector[_nProcess].TargetIndex := _nTargetIndex;
+        _ItfProcessCollector[_nProcess].TargetMask  := _wTargetMask;
   
         IF (_MessageLevel > E_MessageType.eMessageError)
         THEN
@@ -612,7 +612,7 @@ _stInstanceState[_nProcess].ListCount         := TO_UINT(_ItfProcessList[_nProce
 //-----------------------------------------------------------------------------
 ]]></ST>
     </Implementation>
-    <Method Name="Clear" Id="{f2d37d2f-3514-4055-adbd-e2ca4cba26e1}">
+    <Method Name="Clear" Id="{2a16671d-f414-40c8-8cff-3b4b9ee10809}">
       <Declaration><![CDATA[METHOD Clear : BOOL
 VAR_INPUT
 END_VAR
@@ -627,9 +627,9 @@ Clear                           := TRUE;
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="ProcessTarget" Id="{46172c2c-8935-49f5-ab70-cd18f4abacc0}">
+    <Property Name="ProcessTarget" Id="{77a5e67c-981d-47e1-a5c2-c1e262a97f12}">
       <Declaration><![CDATA[PROPERTY ProcessTarget : E_INSTANCE]]></Declaration>
-      <Get Name="Get" Id="{dde22dda-2d7e-408f-9b09-a81a080d2f99}">
+      <Get Name="Get" Id="{75844c88-a7ee-420c-9906-e929f34d53eb}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -638,7 +638,7 @@ END_VAR
 ]]></ST>
         </Implementation>
       </Get>
-      <Set Name="Set" Id="{c4c8f051-cf85-47f1-999c-91dbb3eeb3de}">
+      <Set Name="Set" Id="{942c282a-253e-4ec1-a248-6be4ac7f0d15}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -649,14 +649,8 @@ END_VAR
       </Set>
     </Property>
     <LineIds Name="fb_DistributorByQueue">
-      <LineId Id="1508" Count="467" />
-      <LineId Id="2032" Count="14" />
-      <LineId Id="2054" Count="12" />
-      <LineId Id="2069" Count="2" />
-      <LineId Id="1976" Count="53" />
-      <LineId Id="2072" Count="0" />
-      <LineId Id="2030" Count="1" />
-      <LineId Id="460" Count="0" />
+      <LineId Id="559" Count="555" />
+      <LineId Id="557" Count="0" />
     </LineIds>
     <LineIds Name="fb_DistributorByQueue.Clear">
       <LineId Id="1" Count="6" />

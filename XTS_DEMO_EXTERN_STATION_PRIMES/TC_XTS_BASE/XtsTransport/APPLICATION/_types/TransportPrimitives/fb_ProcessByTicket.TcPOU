@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1">
-  <POU Name="fb_ProcessByTicket" Id="{69c1c630-4a59-47d0-9a59-f9593db4f21f}" SpecialFunc="None">
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.20">
+  <POU Name="fb_ProcessByTicket" Id="{5aca5012-065f-4291-b44f-96dd3542e523}" SpecialFunc="None">
     <Declaration><![CDATA[//---------------------------------------------------------------------------------------------------------------
 //
 //  HAUD 2026.10.25
@@ -211,7 +211,6 @@ OF
         memset(ADR(_stListResult), 0, SIZEOF(_stListResult));
 
         _stCollectorCtrl.ActivateStation      := 0;
-        _stCollectorCtrl.NestMask             := 1;
 
         _nPrc                                 := _nProcess;
         _nTargetInfeed                        := _nProcessTargetInfeed;
@@ -296,14 +295,14 @@ OF
               _stMsg.iErrorNumber             := _nPrc;
               _stMsg.sText                    := concat(TO_STRING(_eStateInstance), ': ');
               _stMsg.sText                    := concat(_stMsg.sText, '_ListResult.stData.wTarget: ');
-              _stMsg.sText                    := concat(_stMsg.sText, _ItfProcessCollector[_nPrc].BitsToString(_stListResult.stData.wTarget));
+              _stMsg.sText                    := concat(_stMsg.sText, _ItfProcessCollector[_nPrc].BitsToString(_stListResult.stData.Target));
               f_MessageSet(_stMsg);
             END_IF
             IF (_MessageLevel = E_MessageType.eMessageBatch)
             THEN
               _stMsg.eType                    := E_MessageType.eMessageBatch;
               _stMsg.eSubdevice               := e_Subdevice.Instance_ProcessByTicket;
-              _stMsg.iErrorNumber             := _stProcessData.wTarget;
+              _stMsg.iErrorNumber             := _stProcessData.Target;
               _stMsg.sText                    := concat(TO_STRING(_eStateProgress), ': ');
               _stMsg.sText                    := concat(_stMsg.sText, TO_STRING(e_message_batch.MSG_BATCH_JOB_STARTED));
               f_MessageSet(_stMsg);
@@ -349,13 +348,13 @@ OF
     OF
       E_PROGRESS.PROGRESS_CHECK:
         // do some plausibility checks on the ticket data
-        IF NOT (_stProcessData.nTargetId > 0) OR
-           NOT (_stProcessData.nTargetId < E_INSTANCE.INSTANCE_MAX) OR
-           NOT (_stProcessData.nTargetId <> _nProcess)
+        IF NOT (_stProcessData.TargetId > 0) OR
+           NOT (_stProcessData.TargetId < E_INSTANCE.INSTANCE_MAX) OR
+           NOT (_stProcessData.TargetId <> _nProcess)
         THEN
           _stMsg.eType                        := E_MessageType.eMessageError;
           _stMsg.eSubdevice                   := e_Subdevice.Instance_ProcessByTicket;
-          _stMsg.iErrorNumber                 := _stProcessData.nProcessId;
+          _stMsg.iErrorNumber                 := _stProcessData.ProcessId;
           _stMsg.sText                        := concat(TO_STRING(_eStateInstance), ': _stProcessData.nProcessId: ');
           _stMsg.sText                        := concat(_stMsg.sText, TO_STRING(E_PROGRESS.PROGRESS_ERROR));
           f_MessageSet(_stMsg);
@@ -365,7 +364,8 @@ OF
           _eStateProgress                     := E_PROGRESS.PROGRESS_BUSY;
         ELSE
           // update target data with ticket data
-          _nTargetOutfeed                     := _stProcessData.nTargetId;
+          _nTargetOutfeed                     := _stProcessData.TargetId;
+          _wTargetMask                        := _stProcessData.NestMask;
           _nTargetStationLast                 := _ItfProcessCollector[_nTargetOutfeed].StationLast;
           _nTargetStationFirst                := _ItfProcessCollector[_nTargetOutfeed].StationFirst;
 
@@ -375,9 +375,9 @@ OF
           THEN
             _stMsg.eType                      := E_MessageType.eMessageInfo;
             _stMsg.eSubdevice                 := e_Subdevice.Instance_ProcessByTicket;
-            _stMsg.iErrorNumber               := _stProcessData.nTargetId;
-            _stMsg.sText                      := concat(TO_STRING(_stProcessData.nProcessId), ': _stProcessData.nTargetId: ');
-            _stMsg.sText                      := concat(_stMsg.sText, TO_STRING(_eStateProgress));
+            _stMsg.iErrorNumber               := _stProcessData.TargetId;
+            _stMsg.sText                      := concat(TO_STRING(_stProcessData.ProcessId), ': _stProcessData.nTargetId: ');
+            _stMsg.sText                      := concat(_stMsg.sText, TO_STRING(_stProcessData.TargetId));
             f_MessageSet(_stMsg);
           END_IF
         END_IF
@@ -397,12 +397,12 @@ OF
             E_PROGRESS.PROGRESS_BUSY:     // busy from _State.Result means, waiting for input
               // now the preparation may begin
               _stCollectorCtrl.Cmd               := E_PROCESS_CTRL.PROCESS_ENABLE; // switch on my state machine in _ItfProcessCollector
-              _stCollectorCtrl.ActivateStation   := _stProcessData.wTarget;          // get active stations from list result
+              _stCollectorCtrl.ActivateStation   := _stProcessData.Target;          // get active stations from list result
 
               _eStateInstance                 := E_INSTANCE_STATE.ENABLED;      // go check if my process is switched on
               _eStateProgress                 := E_PROGRESS.PROGRESS_INIT;      // reset substate
 
-              IF (_MessageLevel = E_MessageType.eMessageVerbose)
+              IF (_MessageLevel > E_MessageType.eMessageInfo)
               THEN
                 _stMsg.eType                  := E_MessageType.eMessageVerbose;
                 _stMsg.eSubdevice             := e_Subdevice.Instance_ProcessByTicket;
@@ -436,6 +436,7 @@ OF
           CASE _stCollectorState.Result
           OF
             E_PROGRESS.PROGRESS_BUSY:
+              _StationState                    := _ItfProcessCollector[_nProcess].GetFirstMoverInRange(_ItfProcessCollector[_nProcess].StationFirst);
               // check if the mover is in range
               IF (_rCheckPositionEnd > _rCheckPositionStart)
               THEN
@@ -668,6 +669,7 @@ OF
         _nTargetIndex[1+_idx-_ItfProcessCollector[_nPrc].StationFirst]  := TO_USINT(_ItfProcessCollector[_nTargetOutfeed].StationLast);
   
         _ItfProcessCollector[_nPrc].TargetIndex := _nTargetIndex; // write Xts target onto my ProcessCollector interface
+        _ItfProcessCollector[_nPrc].TargetMask  := _wTargetMask;
       END_FOR
     END_CASE
     //-------------------------------------------------------------------------
@@ -713,9 +715,9 @@ OF
         ELSE
           _eStateProgress                     := E_PROGRESS.PROGRESS_CHECK; // job is done
 
-          IF (_MessageLevel > E_MessageType.eMessageInfo)
+          IF (_MessageLevel > E_MessageType.eMessageError)
           THEN
-            _stMsg.eType                      := E_MessageType.eMessageVerbose;
+            _stMsg.eType                      := E_MessageType.eMessageInfo;
             _stMsg.eSubdevice                 := e_Subdevice.Process_LinkedList_RemoveHead;
             _stMsg.iErrorNumber               := 0;
             _stMsg.sText                      := concat(TO_STRING(_eStateInstance), ': ');
@@ -769,7 +771,7 @@ _stInstanceState[_nProcess].ListCount         := to_uint(_ItfProcessList[_nProce
 //-----------------------------------------------------------------------------
 ]]></ST>
     </Implementation>
-    <Method Name="Clear" Id="{c6e2f133-0731-4f6c-a008-4b8cd5797618}">
+    <Method Name="Clear" Id="{79443742-cc48-417e-99cf-09888a1fc7a0}">
       <Declaration><![CDATA[METHOD Clear : BOOL
 VAR_INPUT
 END_VAR
@@ -784,9 +786,9 @@ Clear                           := TRUE;
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="ProcessTarget" Id="{126d54ea-b333-43ce-bc3f-97a5a575f942}">
+    <Property Name="ProcessTarget" Id="{c9f8c749-55e7-4328-8c8c-77faf7b04b17}">
       <Declaration><![CDATA[PROPERTY ProcessTarget : E_INSTANCE]]></Declaration>
-      <Get Name="Get" Id="{0df29102-a2e7-4ec2-b680-5d35e0a16a18}">
+      <Get Name="Get" Id="{cec974bb-22a4-4ca2-b46f-d26a6c2d55c3}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -795,7 +797,7 @@ END_VAR
 ]]></ST>
         </Implementation>
       </Get>
-      <Set Name="Set" Id="{f77d4d90-527a-432a-8f32-f073189ea798}">
+      <Set Name="Set" Id="{b84c0180-c561-4660-b05b-f79adfcfa963}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -805,9 +807,9 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="ProcessTargetInfeed" Id="{d09bb5f2-10dc-4786-ac02-34ac8b2e1a78}">
+    <Property Name="ProcessTargetInfeed" Id="{f7a59336-8313-4d9b-b65c-556c5258a0f9}">
       <Declaration><![CDATA[PROPERTY ProcessTargetInfeed : E_INSTANCE]]></Declaration>
-      <Get Name="Get" Id="{aa2dca73-4485-4a14-af8f-84aa62658492}">
+      <Get Name="Get" Id="{bf2a2bc7-c05d-4162-90d2-e3818b2d262d}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -817,7 +819,7 @@ END_VAR
 ]]></ST>
         </Implementation>
       </Get>
-      <Set Name="Set" Id="{81dba35d-f4fd-43c3-b6b6-de36d3636a86}">
+      <Set Name="Set" Id="{5ad4a029-14f2-424e-a6a7-85552cb7e8df}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -829,36 +831,8 @@ END_VAR
       </Set>
     </Property>
     <LineIds Name="fb_ProcessByTicket">
-      <LineId Id="664" Count="0" />
-      <LineId Id="2" Count="29" />
-      <LineId Id="710" Count="3" />
-      <LineId Id="32" Count="222" />
-      <LineId Id="673" Count="0" />
-      <LineId Id="255" Count="15" />
-      <LineId Id="674" Count="1" />
-      <LineId Id="271" Count="65" />
-      <LineId Id="717" Count="14" />
-      <LineId Id="351" Count="6" />
-      <LineId Id="733" Count="0" />
-      <LineId Id="735" Count="14" />
-      <LineId Id="734" Count="0" />
-      <LineId Id="732" Count="0" />
-      <LineId Id="358" Count="3" />
-      <LineId Id="756" Count="0" />
-      <LineId Id="362" Count="25" />
-      <LineId Id="750" Count="0" />
-      <LineId Id="388" Count="97" />
-      <LineId Id="751" Count="3" />
-      <LineId Id="486" Count="17" />
-      <LineId Id="506" Count="47" />
-      <LineId Id="755" Count="0" />
-      <LineId Id="554" Count="50" />
-      <LineId Id="607" Count="0" />
-      <LineId Id="630" Count="24" />
-      <LineId Id="665" Count="7" />
-      <LineId Id="659" Count="1" />
-      <LineId Id="708" Count="0" />
-      <LineId Id="661" Count="2" />
+      <LineId Id="758" Count="675" />
+      <LineId Id="663" Count="0" />
     </LineIds>
     <LineIds Name="fb_ProcessByTicket.Clear">
       <LineId Id="1" Count="6" />

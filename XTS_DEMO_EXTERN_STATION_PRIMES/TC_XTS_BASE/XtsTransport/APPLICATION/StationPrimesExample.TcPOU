@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.20">
-  <POU Name="StationPrimesExample" Id="{5063ccf8-cc61-4a5f-af3a-cab9dad7def4}" SpecialFunc="None">
+  <POU Name="StationPrimesExample" Id="{2a357430-45fa-49f5-89da-e8281e18f796}" SpecialFunc="None">
     <Declaration><![CDATA[FUNCTION StationPrimesExample : bool
 VAR
   nStationParameter           : UINT;
@@ -437,23 +437,7 @@ GVL_XTS.StationParameter[nStationParameter].rVelo               :=   1500.0;
 ]]></ST>
     </Implementation>
     <LineIds Name="StationPrimesExample">
-      <LineId Id="358" Count="0" />
-      <LineId Id="2" Count="20" />
-      <LineId Id="430" Count="1" />
-      <LineId Id="436" Count="1" />
-      <LineId Id="433" Count="2" />
-      <LineId Id="432" Count="0" />
-      <LineId Id="23" Count="332" />
-      <LineId Id="359" Count="1" />
-      <LineId Id="369" Count="2" />
-      <LineId Id="361" Count="0" />
-      <LineId Id="373" Count="38" />
-      <LineId Id="356" Count="0" />
-      <LineId Id="412" Count="7" />
-      <LineId Id="421" Count="6" />
-      <LineId Id="420" Count="0" />
-      <LineId Id="428" Count="1" />
-      <LineId Id="357" Count="0" />
+      <LineId Id="1" Count="427" />
     </LineIds>
   </POU>
 </TcPlcObject>

@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.20">
+  <DUT Name="ST_YARD_STATE" Id="{cb9420ca-7e3f-4b18-9692-6391e0d63844}">
+    <Declaration><![CDATA[TYPE ST_YARD_STATE :
+STRUCT
+  State           : E_INSTANCE_STATE;
+  TransportState  : ST_XTS_TRANSPORT_STATE;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

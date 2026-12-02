@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.20">
+  <DUT Name="U_YARD_STATE" Id="{b90975e1-efa6-4fba-afd9-549d5b7b3c82}">
+    <Declaration><![CDATA[TYPE U_YARD_STATE :
+UNION
+  stState             : ST_YARD_STATE;
+  byState   AT %Q*    : ARRAY[1..SIZEOF(ST_YARD_STATE)] OF BYTE;
+END_UNION
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

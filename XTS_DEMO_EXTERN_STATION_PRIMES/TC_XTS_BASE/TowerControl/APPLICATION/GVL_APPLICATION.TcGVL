@@ -38,11 +38,10 @@ VAR_GLOBAL
   //    - is controlled via Ctrl/State pair
   //    - provides I_Process_LinkedList for use in conected class
   //-----------------------------------------------------------------------------------------------
-  TicketConductorList           : fb_Process_LinkedList;
-  TicketConductor               : fb_TicketConductor;
-  TicketConductorCtrl           : ST_INSTANCE_CTRL;
-  TicketConductorState          : ST_INSTANCE_STATE;
-
+  TicketConductorList               : fb_Process_LinkedList;
+  TicketConductor                   : fb_TicketConductor;
+  TicketConductorCtrl               : ST_INSTANCE_CTRL;
+  TicketConductorState              : ST_INSTANCE_STATE;
 
   TicketListControl                 : ST_LIST_CTRL;
   TicketListState                   : ST_LIST_STATE;

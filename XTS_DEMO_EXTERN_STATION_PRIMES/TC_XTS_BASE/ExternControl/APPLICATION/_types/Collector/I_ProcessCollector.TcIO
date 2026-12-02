@@ -46,6 +46,13 @@ END_VAR
       <Declaration><![CDATA[METHOD Cycle : e_progress // cyclic call for checking XtsStation state masks and command input from process
 ]]></Declaration>
     </Method>
+    <Method Name="GetFirstMoverInRange" Id="{9e29458f-ff53-46be-8752-e1ccb17ea587}">
+      <Declaration><![CDATA[METHOD GetFirstMoverInRange : ST_STATION_STATE // mover in station info
+VAR_INPUT
+  nStation            : UINT;   // index of GVL_XTS.StationState[nStation]
+END_VAR
+]]></Declaration>
+    </Method>
     <Method Name="GetMoverInStation" Id="{3350c3bf-f36d-4f29-991c-4c10f93be4db}">
       <Declaration><![CDATA[METHOD GetMoverInStation : ST_MOVER_INFO // mover in station info
 VAR_INPUT
@@ -155,7 +162,7 @@ END_VAR
       </Set>
     </Property>
     <Property Name="TargetMask" Id="{97c81684-a138-46a9-a7b0-4f9a1da37afc}" FolderPath="properties process\">
-      <Declaration><![CDATA[PROPERTY TargetMask : ARRAY[1..SIZEOF(T_PROCESS)*8] OF BYTE]]></Declaration>
+      <Declaration><![CDATA[PROPERTY TargetMask : BYTE]]></Declaration>
       <Get Name="Get" Id="{d2febaa4-4f7e-49f5-bc18-6cad66dd7b47}">
         <Declaration><![CDATA[]]></Declaration>
       </Get>

@@ -24,6 +24,26 @@ VAR
   eInitXtsTransport   AT %I*    : E_PROGRESS;   // initialization from XtsTransport PLC
   eInit                         : E_PROGRESS;   // local startup
 
+  //-------------------------------------------------------------------------------------------------------------
+  //-------------------------------------------------------------------------------------------------------------
+  // testing stuff
+  //-------------------------------------------------------------------------------------------------------------
+  bStart                        : BOOL;
+  Puppets                       : ARRAY[1..MAX_PROCESS] OF fb_DisposableHeros;
+
+  {attribute 'displaymode':='bin'}
+  wActivateStation              : ARRAY[1..MAX_PROCESS] OF T_PROCESS;
+  {attribute 'displaymode':='bin'}
+  TargetMask                    : ARRAY[1..MAX_PROCESS] OF BYTE;
+
+  // this is still a subsystem for transport --> dwell time
+  tProcess                      : ARRAY[1..MAX_PROCESS] OF TIME;
+  nIdx                          : E_INSTANCE;
+  nState                        : UDINT;    // monolithic case with sequences to run this example
+
+  stWriteTargetInit             : ST_PROCESS_LIST_RESULT;
+  stProcessData                 : ST_PROCESS_DATA;
+
   // message pipeline(s) handling
   eMtrState,
   eMsgState                     : E_MESSAGE_STATE;
@@ -37,26 +57,6 @@ VAR
   tonIdleWriteMotion            : Tc2_Standard.TON;
   tonIdleWriteApplication       : Tc2_Standard.TON;
   tonIdleWriteMetric            : Tc2_Standard.TON;
-  //-------------------------------------------------------------------------------------------------------------
-  //-------------------------------------------------------------------------------------------------------------
-  // testing stuff
-  //-------------------------------------------------------------------------------------------------------------
-  bStart                        : BOOL;
-  Puppets                       : ARRAY[1..MAX_PROCESS] OF fb_DisposableHeros;
-
-  // this is still a subsystem for transport --> dwell time
-  {attribute 'displaymode':='bin'}
-  wActivateStation              : ARRAY[1..MAX_PROCESS] OF T_PROCESS;
-  tProcess                      : ARRAY[1..MAX_PROCESS] OF TIME;
-  tonProcess                    : ARRAY[1..MAX_PROCESS] OF Tc2_Standard.TON;
-
-
-  nIdx                          : E_INSTANCE;
-
-  nState                        : UDINT;    // monolithic case with sequences to run this example
-
-  stWriteTargetInit             : ST_PROCESS_LIST_RESULT;
-  stProcessData                 : ST_PROCESS_DATA;
 END_VAR
 ]]></Declaration>
     <Implementation>
@@ -64,8 +64,8 @@ END_VAR
 // Local time; used for timestamps
 //#################################################################################################################
 GVL_MSG_XTS.fbLocalTime();
-GVL_MSG_XTS.sLocalTime                                            := GVL_MSG_XTS.fbLocalTime.LocalTimeString;
-GVL_MSG_XTS.dtLocalTime                                           := GVL_MSG_XTS.fbLocalTime.LocalTime;
+GVL_MSG_XTS.sLocalTime                            := GVL_MSG_XTS.fbLocalTime.LocalTimeString;
+GVL_MSG_XTS.dtLocalTime                           := GVL_MSG_XTS.fbLocalTime.LocalTime;
 //-----------------------------------------------------------------------------------------------------------------
 //-----------------------------------------------------------------------------------------------------------------
 // check for Initialisation from ExternControl
@@ -79,62 +79,74 @@ CASE eInit
 OF
   //---------------------------------------------------------------------------------------------------------------
   E_PROGRESS.PROGRESS_INVALID:
-    GVL_APPLICATION.TicketListControl.Cmd         := E_LIST_CTRL.LIST_CTRL_INIT;
-    GVL_APPLICATION.YardControl.Cmd               := E_INSTANCE_CMD.NULL;
-    eInit                                         := E_PROGRESS.PROGRESS_INIT;
+    GVL_MSG_XTS.MetricsMessageCtrl.Cmd              := E_MESSAGE_CTRL.MSG_CTRL_NULL;
+    GVL_MSG_XTS.ApplicationMessageCtrl.Cmd          := E_MESSAGE_CTRL.MSG_CTRL_NULL;
+    GVL_MSG_XTS.TransportMessageCtrl.Cmd            := E_MESSAGE_CTRL.MSG_CTRL_NULL;
+
+    GVL_APPLICATION.TicketListControl.Cmd           := E_LIST_CTRL.LIST_CTRL_INIT;
+    GVL_APPLICATION.YardControl.Cmd                 := E_INSTANCE_CMD.NULL;
+    eInit                                           := E_PROGRESS.PROGRESS_INIT;
   //---------------------------------------------------------------------------------------------------------------
   E_PROGRESS.PROGRESS_INIT:
     IF (GVL_APPLICATION.TicketListState.State = E_LIST_STATE.LIST_STATE_INIT + E_PROGRESS.PROGRESS_DONE)
     THEN
-      GVL_APPLICATION.TicketListControl.Cmd       := E_LIST_CTRL.LIST_CTRL_NULL;
-      GVL_APPLICATION.YardControl.Cmd             := E_INSTANCE_CMD.INIT;
-      eInit                                       := E_PROGRESS.PROGRESS_BUSY;
+      GVL_MSG_XTS.MetricsMessageCtrl.Cmd            := E_MESSAGE_CTRL.MSG_CTRL_INIT;
+      GVL_MSG_XTS.ApplicationMessageCtrl.Cmd        := E_MESSAGE_CTRL.MSG_CTRL_INIT;
+      GVL_MSG_XTS.TransportMessageCtrl.Cmd          := E_MESSAGE_CTRL.MSG_CTRL_INIT;
+
+      GVL_APPLICATION.TicketListControl.Cmd         := E_LIST_CTRL.LIST_CTRL_NULL;
+      GVL_APPLICATION.YardControl.Cmd               := E_INSTANCE_CMD.INIT;
+      eInit                                         := E_PROGRESS.PROGRESS_BUSY;
     END_IF
   //---------------------------------------------------------------------------------------------------------------
   E_PROGRESS.PROGRESS_BUSY:
     IF (GVL_APPLICATION.YardState.State = E_INSTANCE_STATE.INIT + E_PROGRESS.PROGRESS_ERROR)
     THEN
-      eInit                                       := E_PROGRESS.PROGRESS_ERROR;
+      eInit                                         := E_PROGRESS.PROGRESS_ERROR;
 
     ELSIF (GVL_APPLICATION.YardState.State = E_INSTANCE_STATE.INIT + E_PROGRESS.PROGRESS_DONE)
     THEN
-      GVL_APPLICATION.YardControl.Cmd             := E_INSTANCE_CMD.ENABLE;
-      eInit                                       := E_PROGRESS.PROGRESS_PREPARE;
+      GVL_APPLICATION.YardControl.Cmd               := E_INSTANCE_CMD.ENABLE;
+      eInit                                         := E_PROGRESS.PROGRESS_PREPARE;
     END_IF
   //---------------------------------------------------------------------------------------------------------------
   E_PROGRESS.PROGRESS_PREPARE:
     IF (GVL_APPLICATION.YardState.State = E_INSTANCE_STATE.ENABLED + E_PROGRESS.PROGRESS_DONE)
     THEN
-      eInit                                       := E_PROGRESS.PROGRESS_OCCUPIED;
+      eInit                                         := E_PROGRESS.PROGRESS_OCCUPIED;
     END_IF
   //---------------------------------------------------------------------------------------------------------------
   E_PROGRESS.PROGRESS_STARTUP:
-    GVL_APPLICATION.YardControl.Cmd               := E_INSTANCE_CMD.WORK;
+    GVL_APPLICATION.YardControl.Cmd                 := E_INSTANCE_CMD.WORK;
 
     IF (GVL_APPLICATION.YardState.State = E_INSTANCE_STATE.WORKING + E_PROGRESS.PROGRESS_DONE)
     THEN
-      GVL_APPLICATION.YardControl.Cmd             := E_INSTANCE_CMD.WORK;
-      eInit                                       := E_PROGRESS.PROGRESS_DONE;
+      GVL_APPLICATION.YardControl.Cmd               := E_INSTANCE_CMD.WORK;
+      eInit                                         := E_PROGRESS.PROGRESS_DONE;
     END_IF
   //---------------------------------------------------------------------------------------------------------------
   E_PROGRESS.PROGRESS_OCCUPIED:
-    tProcess[E_INSTANCE.PROCESS_ONE]                      := T#1000MS;
-    tProcess[E_INSTANCE.PROCESS_TWO]                      := T#1200MS;
-    tProcess[E_INSTANCE.PROCESS_THREE]                    := T#1500MS;
-    tProcess[E_INSTANCE.PROCESS_FOUR]                     := T#1250MS;
-    tProcess[E_INSTANCE.PROCESS_FIVE]                     := T#500MS;
-    tProcess[E_INSTANCE.PROCESS_SIX]                      := T#1500MS;
-    tProcess[E_INSTANCE.PROCESS_SEVEN]                    := T#1250MS;
-    tProcess[E_INSTANCE.PROCESS_EIGHT]                    := T#1500MS;
+    tProcess[E_INSTANCE.PROCESS_ONE]                := T#100MS;
+    tProcess[E_INSTANCE.PROCESS_TWO]                := T#120MS;
+    tProcess[E_INSTANCE.PROCESS_THREE]              := T#150MS;
+    tProcess[E_INSTANCE.PROCESS_FOUR]               := T#125MS;
+    tProcess[E_INSTANCE.PROCESS_FIVE]               := T#50MS;
+    tProcess[E_INSTANCE.PROCESS_SIX]                := T#150MS;
+    tProcess[E_INSTANCE.PROCESS_SEVEN]              := T#125MS;
+    tProcess[E_INSTANCE.PROCESS_EIGHT]              := T#150MS;
 
-    wActivateStation[E_INSTANCE.DISTRIBUTOR_ONE]          := 2#_0000_0111;
-    wActivateStation[E_INSTANCE.DISTRIBUTOR_TWO]          := 2#_0000_1111;
-    wActivateStation[E_INSTANCE.DISTRIBUTOR_THREE]        := 2#_0001_1111;
-    wActivateStation[E_INSTANCE.DISTRIBUTOR_FOUR]         := 2#_0011_1111;
-    wActivateStation[E_INSTANCE.DISTRIBUTOR_FIVE]         := 2#_0000_0111;
-    wActivateStation[E_INSTANCE.DISTRIBUTOR_SIX]          := 2#_0000_1111;
-    wActivateStation[E_INSTANCE.DISTRIBUTOR_SEVEN]        := 2#_0001_1111;
-    wActivateStation[E_INSTANCE.DISTRIBUTOR_EIGHT]        := 2#_0011_1111;
+    wActivateStation[E_INSTANCE.DISTRIBUTOR_ONE]    := 2#_0000_0111;
+    wActivateStation[E_INSTANCE.DISTRIBUTOR_TWO]    := 2#_0000_1111;
+    wActivateStation[E_INSTANCE.DISTRIBUTOR_THREE]  := 2#_0001_1111;
+    wActivateStation[E_INSTANCE.DISTRIBUTOR_FOUR]   := 2#_0011_1111;
+    wActivateStation[E_INSTANCE.DISTRIBUTOR_FIVE]   := 2#_0000_0111;
+    wActivateStation[E_INSTANCE.DISTRIBUTOR_SIX]    := 2#_0000_1111;
+    wActivateStation[E_INSTANCE.DISTRIBUTOR_SEVEN]  := 2#_0001_1111;
+    wActivateStation[E_INSTANCE.DISTRIBUTOR_EIGHT]  := 2#_0011_1111;
+
+    TargetMask[E_INSTANCE.DISTRIBUTOR_FOUR]         := 2#_0000_0011;
+    TargetMask[E_INSTANCE.DISTRIBUTOR_FIVE]         := 2#_0000_0011;
+
 
     // string up the puppets
     Puppets[E_INSTANCE.DISTRIBUTOR_ONE].ProcessId                   := DISTRIBUTOR_ONE;
@@ -201,7 +213,8 @@ CASE nState OF
       DO
         Puppets[nIdx](Start                         := FALSE, 
                       DwellTime                     := tProcess[nIdx], 
-                      StationMask                   := wActivateStation[nIdx]);
+                      StationMask                   := wActivateStation[nIdx],
+                      NestMask                      := TargetMask[nIdx]);
 
         GVL_APPLICATION.InstanceCtrl[nIdx].Cmd      := E_INSTANCE_CMD.ENABLE;
       END_FOR
@@ -230,99 +243,101 @@ CASE nState OF
     // why two tickets? --> Master of Puppets (you) can only pull for movers (wActivateStation) in a process,
     //                       if he commands a distributor to send them to him
     //-------------------------------------------------------------------------------------------------------------
-    stProcessData.nProcessId                        := E_INSTANCE.DISTRIBUTOR_ONE;
-    stProcessData.nTargetId                         := E_INSTANCE.PROCESS_ONE;
-    stProcessData.wTarget                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_ONE];
+    stProcessData.ProcessId                         := E_INSTANCE.DISTRIBUTOR_ONE;
+    stProcessData.TargetId                          := E_INSTANCE.PROCESS_ONE;
+    stProcessData.Target                            := wActivateStation[E_INSTANCE.DISTRIBUTOR_ONE];
 
     stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
 
-    stProcessData.nProcessId                        := E_INSTANCE.PROCESS_ONE;
-    stProcessData.nTargetId                         := E_INSTANCE.DISTRIBUTOR_TWO;
-    stProcessData.wTarget                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_ONE];
-
-    stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
-    //-------------------------------------------------------------------------------------------------------------
-    stProcessData.nProcessId                        := E_INSTANCE.DISTRIBUTOR_TWO;
-    stProcessData.nTargetId                         := E_INSTANCE.PROCESS_TWO;
-    stProcessData.wTarget                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_TWO];
-
-    stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
-
-    stProcessData.nProcessId                        := E_INSTANCE.PROCESS_TWO;
-    stProcessData.nTargetId                         := E_INSTANCE.DISTRIBUTOR_THREE;
-    stProcessData.wTarget                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_TWO];
+    stProcessData.ProcessId                         := E_INSTANCE.PROCESS_ONE;
+    stProcessData.TargetId                          := E_INSTANCE.DISTRIBUTOR_TWO;
+    stProcessData.Target                            := wActivateStation[E_INSTANCE.DISTRIBUTOR_ONE];
 
     stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
     //-------------------------------------------------------------------------------------------------------------
-    stProcessData.nProcessId                        := E_INSTANCE.DISTRIBUTOR_THREE;
-    stProcessData.nTargetId                         := E_INSTANCE.PROCESS_THREE;
-    stProcessData.wTarget                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_THREE];
+    stProcessData.ProcessId                         := E_INSTANCE.DISTRIBUTOR_TWO;
+    stProcessData.TargetId                          := E_INSTANCE.PROCESS_TWO;
+    stProcessData.Target                            := wActivateStation[E_INSTANCE.DISTRIBUTOR_TWO];
 
     stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
 
-    stProcessData.nProcessId                        := E_INSTANCE.PROCESS_THREE;
-    stProcessData.nTargetId                         := E_INSTANCE.DISTRIBUTOR_FOUR;
-    stProcessData.wTarget                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_THREE];
-
-    stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
-    //-------------------------------------------------------------------------------------------------------------
-    stProcessData.nProcessId                        := E_INSTANCE.DISTRIBUTOR_FOUR;
-    stProcessData.nTargetId                         := E_INSTANCE.PROCESS_FOUR;
-    stProcessData.wTarget                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_FOUR];
-
-    stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
-
-    stProcessData.nProcessId                        := E_INSTANCE.PROCESS_FOUR;
-    stProcessData.nTargetId                         := E_INSTANCE.DISTRIBUTOR_FIVE;
-    stProcessData.wTarget                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_FOUR];
+    stProcessData.ProcessId                         := E_INSTANCE.PROCESS_TWO;
+    stProcessData.TargetId                          := E_INSTANCE.DISTRIBUTOR_THREE;
+    stProcessData.Target                            := wActivateStation[E_INSTANCE.DISTRIBUTOR_TWO];
 
     stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
     //-------------------------------------------------------------------------------------------------------------
-    stProcessData.nProcessId                        := E_INSTANCE.DISTRIBUTOR_FIVE;
-    stProcessData.nTargetId                         := E_INSTANCE.PROCESS_FIVE;
-    stProcessData.wTarget                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_FIVE];
+    stProcessData.ProcessId                         := E_INSTANCE.DISTRIBUTOR_THREE;
+    stProcessData.TargetId                          := E_INSTANCE.PROCESS_THREE;
+    stProcessData.Target                            := wActivateStation[E_INSTANCE.DISTRIBUTOR_THREE];
 
     stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
 
-    stProcessData.nProcessId                        := E_INSTANCE.PROCESS_FIVE;
-    stProcessData.nTargetId                         := E_INSTANCE.DISTRIBUTOR_SIX;
-    stProcessData.wTarget                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_FIVE];
-
-    stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
-    //-------------------------------------------------------------------------------------------------------------
-    stProcessData.nProcessId                        := E_INSTANCE.DISTRIBUTOR_SIX;
-    stProcessData.nTargetId                         := E_INSTANCE.PROCESS_SIX;
-    stProcessData.wTarget                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_SIX];
-
-    stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
-
-    stProcessData.nProcessId                        := E_INSTANCE.PROCESS_SIX;
-    stProcessData.nTargetId                         := E_INSTANCE.DISTRIBUTOR_SEVEN;
-    stProcessData.wTarget                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_SIX];
+    stProcessData.ProcessId                         := E_INSTANCE.PROCESS_THREE;
+    stProcessData.TargetId                          := E_INSTANCE.DISTRIBUTOR_FOUR;
+    stProcessData.Target                            := wActivateStation[E_INSTANCE.DISTRIBUTOR_THREE];
 
     stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
     //-------------------------------------------------------------------------------------------------------------
-    stProcessData.nProcessId                        := E_INSTANCE.DISTRIBUTOR_SEVEN;
-    stProcessData.nTargetId                         := E_INSTANCE.PROCESS_SEVEN;
-    stProcessData.wTarget                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_SEVEN];
+    stProcessData.ProcessId                         := E_INSTANCE.DISTRIBUTOR_FOUR;
+    stProcessData.TargetId                          := E_INSTANCE.PROCESS_FOUR;
+    stProcessData.Target                            := wActivateStation[E_INSTANCE.DISTRIBUTOR_FOUR];
+    stProcessData.NestMask                          := TargetMask      [E_INSTANCE.DISTRIBUTOR_FOUR];
 
     stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
 
-    stProcessData.nProcessId                        := E_INSTANCE.PROCESS_SEVEN;
-    stProcessData.nTargetId                         := E_INSTANCE.DISTRIBUTOR_EIGHT;
-    stProcessData.wTarget                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_SEVEN];
+    stProcessData.ProcessId                         := E_INSTANCE.PROCESS_FOUR;
+    stProcessData.TargetId                          := E_INSTANCE.DISTRIBUTOR_FIVE;
+    stProcessData.Target                            := wActivateStation[E_INSTANCE.DISTRIBUTOR_FOUR];
 
     stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
     //-------------------------------------------------------------------------------------------------------------
-    stProcessData.nProcessId                        := E_INSTANCE.DISTRIBUTOR_EIGHT;
-    stProcessData.nTargetId                         := E_INSTANCE.PROCESS_EIGHT;
-    stProcessData.wTarget                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_EIGHT];
+    stProcessData.ProcessId                         := E_INSTANCE.DISTRIBUTOR_FIVE;
+    stProcessData.TargetId                          := E_INSTANCE.PROCESS_FIVE;
+    stProcessData.Target                            := wActivateStation[E_INSTANCE.DISTRIBUTOR_FIVE];
+    stProcessData.NestMask                          := TargetMask      [E_INSTANCE.DISTRIBUTOR_FIVE];
 
     stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
 
-    stProcessData.nProcessId                        := E_INSTANCE.PROCESS_EIGHT;
-    stProcessData.nTargetId                         := E_INSTANCE.DISTRIBUTOR_ONE;
-    stProcessData.wTarget                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_EIGHT];
+    stProcessData.ProcessId                         := E_INSTANCE.PROCESS_FIVE;
+    stProcessData.TargetId                          := E_INSTANCE.DISTRIBUTOR_SIX;
+    stProcessData.Target                            := wActivateStation[E_INSTANCE.DISTRIBUTOR_FIVE];
+
+    stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
+    //-------------------------------------------------------------------------------------------------------------
+    stProcessData.ProcessId                         := E_INSTANCE.DISTRIBUTOR_SIX;
+    stProcessData.TargetId                          := E_INSTANCE.PROCESS_SIX;
+    stProcessData.Target                            := wActivateStation[E_INSTANCE.DISTRIBUTOR_SIX];
+
+    stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
+
+    stProcessData.ProcessId                         := E_INSTANCE.PROCESS_SIX;
+    stProcessData.TargetId                          := E_INSTANCE.DISTRIBUTOR_SEVEN;
+    stProcessData.Target                            := wActivateStation[E_INSTANCE.DISTRIBUTOR_SIX];
+
+    stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
+    //-------------------------------------------------------------------------------------------------------------
+    stProcessData.ProcessId                         := E_INSTANCE.DISTRIBUTOR_SEVEN;
+    stProcessData.TargetId                          := E_INSTANCE.PROCESS_SEVEN;
+    stProcessData.Target                            := wActivateStation[E_INSTANCE.DISTRIBUTOR_SEVEN];
+
+    stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
+
+    stProcessData.ProcessId                         := E_INSTANCE.PROCESS_SEVEN;
+    stProcessData.TargetId                          := E_INSTANCE.DISTRIBUTOR_EIGHT;
+    stProcessData.Target                            := wActivateStation[E_INSTANCE.DISTRIBUTOR_SEVEN];
+
+    stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
+    //-------------------------------------------------------------------------------------------------------------
+    stProcessData.ProcessId                         := E_INSTANCE.DISTRIBUTOR_EIGHT;
+    stProcessData.TargetId                          := E_INSTANCE.PROCESS_EIGHT;
+    stProcessData.Target                            := wActivateStation[E_INSTANCE.DISTRIBUTOR_EIGHT];
+
+    stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
+
+    stProcessData.ProcessId                         := E_INSTANCE.PROCESS_EIGHT;
+    stProcessData.TargetId                          := E_INSTANCE.DISTRIBUTOR_ONE;
+    stProcessData.Target                            := wActivateStation[E_INSTANCE.DISTRIBUTOR_EIGHT];
 
     stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
     //-------------------------------------------------------------------------------------------------------------
@@ -337,7 +352,8 @@ CASE nState OF
     DO
       Puppets[nIdx](Start                           := bStart, 
                     DwellTime                       := tProcess[nIdx], 
-                    StationMask                     := wActivateStation[nIdx]);
+                    StationMask                     := wActivateStation[nIdx],
+                    NestMask                        := TargetMask[nIdx]);
     END_FOR
 
     IF NOT bStart THEN nState := 300; END_IF
@@ -572,7 +588,15 @@ END_CASE
 ]]></ST>
     </Implementation>
     <LineIds Name="MAIN_APP">
-      <LineId Id="732" Count="62" />
+      <LineId Id="732" Count="18" />
+      <LineId Id="1442" Count="1" />
+      <LineId Id="1441" Count="0" />
+      <LineId Id="1444" Count="0" />
+      <LineId Id="751" Count="6" />
+      <LineId Id="1446" Count="1" />
+      <LineId Id="1445" Count="0" />
+      <LineId Id="1448" Count="0" />
+      <LineId Id="758" Count="36" />
       <LineId Id="1276" Count="2" />
       <LineId Id="1059" Count="0" />
       <LineId Id="1062" Count="0" />
@@ -582,7 +606,10 @@ END_CASE
       <LineId Id="1074" Count="0" />
       <LineId Id="1279" Count="0" />
       <LineId Id="1102" Count="0" />
-      <LineId Id="1280" Count="1" />
+      <LineId Id="1280" Count="0" />
+      <LineId Id="1450" Count="2" />
+      <LineId Id="1449" Count="0" />
+      <LineId Id="1281" Count="0" />
       <LineId Id="1096" Count="0" />
       <LineId Id="1078" Count="1" />
       <LineId Id="1097" Count="0" />
@@ -598,6 +625,7 @@ END_CASE
       <LineId Id="1036" Count="0" />
       <LineId Id="814" Count="3" />
       <LineId Id="1185" Count="4" />
+      <LineId Id="1453" Count="0" />
       <LineId Id="1191" Count="1" />
       <LineId Id="1190" Count="0" />
       <LineId Id="818" Count="0" />
@@ -613,10 +641,16 @@ END_CASE
       <LineId Id="1115" Count="0" />
       <LineId Id="1118" Count="5" />
       <LineId Id="1194" Count="0" />
-      <LineId Id="1357" Count="83" />
+      <LineId Id="1357" Count="26" />
+      <LineId Id="1455" Count="0" />
+      <LineId Id="1384" Count="11" />
+      <LineId Id="1456" Count="0" />
+      <LineId Id="1396" Count="44" />
       <LineId Id="1255" Count="1" />
       <LineId Id="1117" Count="0" />
-      <LineId Id="836" Count="9" />
+      <LineId Id="836" Count="8" />
+      <LineId Id="1454" Count="0" />
+      <LineId Id="845" Count="0" />
       <LineId Id="1180" Count="1" />
       <LineId Id="1166" Count="0" />
       <LineId Id="1182" Count="1" />

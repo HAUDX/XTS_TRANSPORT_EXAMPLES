@@ -94,6 +94,9 @@ VAR
 
   _eMessageLevel                : E_MessageType;
   _stMsg                        : ST_Message;
+
+{attribute 'hide'}
+  _nIdx                         : UINT;
 END_VAR
 ]]></Declaration>
     <Implementation>
@@ -124,22 +127,42 @@ END_IF
 CASE _eResult
 OF
   E_PROGRESS.PROGRESS_INVALID:
-    _stState.State                := TO_UINT(_eResult);
+    _stState.State              := TO_UINT(_eResult);
 
   E_PROGRESS.PROGRESS_ERROR:
-    _stState.State                := _eState + E_PROGRESS.PROGRESS_ERROR;
+    _stState.State              := _eState + E_PROGRESS.PROGRESS_ERROR;
 
   E_PROGRESS.PROGRESS_DONE:
-    _stState.State                := _eState + E_PROGRESS.PROGRESS_DONE;
+    _stState.State              := _eState + E_PROGRESS.PROGRESS_DONE;
 
     IF (_GroupInfo.GroupErrorStop) OR
        (_GroupInfo.GroupError)     OR
        NOT (_XpuInfo.AllPositionsValid)
     THEN
       _eResult                  := E_PROGRESS.PROGRESS_ERROR;
+
+      IF (_eMessageLevel > E_MessageType.eMessageWarning)
+      THEN
+        _stMsg.eType            := E_MessageType.eMessageInfo;
+        _stMsg.eSubdevice       := e_Subdevice.TransportUnit_General;
+        _stMsg.iErrorNumber     := 0;
+        _stMsg.sText            := concat( 'Interrupt: ', TO_STRING(_eCmdOld));
+        _stMsg.sText            := concat(_stMsg.sText, ': ');
+        _stMsg.sText            := concat(_stMsg.sText, TO_STRING(_eResult));
+        f_MessageSet(_stMsg);
+
+        FOR _nIdx := 1 TO MAX_STATION
+        DO
+          _stMsg.eType          := E_MessageType.eMessageInfo;
+          _stMsg.eSubdevice     := e_Subdevice.TransportUnit_General;
+          _stMsg.iErrorNumber   := _nIdx;
+          _stMsg.sText          := concat( 'StationState.State: ', TO_STRING(_StationState[_nIdx].State));
+          f_MessageSet(_stMsg);
+        END_FOR
+      END_IF
     END_IF
 ELSE
-  _stState.State                  := _eState + _eResult;
+  _stState.State                := _eState + _eResult;
 
   CASE _eState
   OF
@@ -191,9 +214,9 @@ ELSE
 
 END_CASE
 
-_stState.XpuState                 := _XpuState;
-_stState.XpuInfo                  := _XpuInfo;
-_stState.GroupInfo                := _GroupInfo;
+_stState.XpuState               := _XpuState;
+_stState.XpuInfo                := _XpuInfo;
+_stState.GroupInfo              := _GroupInfo;
 
 ]]></ST>
     </Implementation>
@@ -509,11 +532,10 @@ OF
 
     IF (_eJobReslt = E_PROGRESS.PROGRESS_ERROR)
     THEN
-      _eState                   := E_PROGRESS.PROGRESS_CHECK;
+      _eState                   := E_PROGRESS.PROGRESS_ERROR;
 
       _nErrorId                 := _GroupInfo.GroupErrorId;
       _eJobReslt                := _GroupItf.AddAll(FALSE);
-      _eJobReslt                := GroupClear(FALSE);
 
     ELSIF (_eJobReslt = E_PROGRESS.PROGRESS_DONE)
     THEN
@@ -536,16 +558,6 @@ OF
       _nErrorId                 := _GroupInfo.GroupErrorId;
 	    _eJobReslt				        := _GroupItf.Reset(FALSE);
 
-      IF (_eMessageLevel > E_MessageType.eMessageError)
-      THEN
-        _stMsg.eType            := E_MessageType.eMessageInfo;
-        _stMsg.eSubdevice       := e_Subdevice.TransportUnit_GroupBuild;
-        _stMsg.iErrorNumber     := _nErrorId;
-        _stMsg.sText            := concat( 'ClearGroup Start: ', TO_STRING(THIS^._eState));
-        _stMsg.sText            := concat(_stMsg.sText, ': ');
-        _stMsg.sText            := concat(_stMsg.sText, TO_STRING(_eState));
-        f_MessageSet(_stMsg);
-      END_IF
     ELSIF (_eJobReslt = E_PROGRESS.PROGRESS_DONE)
     THEN
       _eState                   := E_PROGRESS.PROGRESS_DONE;
@@ -554,43 +566,9 @@ OF
       IF (_eMessageLevel > E_MessageType.eMessageError)
       THEN
         _stMsg.eType            := E_MessageType.eMessageInfo;
-        _stMsg.eSubdevice       := e_Subdevice.TransportUnit_GroupBuild;
+        _stMsg.eSubdevice       := e_Subdevice.TransportUnit_General;
         _stMsg.iErrorNumber     := 0;
         _stMsg.sText            := concat( 'State: ', TO_STRING(THIS^._eState));
-        _stMsg.sText            := concat(_stMsg.sText, ': ');
-        _stMsg.sText            := concat(_stMsg.sText, TO_STRING(_eState));
-        f_MessageSet(_stMsg);
-      END_IF
-    END_IF
-END_CASE
-//-----------------------------------------------------------------------------
-//-----------------------------------------------------------------------------
-CASE _eState
-OF
-  E_PROGRESS.PROGRESS_CHECK:
-    _eJobReslt                  := GroupClear(TRUE);
-
-    IF (_eJobReslt = E_PROGRESS.PROGRESS_ERROR)
-    THEN
-      _eState                   := E_PROGRESS.PROGRESS_ERROR;
-
-      _nErrorId                 := _GroupInfo.GroupErrorId;
-      _eJobReslt                := _GroupItf.AddAll(FALSE);
-      _eJobReslt                := GroupClear(FALSE);
-
-    ELSIF (_eJobReslt = E_PROGRESS.PROGRESS_DONE)
-    THEN
-      _eState                   := E_PROGRESS.PROGRESS_BUSY;
-      _eJobReslt                := _GroupItf.AddAll(FALSE);
-	    _eJobReslt				        := _GroupItf.Reset(FALSE);
-      _eJobReslt                := GroupClear(FALSE);
-
-      IF (_eMessageLevel > E_MessageType.eMessageError)
-      THEN
-        _stMsg.eType            := E_MessageType.eMessageInfo;
-        _stMsg.eSubdevice       := e_Subdevice.TransportUnit_GroupBuild;
-        _stMsg.iErrorNumber     := 0;
-        _stMsg.sText            := concat( 'ClearGroup End: ', TO_STRING(THIS^._eState));
         _stMsg.sText            := concat(_stMsg.sText, ': ');
         _stMsg.sText            := concat(_stMsg.sText, TO_STRING(_eState));
         f_MessageSet(_stMsg);
@@ -2529,7 +2507,15 @@ END_VAR
       </Set>
     </Property>
     <LineIds Name="fb_TransportUnit">
-      <LineId Id="1884" Count="59" />
+      <LineId Id="1884" Count="38" />
+      <LineId Id="2033" Count="1" />
+      <LineId Id="2010" Count="8" />
+      <LineId Id="2021" Count="2" />
+      <LineId Id="2026" Count="3" />
+      <LineId Id="2032" Count="0" />
+      <LineId Id="2024" Count="0" />
+      <LineId Id="2019" Count="0" />
+      <LineId Id="1924" Count="19" />
       <LineId Id="1952" Count="0" />
       <LineId Id="1954" Count="22" />
       <LineId Id="1985" Count="0" />
@@ -2620,25 +2606,15 @@ END_VAR
       <LineId Id="578" Count="4" />
       <LineId Id="596" Count="0" />
       <LineId Id="595" Count="0" />
-      <LineId Id="583" Count="1" />
-      <LineId Id="700" Count="0" />
-      <LineId Id="585" Count="3" />
+      <LineId Id="583" Count="5" />
       <LineId Id="637" Count="0" />
       <LineId Id="590" Count="0" />
       <LineId Id="422" Count="2" />
-      <LineId Id="617" Count="10" />
-      <LineId Id="718" Count="10" />
-      <LineId Id="629" Count="3" />
+      <LineId Id="617" Count="15" />
       <LineId Id="657" Count="6" />
       <LineId Id="668" Count="0" />
       <LineId Id="664" Count="2" />
-      <LineId Id="633" Count="0" />
-      <LineId Id="692" Count="6" />
-      <LineId Id="701" Count="13" />
-      <LineId Id="716" Count="0" />
-      <LineId Id="730" Count="10" />
-      <LineId Id="715" Count="0" />
-      <LineId Id="634" Count="2" />
+      <LineId Id="633" Count="3" />
       <LineId Id="425" Count="1" />
       <LineId Id="5" Count="0" />
     </LineIds>

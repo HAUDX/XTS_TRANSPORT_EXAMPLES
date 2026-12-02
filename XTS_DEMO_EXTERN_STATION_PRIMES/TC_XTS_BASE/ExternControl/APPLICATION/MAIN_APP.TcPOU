@@ -29,8 +29,6 @@ VAR
 
   idx                           : UINT;
   nProcess                      : E_INSTANCE;
-  {attribute 'displaymode':='bin'}
-  TargetMask                    : ARRAY[1..MAX_PROCESS] OF ARRAY[1..SIZEOF(T_PROCESS)*8] OF BYTE;
 
   // message pipeline(s) handling
   eMtrState,
@@ -180,12 +178,10 @@ OF
 
     //-----------------------------------------------------------------------------
     //#############################################################################
-    TargetMask[DISTRIBUTOR_FOUR][1]                                    := 2#_0000_0011;
     //-----------------------------------------------------------------------------
     GVL_APPLICATION.ProcessCollector[DISTRIBUTOR_FOUR].ProcessId        := DISTRIBUTOR_FOUR;
     GVL_APPLICATION.ProcessCollector[DISTRIBUTOR_FOUR].StationFirst     :=    45;
     GVL_APPLICATION.ProcessCollector[DISTRIBUTOR_FOUR].StationLast      :=    45;
-    GVL_APPLICATION.ProcessCollector[DISTRIBUTOR_FOUR].TargetMask       := TargetMask[DISTRIBUTOR_FOUR];
     //-----------------------------------------------------------------------------
     GVL_APPLICATION.InstanceDistributorFour.ProcessId                   := DISTRIBUTOR_FOUR;
     GVL_APPLICATION.InstanceDistributorFour.ProcessTarget               := PROCESS_FOUR;
@@ -216,12 +212,10 @@ OF
 
     //-----------------------------------------------------------------------------
     //#############################################################################
-    TargetMask[DISTRIBUTOR_FIVE][1]                                    := 2#_0000_0011;
     //-----------------------------------------------------------------------------
     GVL_APPLICATION.ProcessCollector[DISTRIBUTOR_FIVE].ProcessId        := DISTRIBUTOR_FIVE;
     GVL_APPLICATION.ProcessCollector[DISTRIBUTOR_FIVE].StationFirst     :=    47;
     GVL_APPLICATION.ProcessCollector[DISTRIBUTOR_FIVE].StationLast      :=    47;
-    GVL_APPLICATION.ProcessCollector[DISTRIBUTOR_FIVE].TargetMask       := TargetMask[DISTRIBUTOR_FIVE];
     //-----------------------------------------------------------------------------
     GVL_APPLICATION.InstanceDistributorFive.ProcessId                   := DISTRIBUTOR_FIVE;
     GVL_APPLICATION.InstanceDistributorFive.ProcessTarget               := PROCESS_FIVE;
@@ -424,7 +418,6 @@ DO
   GVL_APPLICATION.ProcessCollector[nProcess].MoverInfo        REF= GVL_XTS.MoverInfo;
   GVL_APPLICATION.ProcessCollector[nProcess].StationCtrl      REF= GVL_XTS.StationCtrl;
   GVL_APPLICATION.ProcessCollector[nProcess].StationState     REF= GVL_XTS.StationState;
-  GVL_APPLICATION.ProcessCollector[nProcess].TargetMask       := TargetMask[nProcess];
   GVL_APPLICATION.ProcessCollector[nProcess].Cycle();
 END_FOR
 
@@ -689,15 +682,7 @@ END_CASE
       <LineId Id="785" Count="0" />
       <LineId Id="466" Count="2" />
       <LineId Id="1005" Count="29" />
-      <LineId Id="1036" Count="2" />
-      <LineId Id="1208" Count="0" />
-      <LineId Id="1039" Count="3" />
-      <LineId Id="1209" Count="0" />
-      <LineId Id="1043" Count="29" />
-      <LineId Id="1210" Count="0" />
-      <LineId Id="1073" Count="3" />
-      <LineId Id="1211" Count="0" />
-      <LineId Id="1077" Count="128" />
+      <LineId Id="1036" Count="169" />
       <LineId Id="1035" Count="0" />
       <LineId Id="716" Count="0" />
       <LineId Id="340" Count="1" />
@@ -739,9 +724,7 @@ END_CASE
       <LineId Id="514" Count="0" />
       <LineId Id="517" Count="0" />
       <LineId Id="515" Count="0" />
-      <LineId Id="372" Count="3" />
-      <LineId Id="1004" Count="0" />
-      <LineId Id="376" Count="0" />
+      <LineId Id="372" Count="4" />
       <LineId Id="367" Count="0" />
       <LineId Id="1003" Count="0" />
       <LineId Id="881" Count="4" />

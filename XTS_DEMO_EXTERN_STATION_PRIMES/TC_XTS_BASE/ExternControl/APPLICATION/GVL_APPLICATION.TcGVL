@@ -109,8 +109,7 @@ VAR_GLOBAL
   //-----------------------------------------------------------------------------------------------
   ProcessCollector      : ARRAY[1..MAX_PROCESS] OF fb_ProcessCollector;       // grouping of XtsStations
   ItfProcessCollector   : ARRAY[1..MAX_PROCESS] OF I_ProcessCollector;        // interface for use in your function blocks like BufferInfeed etc.
-  // config of processes
-  ProcessParameter      : ARRAY[1..MAX_PROCESS] OF ST_PROCESS_PARAMETER;      // equivalent ST_STATION_PARAMETER, just for processes
+
   //-----------------------------------------------------------------------------------------------
   //-----------------------------------------------------------------------------------------------
   // cyclic linked lists

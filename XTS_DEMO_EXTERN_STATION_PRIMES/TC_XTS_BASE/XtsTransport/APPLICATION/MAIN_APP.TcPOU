@@ -19,49 +19,41 @@
 //---------------------------------------------------------------------------------------------------------------
 PROGRAM MAIN_APP
 VAR
-  eInit       AT %Q*    : E_PROGRESS;       // startup state machine after MAIN is initialized
-  bXmlStartup           : BOOL;             // optional example switch for using xml configuration
+  eInitXtsTransport  AT %Q*     : E_PROGRESS;
+  eInit                         : E_PROGRESS;   // startup state machine after MAIN is initialized
+  bXmlStartup                   : BOOL;         // optional example switch for using xml configuration
 
-  eInitForce  AT %I*    : E_INSTANCE_CMD;   // manual trigger for reinitialisation OnChange of E_INSTANCE_CMD.INIT
-  eInitForceOld         : E_INSTANCE_CMD;
+  rDefaultGap                   : LREAL;
+  rDefaultVeloMin               : LREAL;
+  rDefaultAccDec                : LREAL;
+  rDefaultJerk                  : LREAL;
 
-  nStationStartIndex AT %I* : UINT;
-
-
-  rDefaultGap,
-  rDefaultVeloMin,
-  rDefaultAccDec,
-  rDefaultJerk          : REAL;            // hardcoded dyn constraints for this example!
+  // message pipeline(s) handling
+  eMtrState,
+  eMsgState                     : E_MESSAGE_STATE;
+  eMtrProgress,
+  eMsgProgress                  : E_PROGRESS;
+  stMsg                         : ST_Message;
+  //-------------------------------------------------------------------------------------------------------------
+  tIdleWriteMotion              : TIME := T#5S;
+  tIdleWriteApplication         : TIME := T#5S;
+  tIdleWriteMetric              : TIME := T#5S;
+  tonIdleWriteMotion            : Tc2_Standard.TON;
+  tonIdleWriteApplication       : Tc2_Standard.TON;
+  tonIdleWriteMetric            : Tc2_Standard.TON;
+  //-------------------------------------------------------------------------------------------------------------
 END_VAR
 ]]></Declaration>
     <Implementation>
       <ST><![CDATA[//-----------------------------------------------------------------------------
 // wait for initialization to be complete before work may start
 //-----------------------------------------------------------------------------
-IF NOT (MAIN_XTS.eInit = E_PROGRESS.PROGRESS_DONE)
+eInitXtsTransport                             := MAIN_XTS.eInit;
+//-----------------------------------------------------------------------------
+IF NOT (eInitXtsTransport = E_PROGRESS.PROGRESS_DONE)
 THEN
   eInit                                       := E_PROGRESS.PROGRESS_INVALID;
   RETURN;
-END_IF
-//-----------------------------------------------------------------------------
-//-----------------------------------------------------------------------------
-// OnChange detection for application initialisation
-//
-//  - mid level stuff, like reading the station config 
-//      (xts initialisation is done via ST_TRANSPORT_CTRL)
-//
-//  - in case you'd like to implement station configuration variation
-//    - this is the place to do it!
-//-----------------------------------------------------------------------------
-IF (eInitForce <> eInitForceOld)
-THEN
-  CASE eInitForce
-  OF
-    E_INSTANCE_CMD.INIT:
-      eInit                                   := E_PROGRESS.PROGRESS_INIT;
-  END_CASE
-
-  eInitForceOld                               := eInitForce;
 END_IF
 //-----------------------------------------------------------------------------
 //-----------------------------------------------------------------------------
@@ -70,23 +62,33 @@ END_IF
 CASE eInit
 OF
   //---------------------------------------------------------------------------
-  E_PROGRESS.PROGRESS_INVALID,
+  E_PROGRESS.PROGRESS_INVALID:
+    GVL_MSG_XTS.ApplicationMessageCtrl.Cmd    := E_MESSAGE_CTRL.MSG_CTRL_NULL;
+    eInit                                     := E_PROGRESS.PROGRESS_INIT; 
+  //---------------------------------------------------------------------------
   E_PROGRESS.PROGRESS_INIT:
+    GVL_MSG_XTS.ApplicationMessageCtrl.Cmd    := E_MESSAGE_CTRL.MSG_CTRL_INIT;
     GVL_APPLICATION.ConfigCtrl.Cmd            := E_DATA_CTRL.NULL;
     eInit                                     := E_PROGRESS.PROGRESS_BUSY;
-
   //---------------------------------------------------------------------------
   E_PROGRESS.PROGRESS_BUSY:
     IF NOT bXmlStartup
     THEN
+      StationPrimesExample();
+
       rDefaultGap                             :=      78.0;
       rDefaultVeloMin                         :=     750.0;
       rDefaultAccDec                          :=   7_500.0;
       rDefaultJerk                            := 300_000.0;
 
-      // STATION_PRIMES example
-      StationPrimesExample();
-      eInit                                   := E_PROGRESS.PROGRESS_CHECK;
+      GVL_XTS.StationStartIndex               := 37;
+      GVL_XTS.StationStart.rPosWait           := 7777;
+      GVL_XTS.StationStart.rGap               := rDefaultGap;
+      GVL_XTS.StationStart.rVelo              := rDefaultVeloMin;
+      GVL_XTS.StationStart.rAccDec            := rDefaultAccDec;
+      GVL_XTS.StationStart.rJerk              := rDefaultJerk;
+
+      eInit                                   := E_PROGRESS.PROGRESS_WORKING;
     ELSE
       GVL_APPLICATION.ConfigCtrl.Cmd          := E_DATA_CTRL.INIT;
       eInit                                   := E_PROGRESS.PROGRESS_PREPARE;
@@ -108,14 +110,6 @@ OF
     END_IF
 
   E_PROGRESS.PROGRESS_CHECK:
-    GVL_XTS.StationStartIndex                 :=      37;
-
-    GVL_XTS.StationStart.rPosWait             :=   7777.7;
-    GVL_XTS.StationStart.rGap                 :=    123.4;
-    GVL_XTS.StationStart.rVelo                :=    707.0;
-    GVL_XTS.StationStart.rAccDec              :=  14141.4;
-    GVL_XTS.StationStart.rJerk                := 141414.1;
-
     eInit                                     := E_PROGRESS.PROGRESS_OCCUPIED;
 
   E_PROGRESS.PROGRESS_OCCUPIED:
@@ -140,28 +134,93 @@ GVL_APPLICATION.StationConfig.StationParameter:= ADR(GVL_XTS.StationParameter);
 GVL_APPLICATION.StationConfig();        // call xml configuration
 //-----------------------------------------------------------------------------
 //-----------------------------------------------------------------------------
+//#################################################################################################################
+// /application logging
+//#################################################################################################################
+GVL_MSG_XTS.ApplicationMessageData.Ctrl                         REF= GVL_MSG_XTS.ApplicationMessageCtrl;
+GVL_MSG_XTS.ApplicationMessageData.State                        REF= GVL_MSG_XTS.ApplicationMessageState;
+
+GVL_MSG_XTS.ApplicationMessageData.MessageIndex                 REF= GVL_MSG_XTS.MessageApplicationIndex;
+GVL_MSG_XTS.ApplicationMessageData.ErrorIndex                   REF= GVL_MSG_XTS.MessageApplicationError;
+
+GVL_MSG_XTS.ApplicationMessageData.DirRoot                      :=   ADR(GVL_MSG_XTS.LOG_DIR);
+GVL_MSG_XTS.ApplicationMessageData.FileRoot                     :=   ADR(GVL_MSG_XTS.LOG_FILE_APP);
+GVL_MSG_XTS.ApplicationMessageData.MsgList                      :=   ADR(GVL_MSG_XTS.ApplicationMessages);
+GVL_MSG_XTS.ApplicationMessageData.LocalTime                    :=   ADR(GVL_MSG_XTS.dtLocalTime);
+
+GVL_MSG_XTS.ApplicationMessageData();
+
+eMsgState                                       := f_GetState   (GVL_MSG_XTS.ApplicationMessageState.State);
+eMsgProgress                                    := f_GetProgress(GVL_MSG_XTS.ApplicationMessageState.State);
+
+
+CASE eMsgState
+OF
+  E_MESSAGE_STATE.MSG_STATE_NULL:
+    CASE eMsgProgress
+    OF
+      E_PROGRESS.PROGRESS_INVALID:
+        IF (GVL_MSG_XTS.MessageApplicationIndex > GVL_MSG_XTS.MAX_MESSAGE/13) OR
+           (GVL_MSG_XTS.MessageApplicationError > 0)
+        THEN
+          GVL_MSG_XTS.ApplicationMessageCtrl.Cmd                := E_MESSAGE_CTRL.MSG_CTRL_WRITE;
+        ELSE
+          tonIdleWriteApplication(IN := TRUE, PT:= tIdleWriteApplication);
+          IF (tonIdleWriteApplication.Q)
+          THEN
+            GVL_MSG_XTS.ApplicationMessageCtrl.Cmd              := E_MESSAGE_CTRL.MSG_CTRL_WRITE;
+          END_IF
+        END_IF
+    END_CASE
+
+  E_MESSAGE_STATE.MSG_STATE_WRITE:
+    CASE eMsgProgress
+    OF
+      E_PROGRESS.PROGRESS_ERROR,
+      E_PROGRESS.PROGRESS_DONE:
+        tonIdleWriteApplication(IN := FALSE, PT:= tIdleWriteApplication);
+        GVL_MSG_XTS.ApplicationMessageCtrl.Cmd                  := E_MESSAGE_CTRL.MSG_CTRL_NULL;
+    END_CASE
+
+ELSE
+    CASE eMsgProgress
+    OF
+      E_PROGRESS.PROGRESS_DONE:
+        tonIdleWriteApplication(IN := FALSE, PT:= tIdleWriteApplication);
+        GVL_MSG_XTS.ApplicationMessageCtrl.Cmd                  := E_MESSAGE_CTRL.MSG_CTRL_NULL;
+    END_CASE
+END_CASE
+//#################################################################################################################
+// logging/
+//#################################################################################################################
+//#################################################################################################################
+// /visualisation data
+//#################################################################################################################
+VISU_POOL();
+//#################################################################################################################
+// visualisation data/
+//#################################################################################################################
+
 ]]></ST>
     </Implementation>
     <LineIds Name="MAIN_APP">
-      <LineId Id="528" Count="7" />
-      <LineId Id="612" Count="2" />
-      <LineId Id="624" Count="0" />
-      <LineId Id="622" Count="1" />
-      <LineId Id="625" Count="2" />
-      <LineId Id="615" Count="2" />
-      <LineId Id="628" Count="2" />
-      <LineId Id="618" Count="0" />
-      <LineId Id="631" Count="1" />
-      <LineId Id="620" Count="1" />
-      <LineId Id="608" Count="3" />
-      <LineId Id="540" Count="1" />
-      <LineId Id="546" Count="0" />
-      <LineId Id="643" Count="0" />
-      <LineId Id="547" Count="7" />
-      <LineId Id="639" Count="3" />
-      <LineId Id="638" Count="0" />
-      <LineId Id="644" Count="0" />
-      <LineId Id="637" Count="0" />
+      <LineId Id="528" Count="2" />
+      <LineId Id="678" Count="1" />
+      <LineId Id="531" Count="10" />
+      <LineId Id="664" Count="0" />
+      <LineId Id="663" Count="0" />
+      <LineId Id="665" Count="1" />
+      <LineId Id="546" Count="1" />
+      <LineId Id="662" Count="0" />
+      <LineId Id="548" Count="1" />
+      <LineId Id="551" Count="3" />
+      <LineId Id="695" Count="1" />
+      <LineId Id="681" Count="3" />
+      <LineId Id="688" Count="0" />
+      <LineId Id="690" Count="0" />
+      <LineId Id="697" Count="0" />
+      <LineId Id="691" Count="3" />
+      <LineId Id="680" Count="0" />
       <LineId Id="556" Count="2" />
       <LineId Id="593" Count="0" />
       <LineId Id="559" Count="3" />
@@ -170,13 +229,12 @@ GVL_APPLICATION.StationConfig();        // call xml configuration
       <LineId Id="597" Count="0" />
       <LineId Id="565" Count="0" />
       <LineId Id="598" Count="4" />
-      <LineId Id="567" Count="1" />
-      <LineId Id="647" Count="0" />
-      <LineId Id="652" Count="0" />
-      <LineId Id="648" Count="3" />
-      <LineId Id="653" Count="0" />
-      <LineId Id="646" Count="0" />
-      <LineId Id="569" Count="23" />
+      <LineId Id="567" Count="25" />
+      <LineId Id="603" Count="58" />
+      <LineId Id="672" Count="2" />
+      <LineId Id="669" Count="0" />
+      <LineId Id="675" Count="2" />
+      <LineId Id="670" Count="0" />
       <LineId Id="506" Count="0" />
     </LineIds>
   </POU>

@@ -1,11 +1,11 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1">
-  <DUT Name="E_INSTANCE" Id="{20aaac2f-2c82-4fb9-b573-7c6071ff64cd}">
+  <DUT Name="E_INSTANCE" Id="{7238a21b-87f6-4a5c-be75-17fdc9e87ff9}">
     <Declaration><![CDATA[//{attribute 'qualified_only'}
 {attribute 'strict'}
 {attribute 'to_string'}
-{info 'E_INSTANCE placeholder for process identification; ROCKER example'}
-TYPE E_INSTANCE : // placeholder for process identification
+{info 'E_INSTANCE placeholder for process identification; add new members here'}
+TYPE E_INSTANCE : // placeholder for process identification; add new members here
 (
 	INSTANCE_NULL,
   //-----------------------------------
@@ -32,7 +32,7 @@ TYPE E_INSTANCE : // placeholder for process identification
   //-----------------------------------
   //  off sequence but in the book
   //-----------------------------------
-  INSTANCE_CONDUCTOR          := 707   // The normalization root 1\sqrt{2}
+  INSTANCE_CONDUCTOR          := 707
 )UINT;
 END_TYPE
 ]]></Declaration>

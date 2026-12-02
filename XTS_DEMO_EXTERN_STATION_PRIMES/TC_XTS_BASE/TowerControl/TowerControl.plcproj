@@ -19,9 +19,6 @@
     <CompilerDefines />
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="APPLICATION\fb_TicketConductor.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
     <Compile Include="APPLICATION\fb_DisposableHeros.TcPOU">
       <SubType>Code</SubType>
     </Compile>
@@ -45,6 +42,12 @@
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="APPLICATION\_types\Collector\ST_PROCESS_STATE.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\Conductors\fb_ProcessConductor.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\Conductors\fb_TicketConductor.TcPOU">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="APPLICATION\_types\Instance\E_INSTANCE.TcDUT">
@@ -343,10 +346,25 @@
     <Compile Include="_types\E_PROGRESS.TcDUT">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="_types\f_BitDel.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="_types\f_BitGet.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="_types\f_BitSet.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="_types\f_BitsToString.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Include="_types\f_GetProgress.TcPOU">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="_types\f_GetState.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="_types\f_To_T_Process.TcPOU">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="_types\T_PROCESS.TcDUT">
@@ -423,6 +441,7 @@
     <Folder Include="APPLICATION" />
     <Folder Include="APPLICATION\_types" />
     <Folder Include="APPLICATION\_types\Collector" />
+    <Folder Include="APPLICATION\_types\Conductors" />
     <Folder Include="APPLICATION\_types\Instance" />
     <Folder Include="APPLICATION\_types\LinkedList" />
     <Folder Include="APPLICATION\_types\YardMaster" />
@@ -519,7 +538,7 @@
           <d n="SubKeys" t="Hashtable" />
           <d n="Values" t="Hashtable" ckt="String" cvt="String">
             <v>DisabledWarningIds</v>
-            <v>410,5410</v>
+            <v>5410</v>
           </d>
         </o>
         <v>{eeeeeeee-3909-4298-8022-501ac3238667}</v>

@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1">
-  <DUT Name="E_INSTANCE_CHECK" Id="{928a9ea8-18df-4fd8-9d64-30e0e715bb30}">
+  <DUT Name="E_INSTANCE_CHECK" Id="{12cb79ce-6e00-4ccc-ad4e-2ed3011ac6d0}">
     <Declaration><![CDATA[{attribute 'qualified_only'}
 {attribute 'strict'}
 {attribute 'to_string'}
@@ -20,7 +20,7 @@ TYPE E_INSTANCE_CHECK :
   CTRL_CYCLIC_LIST_REFERENCE_INVALID  := 9500,
   STATE_CYCLIC_LIST_REFERENCE_INVALID,
   DATA_CYCLIC_LIST_REFERENCE_INVALID,
-  
+
 
   CHECK_DONE := 10000
 )UINT;
