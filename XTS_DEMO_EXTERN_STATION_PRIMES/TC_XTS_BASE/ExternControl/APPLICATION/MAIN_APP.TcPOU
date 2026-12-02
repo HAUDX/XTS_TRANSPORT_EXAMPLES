@@ -321,7 +321,7 @@ OF
     //-----------------------------------------------------------------------------
     GVL_APPLICATION.InstanceDistributorEight.ProcessId                  := DISTRIBUTOR_EIGHT;
     GVL_APPLICATION.InstanceDistributorEight.ProcessTarget              := PROCESS_EIGHT;
-    GVL_APPLICATION.InstanceDistributorEight.CheckPositionStart         := 6500.0;
+    GVL_APPLICATION.InstanceDistributorEight.CheckPositionStart         := 6250.0;
     GVL_APPLICATION.InstanceDistributorEight.CheckPositionEnd           := 7000.0;
     //-----------------------------------------------------------------------------
     GVL_APPLICATION.InstanceDistributorEight.CollectorInterface         :=   GVL_APPLICATION.ItfProcessCollector;
@@ -338,7 +338,7 @@ OF
     //-----------------------------------------------------------------------------
     GVL_APPLICATION.InstanceProcessEight.ProcessId                      := PROCESS_EIGHT;
     GVL_APPLICATION.InstanceProcessEight.ProcessTarget                  := DISTRIBUTOR_ONE;
-    GVL_APPLICATION.InstanceProcessEight.CheckPositionStart             := 6800.0;
+    GVL_APPLICATION.InstanceProcessEight.CheckPositionStart             := 6250.0;
     GVL_APPLICATION.InstanceProcessEight.CheckPositionEnd               := 7500.0;
     //-----------------------------------------------------------------------------
     GVL_APPLICATION.InstanceProcessEight.CollectorInterface             :=   GVL_APPLICATION.ItfProcessCollector;
