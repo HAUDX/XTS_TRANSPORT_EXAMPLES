@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.13">
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.20">
   <POU Name="fb_Mover" Id="{0329c584-f72c-48ef-81e9-d36f2b915502}" SpecialFunc="None">
     <Declaration><![CDATA[//---------------------------------------------------------------------------------------------------------------
 //
@@ -1251,7 +1251,7 @@ OF
     _eState                   := E_PROGRESS.PROGRESS_PREPARE;
     _fbPower.Override         := stMoveData.rOverride;
 
-    _rPos                     := ABS(_Mover.NcToPlc.ModuloActTurns)* _RailLength + stMoveData.rPos;
+    _rPos                     := ABS(_Mover.NcToPlc.ModuloSetTurns)* _RailLength + stMoveData.rPos;
 
 
     _rLastPosition            := _rPos;

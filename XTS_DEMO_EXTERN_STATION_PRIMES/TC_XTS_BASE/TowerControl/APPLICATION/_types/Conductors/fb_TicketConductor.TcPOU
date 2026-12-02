@@ -214,6 +214,17 @@ OF
               _stMsg.sText                    := concat(_stMsg.sText, BitsToString(_ResultTicketList.stData.Target));
               f_MessageSet(_stMsg);
             END_IF
+
+            IF (_MessageLevel > E_MessageType.eMessageError)
+            THEN
+              _stMsg.eType                    := E_MessageType.eMessageInfo;
+              _stMsg.eSubdevice               := e_Subdevice.Instance_TicketConductor;
+              _stMsg.iErrorNumber             := _ResultTicketList.stData.NestMask;
+              _stMsg.sText                    := concat(TO_STRING(_eStateInstance), ': ');
+              _stMsg.sText                    := concat(_stMsg.sText, '_ResultTicketList.stData.wNestMask: ');
+              _stMsg.sText                    := concat(_stMsg.sText, BitsToString(_ResultTicketList.stData.NestMask));
+              f_MessageSet(_stMsg);
+            END_IF
   
             IF (_ResultTicketList.stData.Target > 0)
             THEN
@@ -599,7 +610,9 @@ END_VAR
     </Property>
     <LineIds Name="fb_TicketConductor">
       <LineId Id="333" Count="0" />
-      <LineId Id="2" Count="330" />
+      <LineId Id="2" Count="161" />
+      <LineId Id="334" Count="10" />
+      <LineId Id="164" Count="168" />
     </LineIds>
     <LineIds Name="fb_TicketConductor.BitGet">
       <LineId Id="1" Count="5" />

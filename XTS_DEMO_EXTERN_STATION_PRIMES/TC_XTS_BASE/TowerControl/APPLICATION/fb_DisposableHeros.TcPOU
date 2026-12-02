@@ -205,7 +205,7 @@ OF
   101:
     IF (_nTicketCount MOD 7 = 0)
     THEN
-      _stProcessData.NestMask   := 2#1110;
+      _stProcessData.NestMask   := 2#11111101;
     ELSE
       _stProcessData.NestMask   := _wNestMaskTarget;
     END_IF
@@ -436,6 +436,7 @@ OF
       _nBit                   := 5;
       _ProcessData.Target    := f_BitDel(_ProcessData.Target, _nBit);
     END_IF
+(*
     IF (_nTicketCount MOD (6) = 0)
     THEN
       _nBit                   := 6;
@@ -481,6 +482,7 @@ OF
       _nBit                   := 14;
       _ProcessData.Target    := f_BitDel(_ProcessData.Target, _nBit);
     END_IF
+*)
     IF (_MessageLevel > E_MessageType.eMessageInfo)
     THEN
       _tMsg.eType             := E_MessageType.eMessageInfo;
@@ -691,7 +693,7 @@ END_IF
       <LineId Id="1" Count="0" />
     </LineIds>
     <LineIds Name="fb_DisposableHeros.ListData">
-      <LineId Id="1" Count="245" />
+      <LineId Id="1" Count="247" />
     </LineIds>
     <LineIds Name="fb_DisposableHeros.ProcessId.Get">
       <LineId Id="1" Count="1" />
