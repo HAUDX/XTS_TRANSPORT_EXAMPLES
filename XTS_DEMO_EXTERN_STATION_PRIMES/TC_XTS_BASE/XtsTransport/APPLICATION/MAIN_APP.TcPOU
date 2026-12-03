@@ -23,10 +23,10 @@ VAR
   eInit                         : E_PROGRESS;   // startup state machine after MAIN is initialized
   bXmlStartup                   : BOOL;         // optional example switch for using xml configuration
 
-  rDefaultGap                   : LREAL;
-  rDefaultVeloMin               : LREAL;
-  rDefaultAccDec                : LREAL;
-  rDefaultJerk                  : LREAL;
+  rDefaultGap                   : LREAL :=     85.0;
+  rDefaultVeloMin               : LREAL :=   1500.0;
+  rDefaultAccDec                : LREAL :=  17500.0;
+  rDefaultJerk                  : LREAL := 300000.0;
 
   // message pipeline(s) handling
   eMtrState,
@@ -74,8 +74,6 @@ OF
   E_PROGRESS.PROGRESS_BUSY:
     IF NOT bXmlStartup
     THEN
-      StationPrimesExample();
-
       rDefaultGap                             :=      78.0;
       rDefaultVeloMin                         :=     750.0;
       rDefaultAccDec                          :=   7_500.0;
@@ -87,6 +85,8 @@ OF
       GVL_XTS.StationStart.rVelo              := rDefaultVeloMin;
       GVL_XTS.StationStart.rAccDec            := rDefaultAccDec;
       GVL_XTS.StationStart.rJerk              := rDefaultJerk;
+
+      StationPrimesExample();
 
       eInit                                   := E_PROGRESS.PROGRESS_WORKING;
     ELSE
@@ -214,13 +214,13 @@ VISU_POOL();
       <LineId Id="662" Count="0" />
       <LineId Id="548" Count="1" />
       <LineId Id="551" Count="3" />
-      <LineId Id="695" Count="1" />
       <LineId Id="681" Count="3" />
-      <LineId Id="688" Count="0" />
+      <LineId Id="698" Count="0" />
       <LineId Id="690" Count="0" />
       <LineId Id="697" Count="0" />
       <LineId Id="691" Count="3" />
-      <LineId Id="680" Count="0" />
+      <LineId Id="701" Count="0" />
+      <LineId Id="699" Count="1" />
       <LineId Id="556" Count="2" />
       <LineId Id="593" Count="0" />
       <LineId Id="559" Count="3" />
