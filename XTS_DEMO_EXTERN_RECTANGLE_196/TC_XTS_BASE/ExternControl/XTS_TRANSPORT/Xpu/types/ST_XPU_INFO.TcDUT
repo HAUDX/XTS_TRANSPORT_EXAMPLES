@@ -1,0 +1,27 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="ST_XPU_INFO" Id="{c61f3733-20b1-42ca-a7bf-ff0d544968d1}">
+    <Declaration><![CDATA[{attribute 'pack_mode' := '2'}
+TYPE ST_XPU_INFO :
+STRUCT
+  AllPositionsValid   : BIT;
+  IdDetectionError    : BIT;
+  IdDetectionValid    : BIT;
+  IdDetectionActive   : BIT;
+
+  OperationMode       : UINT;
+
+  IdDetectionMode           : UINT;
+  MoverPositionAssignement  : UINT;
+
+  nDetectedAxisCount  : UINT;
+  nExpectedAxisCount  : UINT;
+
+  nParameterSetCount  : UINT;
+  nModuleCount        : UINT;
+  rRailLength         : LREAL;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

@@ -4,7 +4,7 @@
 ## The Facades
 ## The Tickets
 
-### Introduction to The Examples
+### Introduction to The Examples 
 - Welcome to the deployment architecture. 
 - The examples contained within this repository are not theoretical exercises.
 - Most examples provided here are derived from a physical, production-ready machine currently operating in the field.
@@ -47,6 +47,11 @@ These examples illustrate how to command the physical track from an abstracted, 
   The demo consists of standstill and continuous processes based on the different handshake routes a StationProcess offers. 
   The continuous processes do not require any axis synchronisation, hence this hybrid, station-based approach for continuous work (e.g., scanners, cameras, cleaners). 
   The project uses a **triple-PLC approach (XtsTransport, ExternControl, TowerControl)**, with higher levels of abstraction for grouping stations, which is implemented in the ExternControl PLC.
+
+- **[XTS_DEMO_EXTERN_RECTANGLE_196]:** A triple-PLC case study including Station masking for each process batch and Nest masking for ConfiguredStopCount stations within a process. The NestMask is equal for all substations in a process, this prevents geometric deadlock.
+  The top layer is feeding station targets and nest targets via tickets. Deterministic same cycle delivery of the ticket. managing 19 processes.
+  Lot 1 functionality for each batch that has to enter a process.
+  This demo exists as benchmark for avg. execution times. The ExternControl and TowerControl PLCs run in a stable two digit µs time frame (14-30 µs). The static use of processor time can be checked by running all high density examples in this repository.
 
 - **[XTS_DEMO_EXTERN_108]:** deprecated and removed as high speed / high density example.
   
