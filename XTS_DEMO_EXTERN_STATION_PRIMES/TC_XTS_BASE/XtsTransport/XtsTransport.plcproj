@@ -60,6 +60,9 @@ XTS_TRANSPORT_LAYER by Daniel Hauer</Description>
     <Compile Include="APPLICATION\VISU_POOL.TcPOU">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="APPLICATION\_config\StationParameterExample.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Include="APPLICATION\_types\Collector\E_PROCESS_CHECK.TcDUT">
       <SubType>Code</SubType>
     </Compile>
@@ -755,9 +758,6 @@ XTS_TRANSPORT_LAYER by Daniel Hauer</Description>
     <Folder Include="XTS_TRANSPORT\_Visualization\types" />
   </ItemGroup>
   <ItemGroup>
-    <SubObject Include="fb_TransportUnit.Template">
-      <ExcludeFromBuild>true</ExcludeFromBuild>
-    </SubObject>
     <SubObject Include="fb_TransportUnit.Template">
       <ExcludeFromBuild>true</ExcludeFromBuild>
     </SubObject>

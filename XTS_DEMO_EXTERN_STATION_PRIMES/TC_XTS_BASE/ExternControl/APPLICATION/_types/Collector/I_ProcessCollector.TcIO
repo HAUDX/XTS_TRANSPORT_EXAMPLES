@@ -1,17 +1,17 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1">
-  <Itf Name="I_ProcessCollector" Id="{7589abee-4119-43f0-b081-d6343af23b47}">
+  <Itf Name="I_ProcessCollector" Id="{e0275696-4243-4d0e-a2d2-52539ab5033c}">
     <Declaration><![CDATA[INTERFACE I_ProcessCollector
 ]]></Declaration>
-    <Folder Name="properties process" Id="{6155d1e3-cca7-4be7-a7c0-601d388b7f15}" />
-    <Folder Name="properties station" Id="{a641e729-e1f0-4b47-9964-ed1ac046aa78}" />
-    <Property Name="ActivateStation" Id="{8e13a03b-aa24-46be-8886-69448231718f}" FolderPath="properties process\">
+    <Folder Name="properties process" Id="{43013c00-01ef-4825-a1b8-73e7cdad1a04}" />
+    <Folder Name="properties station" Id="{521d2f1c-19cf-485c-973a-9618444b3e12}" />
+    <Property Name="ActivateStation" Id="{727370f9-4c5d-40ef-905c-dcc5910de896}" FolderPath="properties process\">
       <Declaration><![CDATA[PROPERTY ActivateStation : DWORD // bit mask for enabling XtsStations in Process]]></Declaration>
-      <Get Name="Get" Id="{e1dcc3e0-69d5-4b87-9ac4-3bb1a54c0af0}">
+      <Get Name="Get" Id="{512d35ae-3b4d-45f0-9bea-7e02aa4e9640}">
         <Declaration><![CDATA[]]></Declaration>
       </Get>
     </Property>
-    <Method Name="BitDel" Id="{f66bd9b2-ca72-46c6-8668-332f317216ae}">
+    <Method Name="BitDel" Id="{01f53300-fd82-4835-bd2c-ebb97820b8b7}">
       <Declaration><![CDATA[METHOD PUBLIC BitDel : T_PROCESS
 VAR_INPUT
   inVal   : T_PROCESS;
@@ -19,7 +19,7 @@ VAR_INPUT
 END_VAR
 ]]></Declaration>
     </Method>
-    <Method Name="BitGet" Id="{19b06bcb-f961-41e2-ac26-9424be59baeb}">
+    <Method Name="BitGet" Id="{85feebe5-c344-4ee6-a8ec-5e0b4840f429}">
       <Declaration><![CDATA[METHOD PUBLIC BitGet : BOOL
 VAR_INPUT
   inVal   : T_PROCESS;
@@ -27,7 +27,7 @@ VAR_INPUT
 END_VAR
 ]]></Declaration>
     </Method>
-    <Method Name="BitSet" Id="{ac11b654-e07b-4a2f-b496-0604e3bdbc45}">
+    <Method Name="BitSet" Id="{d68e760e-b6fa-4436-b2e6-cba01111c5ff}">
       <Declaration><![CDATA[METHOD PUBLIC BitSet : T_PROCESS
 VAR_INPUT
   inVal   : T_PROCESS;
@@ -35,142 +35,142 @@ VAR_INPUT
 END_VAR
 ]]></Declaration>
     </Method>
-    <Method Name="BitsToString" Id="{60248422-8215-473b-bc3f-6f524caccc42}">
+    <Method Name="BitsToString" Id="{3f55a53d-21f8-413d-b5e8-687a14dbfa51}">
       <Declaration><![CDATA[METHOD BitsToString : STRING(SIZEOF(T_PROCESS)*8) // T_PROCESS to string
 VAR_INPUT
   inVal       : T_PROCESS;
 END_VAR
 ]]></Declaration>
     </Method>
-    <Method Name="Cycle" Id="{3ed11261-da1a-46a8-9ae8-2223124a18c9}">
+    <Method Name="Cycle" Id="{aa5f5984-151e-4480-80f2-04f8a97edcd0}">
       <Declaration><![CDATA[METHOD Cycle : e_progress // cyclic call for checking XtsStation state masks and command input from process
 ]]></Declaration>
     </Method>
-    <Method Name="GetFirstMoverInRange" Id="{9e29458f-ff53-46be-8752-e1ccb17ea587}">
+    <Method Name="GetFirstMoverInRange" Id="{49e9c0ca-5af2-48ee-93ce-a1903d12ded4}">
       <Declaration><![CDATA[METHOD GetFirstMoverInRange : ST_STATION_STATE // mover in station info
 VAR_INPUT
   nStation            : UINT;   // index of GVL_XTS.StationState[nStation]
 END_VAR
 ]]></Declaration>
     </Method>
-    <Method Name="GetMoverInStation" Id="{3350c3bf-f36d-4f29-991c-4c10f93be4db}">
+    <Method Name="GetMoverInStation" Id="{e58218c2-dd67-4496-922e-b21f3356c042}">
       <Declaration><![CDATA[METHOD GetMoverInStation : ST_MOVER_INFO // mover in station info
 VAR_INPUT
   nStation            : UINT;   // index of GVL_XTS.StationState[nStation]
 END_VAR
 ]]></Declaration>
     </Method>
-    <Method Name="GetStationState" Id="{a9971f5d-35e2-48dc-b268-7b2d1190e1b8}">
+    <Method Name="GetStationState" Id="{3eb61da3-73d1-4884-9b56-1f73cead7596}">
       <Declaration><![CDATA[METHOD GetStationState : ST_STATION_STATE
 VAR_INPUT
   nStation            : UINT;   // index of GVL_XTS.StationState[nStation]
 END_VAR
 ]]></Declaration>
     </Method>
-    <Method Name="Init" Id="{e88b8740-537e-4508-a76e-4155ebbcd511}">
+    <Method Name="Init" Id="{804a5966-035d-46a6-a9e0-dd381d97e270}">
       <Declaration><![CDATA[METHOD PUBLIC Init : E_PROGRESS // clears all XtsSubstations, then disables all
 VAR_INPUT
   Execute     : BOOL;
 END_VAR
 ]]></Declaration>
     </Method>
-    <Property Name="MessageLevel" Id="{94c7f744-8339-41e6-b4fd-1fb7710ef09c}" FolderPath="properties process\">
+    <Property Name="MessageLevel" Id="{30004475-a5e6-4e97-ae61-b3ab4b7c6530}" FolderPath="properties process\">
       <Declaration><![CDATA[PROPERTY MessageLevel : e_MessageType]]></Declaration>
-      <Get Name="Get" Id="{ed55e9f4-4819-49cf-bfe2-03dd2c0b82e9}">
+      <Get Name="Get" Id="{f87d2576-6476-4594-a007-3d87cf7c19ab}">
         <Declaration><![CDATA[]]></Declaration>
       </Get>
-      <Set Name="Set" Id="{06ad557f-b5e2-485b-a318-c0d716768812}">
+      <Set Name="Set" Id="{8443542e-c063-4732-84e3-811de7138f58}">
         <Declaration><![CDATA[]]></Declaration>
       </Set>
     </Property>
-    <Property Name="ProcessCtrl" Id="{96367627-ef03-4a6c-b934-1d90543ca09b}" FolderPath="properties process\">
+    <Property Name="ProcessCtrl" Id="{90960699-b4b8-41cb-9d89-8dcaa4bcf2b4}" FolderPath="properties process\">
       <Declaration><![CDATA[PROPERTY ProcessCtrl : reference to st_process_ctrl]]></Declaration>
-      <Get Name="Get" Id="{023467b7-a424-4969-bef9-0ce971fe5dc6}">
+      <Get Name="Get" Id="{3067620b-1367-4a8a-9014-f944921b42f2}">
         <Declaration><![CDATA[]]></Declaration>
       </Get>
-      <Set Name="Set" Id="{296cfafe-2c07-46bf-8016-8b4330ecb521}">
+      <Set Name="Set" Id="{218d92d1-4190-4048-b1b4-0e3fa36c5d94}">
         <Declaration><![CDATA[]]></Declaration>
       </Set>
     </Property>
-    <Property Name="ProcessId" Id="{e70fa4b6-5fb9-4adc-ae64-52a159e831b3}" FolderPath="properties process\">
+    <Property Name="ProcessId" Id="{fa3feba5-e795-4b5c-a710-cc7f0e063583}" FolderPath="properties process\">
       <Declaration><![CDATA[PROPERTY ProcessId : E_INSTANCE]]></Declaration>
-      <Get Name="Get" Id="{4d7afc08-7b2e-4c40-b273-b744873d6cef}">
+      <Get Name="Get" Id="{4bb85480-994e-4b93-8737-3fc47c05cc58}">
         <Declaration><![CDATA[]]></Declaration>
       </Get>
-      <Set Name="Set" Id="{0a8e2888-d055-425e-9bdf-2929c061763a}">
+      <Set Name="Set" Id="{5a4ad719-cf9b-4251-ab01-26dcbe1c89af}">
         <Declaration><![CDATA[]]></Declaration>
       </Set>
     </Property>
-    <Property Name="ProcessState" Id="{1dd6c6dd-8a48-4cc6-86a9-bb571a650b17}" FolderPath="properties process\">
+    <Property Name="ProcessState" Id="{97688f7e-bf15-43f6-878b-a38e158a4e08}" FolderPath="properties process\">
       <Declaration><![CDATA[PROPERTY ProcessState : reference to st_process_state]]></Declaration>
-      <Get Name="Get" Id="{62763208-9dc8-4674-811d-4affaf69d44e}">
+      <Get Name="Get" Id="{717ff976-6102-4e2e-bcf7-4c725ca00dd4}">
         <Declaration><![CDATA[]]></Declaration>
       </Get>
-      <Set Name="Set" Id="{8a078914-9963-4155-9a5f-de7fc37b811b}">
+      <Set Name="Set" Id="{a3918481-407a-4caf-bde4-cb118c410cd2}">
         <Declaration><![CDATA[]]></Declaration>
       </Set>
     </Property>
-    <Property Name="QueueMoverIDs" Id="{6c69ae7a-77d6-4fb0-abd5-213c0791df05}" FolderPath="properties station\">
+    <Property Name="QueueMoverIDs" Id="{16a65234-291b-41a3-a365-7ae93b2454c8}" FolderPath="properties station\">
       <Declaration><![CDATA[PROPERTY QueueMoverIDs : ARRAY[1..SIZEOF(T_PROCESS)*8] OF UINT]]></Declaration>
-      <Get Name="Get" Id="{b0480264-26af-4f1b-9b2f-2a9ec4b6fd37}">
+      <Get Name="Get" Id="{6d0260a9-e5ce-4b38-ab4d-7861ffa2361c}">
         <Declaration><![CDATA[]]></Declaration>
       </Get>
     </Property>
-    <Property Name="QueueProcessCount" Id="{383f3b67-6755-4bb5-8db1-f239fef7e530}" FolderPath="properties station\">
+    <Property Name="QueueProcessCount" Id="{778ea955-cfed-4cd8-ab55-d04eef7d9b6a}" FolderPath="properties station\">
       <Declaration><![CDATA[PROPERTY QueueProcessCount : UINT // sum of all station queues]]></Declaration>
-      <Get Name="Get" Id="{b27e9c95-a2df-4662-bc7f-b4bd88a2aebd}">
+      <Get Name="Get" Id="{9290d97e-26f8-47f9-beb0-c9a75cae3c19}">
         <Declaration><![CDATA[]]></Declaration>
       </Get>
     </Property>
-    <Property Name="QueueStationCount" Id="{5434332f-8be9-4574-82e4-4078fca7e882}" FolderPath="properties station\">
+    <Property Name="QueueStationCount" Id="{2caf1a96-1853-49e7-a5e4-0952f3e38a05}" FolderPath="properties station\">
       <Declaration><![CDATA[PROPERTY QueueStationCount : ARRAY[1..SIZEOF(T_PROCESS)*8] OF UINT]]></Declaration>
-      <Get Name="Get" Id="{5f19f592-c328-4773-9a73-7729c777fc04}">
+      <Get Name="Get" Id="{f9ba175e-d1be-4204-a527-8f74ed39904f}">
         <Declaration><![CDATA[]]></Declaration>
       </Get>
     </Property>
-    <Property Name="StationCount" Id="{23808d64-364d-4e23-9804-9da30652acef}" FolderPath="properties station\">
-      <Declaration><![CDATA[PROPERTY StationCount : UINT]]></Declaration>
-      <Get Name="Get" Id="{fd9786ec-776b-4017-88f2-94c7d3c2f1b3}">
+    <Property Name="StationCount" Id="{51183d19-62cd-4585-b924-72df175a3738}" FolderPath="properties station\">
+      <Declaration><![CDATA[PROPERTY StationCount : INT]]></Declaration>
+      <Get Name="Get" Id="{382c7ac8-d62a-4b52-9bde-d859b55f047d}">
         <Declaration><![CDATA[]]></Declaration>
       </Get>
     </Property>
-    <Property Name="StationFirst" Id="{eefcb75f-bcdc-4b11-a2b5-3e59368180bc}" FolderPath="properties station\">
+    <Property Name="StationFirst" Id="{91b34087-e54a-4090-8164-7c61f9451390}" FolderPath="properties station\">
       <Declaration><![CDATA[PROPERTY StationFirst : uint]]></Declaration>
-      <Get Name="Get" Id="{31986b47-89ef-4705-a6d6-7896860581e5}">
+      <Get Name="Get" Id="{0a161555-c8df-4484-9b07-b2d8fcbd7e82}">
         <Declaration><![CDATA[]]></Declaration>
       </Get>
-      <Set Name="Set" Id="{688916b2-1915-4be9-bf11-ecccf12a58ed}">
+      <Set Name="Set" Id="{5d1e88a1-3e75-4ef6-af96-37dc025d923e}">
         <Declaration><![CDATA[]]></Declaration>
       </Set>
     </Property>
-    <Property Name="StationLast" Id="{772b519c-20ed-4039-ad7d-3c0bda9ba32f}" FolderPath="properties station\">
+    <Property Name="StationLast" Id="{41ebd680-c129-45e9-aaf9-f746b7941617}" FolderPath="properties station\">
       <Declaration><![CDATA[PROPERTY StationLast : uint]]></Declaration>
-      <Get Name="Get" Id="{1142db0c-7004-4954-b173-27153d7c6181}">
+      <Get Name="Get" Id="{f4c5d741-bb90-479b-917c-348fb83dcd6b}">
         <Declaration><![CDATA[]]></Declaration>
       </Get>
-      <Set Name="Set" Id="{05c459f6-cd9f-46b0-afb5-fcfeeeb1b92a}">
+      <Set Name="Set" Id="{d0e98b44-8836-409c-a207-3dd41539fabe}">
         <Declaration><![CDATA[]]></Declaration>
       </Set>
     </Property>
-    <Property Name="TargetIndex" Id="{858490f9-434f-4ed5-8fba-9103419fff5c}" FolderPath="properties process\">
+    <Property Name="TargetIndex" Id="{605ff0d5-97da-4c66-afcc-dded488ff36a}" FolderPath="properties process\">
       <Declaration><![CDATA[PROPERTY TargetIndex : ARRAY[1..SIZEOF(T_PROCESS)*8] OF USINT]]></Declaration>
-      <Get Name="Get" Id="{56ad36d4-d21b-481a-9a0b-0a30cb0b3a8d}">
+      <Get Name="Get" Id="{b53d93ed-4b64-4fd5-9a69-ce171b72b120}">
         <Declaration><![CDATA[]]></Declaration>
       </Get>
-      <Set Name="Set" Id="{1516bc4a-5deb-4b5f-ad38-c7ad8b9c1d5e}">
+      <Set Name="Set" Id="{6ff800fb-b82b-4c09-a378-0006f4b52c1b}">
         <Declaration><![CDATA[]]></Declaration>
       </Set>
     </Property>
-    <Property Name="TargetMask" Id="{97c81684-a138-46a9-a7b0-4f9a1da37afc}" FolderPath="properties process\">
+    <Property Name="TargetMask" Id="{c5a9345b-4e5a-440b-a8f3-dc4eadf3886b}" FolderPath="properties process\">
       <Declaration><![CDATA[PROPERTY TargetMask : BYTE]]></Declaration>
-      <Get Name="Get" Id="{d2febaa4-4f7e-49f5-bc18-6cad66dd7b47}">
+      <Get Name="Get" Id="{af6d90ab-cfb1-413d-a329-ddfcbd089cce}">
         <Declaration><![CDATA[]]></Declaration>
       </Get>
-      <Set Name="Set" Id="{4c604133-b8f0-4095-a6b8-a44037be1e81}">
+      <Set Name="Set" Id="{50d1271c-4f78-41fd-937f-033379fe40dd}">
         <Declaration><![CDATA[]]></Declaration>
       </Set>
     </Property>
-    <Method Name="To_T_Process" Id="{0c9ec38b-df11-40ea-a54d-d926de0a25d5}">
+    <Method Name="To_T_Process" Id="{fc1916ce-e52f-4895-a9a5-a6c9bebcd822}">
       <Declaration><![CDATA[METHOD To_T_Process : T_PROCESS // maps (2^nExp)-1 onto T_PROCESS datatype 
 VAR_INPUT
   nExp              : BYTE;

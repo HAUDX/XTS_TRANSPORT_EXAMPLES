@@ -1,12 +1,13 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1">
-  <DUT Name="ST_PROCESS_STATE" Id="{e9589a49-9457-45eb-8311-388285720313}">
+  <DUT Name="ST_PROCESS_STATE" Id="{8a2f5aed-f070-48fc-83f9-38b47b4b1e2c}">
     <Declaration><![CDATA[{attribute 'pack_mode' := '2'}
 TYPE ST_PROCESS_STATE :
 STRUCT
   State           : E_PROCESS_STATE;
   Result          : E_PROGRESS;
   Check           : E_PROCESS_CHECK;
+  Error           : T_PROCESS;  // monitors the stations for errors (copied from fb_StationCollector._wError)
 END_STRUCT
 END_TYPE
 ]]></Declaration>

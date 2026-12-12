@@ -41,7 +41,7 @@ VAR_GLOBAL CONSTANT
 //  - project constants you will have to adjust in order to build your transport logic
 //-----------------------------------------------------------------------------------------------------------------------------------------
 //-----------------------------------------------------------------------------------------------------------------------------------------
-  MAX_STATION         : UINT    := 57;
+  MAX_STATION         : UINT    := 59;
 
   MAX_STATION_NEST    : UINT    := TO_UINT(SIZEOF(ST_STATION_STATE.nMask)*8);
   MAX_LIST_NODES      : UINT    := MAX_MOVER;

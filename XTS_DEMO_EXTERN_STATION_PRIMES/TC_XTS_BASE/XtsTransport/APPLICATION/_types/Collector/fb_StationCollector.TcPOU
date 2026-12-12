@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.20">
-  <POU Name="fb_StationCollector" Id="{81de9305-62d1-459e-802b-dc182b01961a}" SpecialFunc="None">
+  <POU Name="fb_StationCollector" Id="{617195f2-7e40-4d3a-8f1d-49a8e697bb73}" SpecialFunc="None">
     <Declaration><![CDATA[//---------------------------------------------------------------------------------------------------------------
 //
 //  HAUD 2024.10.13
@@ -22,10 +22,10 @@
 FUNCTION_BLOCK ABSTRACT fb_StationCollector
 VAR
   {info ' extend/add enum members to E_INSTANCE as you need them '}
-  _nProcessId     : E_INSTANCE; // whoami
+  _nProcessId         : E_INSTANCE; // whoami
 
   _eCheck             : E_PROCESS_CHECK;
-  _nStationCount      : UINT;
+  _nStationCount      : INT;
 
   _nStationFirst,
   _nStationLast       : UINT; // closed range of XtsStations
@@ -83,8 +83,8 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Folder Name="properties" Id="{88795e33-9706-4065-b441-4a4b81dd29c9}" />
-    <Method Name="BitDel" Id="{d7ebdc99-0875-49ca-9f35-612c61eff16d}">
+    <Folder Name="properties" Id="{dec1e600-2525-4502-b0c3-e304fc6bafa4}" />
+    <Method Name="BitDel" Id="{107f7068-4b0f-4a92-8bad-8dae4aec7217}">
       <Declaration><![CDATA[METHOD PUBLIC BitDel : T_PROCESS
 VAR_INPUT
   inVal   : T_PROCESS;
@@ -102,7 +102,7 @@ ELSE
 END_IF]]></ST>
       </Implementation>
     </Method>
-    <Method Name="BitGet" Id="{f5398d2d-0f1e-499a-8571-0d2a4925411b}">
+    <Method Name="BitGet" Id="{19d6febd-64a2-4e93-ab2d-cfe1c9474a53}">
       <Declaration><![CDATA[METHOD PUBLIC BitGet : BOOL
 VAR_INPUT
   inVal   : T_PROCESS;
@@ -121,7 +121,7 @@ ELSE
 END_IF]]></ST>
       </Implementation>
     </Method>
-    <Method Name="BitSet" Id="{d2fa39c1-07de-4e28-933b-41535b6fb85c}">
+    <Method Name="BitSet" Id="{70b0eb0b-851b-4455-96ee-fa5b7cb2087d}">
       <Declaration><![CDATA[METHOD PUBLIC BitSet : T_PROCESS
 VAR_INPUT
   inVal   : T_PROCESS;
@@ -136,7 +136,7 @@ END_VAR
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="BitsToString" Id="{2404b3af-e4e7-46fa-a1a5-2cbe4c13e501}">
+    <Method Name="BitsToString" Id="{532f577b-2b0a-4d7b-93f8-e546622bba06}">
       <Declaration><![CDATA[METHOD BitsToString : STRING(SIZEOF(T_PROCESS)*8) // T_PROCESS to string
 VAR_INPUT
   inVal       : T_PROCESS;
@@ -161,13 +161,28 @@ BitsToString := _str;
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Check" Id="{7eb75207-5b73-4b4e-adc8-57685a3d4843}">
+    <Method Name="Check" Id="{c3629899-b4b8-4a08-8970-17a61189ef8e}">
       <Declaration><![CDATA[METHOD Check      : BOOL
 VAR_INST
   _bFirstCycle    : BOOL;
 END_VAR]]></Declaration>
       <Implementation>
         <ST><![CDATA[//-----------------------------------------------------------------------------
+// check references first
+//-----------------------------------------------------------------------------
+IF NOT __ISVALIDREF(_stStationCtrl)
+THEN
+  _eCheck             := E_PROCESS_CHECK.REFERENCE_CTRL_INVALID;
+  RETURN;
+END_IF
+
+IF NOT __ISVALIDREF(_stStationState)
+THEN
+  _eCheck             := E_PROCESS_CHECK.REFERENCE_STATE_INVALID;
+  RETURN;
+END_IF
+
+//-----------------------------------------------------------------------------
 // StationLast MUST be set
 //-----------------------------------------------------------------------------
 IF NOT (_nStationLast > 0)
@@ -219,7 +234,7 @@ END_IF
 //-----------------------------------------------------------------------------
 // range check
 //-----------------------------------------------------------------------------
-_nStationCount        := _nStationLast - _nStationFirst + 1;
+_nStationCount        := TO_INT(_nStationLast) - TO_INT(_nStationFirst) + 1;
 IF NOT (_nStationCount > 0)
 THEN
   _eCheck             := E_PROCESS_CHECK.STATION_COUNT_NEGATIVE;
@@ -280,8 +295,8 @@ END_IF
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="GetMoverInStation" Id="{76cffe17-8e5a-47cc-974e-e1c9d9d68040}">
-      <Declaration><![CDATA[METHOD GetMoverInStation : ST_MOVER_INFO // mover in station info
+    <Method Name="GetMoverInStation" Id="{95cc3d08-47fb-49b7-9eca-1d76c67b9292}">
+      <Declaration><![CDATA[METHOD GetMoverInStation : ST_MOVER_INFO // mover in station info, if there is no mover in station no info gets filled
 VAR_INPUT
   nStation            : UINT;   // index of GVL_XTS.StationState[nStation]
 END_VAR
@@ -304,7 +319,7 @@ END_IF
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="GetStationState" Id="{e82789a2-8e97-4865-9ef5-f82ddc0e252f}">
+    <Method Name="GetStationState" Id="{34aac51b-aad1-43ad-89fe-e60d10e7a576}">
       <Declaration><![CDATA[METHOD GetStationState : ST_STATION_STATE
 VAR_INPUT
   nStation            : UINT;   // index of GVL_XTS.StationState[nStation]
@@ -322,9 +337,9 @@ ELSE
 END_IF]]></ST>
       </Implementation>
     </Method>
-    <Property Name="MoverInfo" Id="{eb902419-a700-4e76-a186-64b4b40eb669}" FolderPath="properties\">
+    <Property Name="MoverInfo" Id="{ea2bfc2a-bbfb-4186-88b3-1476ea5e6bdf}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY MoverInfo : REFERENCE TO ARRAY[1..MAX_MOVER] OF ST_MOVER_INFO]]></Declaration>
-      <Set Name="Set" Id="{e8901da6-6714-4231-85b8-557099da3c69}">
+      <Set Name="Set" Id="{addc2d93-915b-4316-82d4-2128c8a3bac1}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -334,9 +349,9 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="QueueMoverIDs" Id="{b821d11d-1392-420d-a3e4-1958d815fc62}" FolderPath="properties\">
+    <Property Name="QueueMoverIDs" Id="{6eadfe4d-e0cd-4911-b194-b8a45a640b4b}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY QueueMoverIDs : ARRAY[1..SIZEOF(T_PROCESS)*8] OF UINT]]></Declaration>
-      <Get Name="Get" Id="{10863f37-e50b-48c9-a82c-86331b28d662}">
+      <Get Name="Get" Id="{ea9b3ad8-2c5b-4d1e-9293-3ab8c219aeb9}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -346,9 +361,9 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Property Name="QueueProcessCount" Id="{790cb2e7-869b-4960-9ad3-102aa2ea0c23}" FolderPath="properties\">
+    <Property Name="QueueProcessCount" Id="{d720eb36-05df-49b6-bf0e-9ba8e0ce7658}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY QueueProcessCount : UINT // sum of all station queues]]></Declaration>
-      <Get Name="Get" Id="{0d0b3fe3-363a-4c7d-92a8-bdabde86ca9f}">
+      <Get Name="Get" Id="{b367cd0b-5704-42d1-9e4a-8de8f3edbc3d}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -358,9 +373,9 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Property Name="QueueStationCount" Id="{84990fb7-5bd1-40e6-8fe9-d2bc845e0032}" FolderPath="properties\">
+    <Property Name="QueueStationCount" Id="{778890e0-76a0-403f-bc47-e501f925e25c}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY QueueStationCount : ARRAY[1..SIZEOF(T_PROCESS)*8] OF UINT]]></Declaration>
-      <Get Name="Get" Id="{751ffa2f-2342-4c8e-8c3d-92dc09ba7c56}">
+      <Get Name="Get" Id="{83bdfbd4-6086-48b7-ab26-faf5ecf945e0}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -370,8 +385,8 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Method Name="States" Id="{ae00bec7-376d-45b0-b787-c2c510baff96}">
-      <Declaration><![CDATA[METHOD PROTECTED States // cyclic call for collecting XtsStation state masks
+    <Method Name="States" Id="{7b1b7ed3-02e6-498f-b707-0734a6d99c66}">
+      <Declaration><![CDATA[METHOD PROTECTED States : E_PROGRESS  // cyclic call for collecting XtsStation state masks
 VAR_INST
   _idx    	: UINT;
   _k                    : UINT;
@@ -411,6 +426,7 @@ _nProcessQueue              := 0;   // calc every plc cycle (see below)
 // range checks of _nStationFirst; _nStationLast
 IF NOT Check()
 THEN
+  States                    := E_PROGRESS.PROGRESS_ERROR;
   RETURN;
 END_IF
 
@@ -489,6 +505,7 @@ DO
       _wError               := BitSet(_wError,     (_idx - _nStationFirst));
 
     E_STATION_STATE.STATION_ERROR_FATAL:
+      _wError               := BitSet(_wError,     (_idx - _nStationFirst));
       _wErrorFatal          := BitSet(_wErrorFatal,(_idx - _nStationFirst));
 
   END_CASE
@@ -537,7 +554,7 @@ DO
                             
       _stMsg.eSubdevice     := e_Subdevice.Process_StationCollector;
       _stMsg.iErrorNumber   := _k;
-      _stMsg.sText          := concat('MoverCountStation[ ]: ', TO_STRING(_nMoverCountEnter[_k]));
+      _stMsg.sText          := concat('MoverCountStation[ ]: ', TO_STRING(_nMoverCountStart[_k]));
       _stMsg.sText          := concat(_stMsg.sText, ': E_STATION_STATE.');
       _stMsg.sText          := concat(_stMsg.sText, TO_STRING(_stStationState[_k].State));
       f_MessageSet(_stMsg);
@@ -604,25 +621,26 @@ END_IF
 
 _tonPartsperMinute(IN:= TRUE, PT:= T#60S);
 
+States                      := E_PROGRESS.PROGRESS_WORKING;
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="StationCount" Id="{a68e4dc4-6444-438d-a8c0-1b954ffe6a88}" FolderPath="properties\">
-      <Declaration><![CDATA[PROPERTY StationCount : UINT]]></Declaration>
-      <Get Name="Get" Id="{72fc3710-28ac-4096-be08-cdb12c767b63}">
+    <Property Name="StationCount" Id="{0a8e8f24-8d12-4946-a930-691d0fbeaca5}" FolderPath="properties\">
+      <Declaration><![CDATA[PROPERTY StationCount : INT]]></Declaration>
+      <Get Name="Get" Id="{b7f24978-1ab6-4222-bfe4-722305a9ffdf}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
         <Implementation>
-          <ST><![CDATA[_nStationCount    := _nStationLast - _nStationFirst + 1;
+          <ST><![CDATA[_nStationCount    := to_int(_nStationLast) - to_int(_nStationFirst) + 1;
 StationCount      := _nStationCount;
 ]]></ST>
         </Implementation>
       </Get>
     </Property>
-    <Property Name="StationCtrl" Id="{80592569-dd25-48ef-9c4d-67e413548e22}" FolderPath="properties\">
+    <Property Name="StationCtrl" Id="{b6f621ae-a1fc-48fb-a841-3b944a8db312}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY StationCtrl : reference to ARRAY[1..MAX_STATION] OF ST_STATION_CTRL]]></Declaration>
-      <Set Name="Set" Id="{d8d6252d-8d68-400f-b551-f1cc9a50021b}">
+      <Set Name="Set" Id="{7fcf798b-6c9a-48c2-b99e-5194423219e6}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -632,9 +650,9 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="StationFirst" Id="{27c8bd39-8605-4a60-9b12-17c922c08993}" FolderPath="properties\">
+    <Property Name="StationFirst" Id="{6fb830fc-089a-4f59-a152-7d43ad5023ee}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY StationFirst : uint]]></Declaration>
-      <Get Name="Get" Id="{f2c409f3-1cfe-4387-b157-ad3dbe34d2cb}">
+      <Get Name="Get" Id="{0bba64f2-d703-47b4-9044-4881e31432a1}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -643,7 +661,7 @@ END_VAR
 ]]></ST>
         </Implementation>
       </Get>
-      <Set Name="Set" Id="{af5ab5f6-8ba9-4916-843f-fa8dcc8d9998}">
+      <Set Name="Set" Id="{32d5b5bc-7887-4bb5-a894-f5787c49a3a9}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -653,9 +671,9 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="StationLast" Id="{04d2d8c1-376d-439e-b0a0-7afedf55fdaf}" FolderPath="properties\">
+    <Property Name="StationLast" Id="{69f1cf36-cdd1-4286-9537-aab154c8bf80}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY StationLast : uint]]></Declaration>
-      <Get Name="Get" Id="{ad2254ca-f164-4736-9a5a-56911060ee3a}">
+      <Get Name="Get" Id="{d534674b-abe0-4213-bbcd-d392207fee0d}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -664,7 +682,7 @@ END_VAR
 ]]></ST>
         </Implementation>
       </Get>
-      <Set Name="Set" Id="{72023165-a295-45c7-95f3-c05e91a573d9}">
+      <Set Name="Set" Id="{d9af523d-86a7-487a-8184-c492d387068f}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -674,9 +692,9 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="StationState" Id="{14108824-3499-4c12-8a02-832d0f2353a5}" FolderPath="properties\">
+    <Property Name="StationState" Id="{79aee6d4-9162-4655-9d23-7b0d2d83cf55}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY StationState : reference to ARRAY[1..MAX_STATION] OF ST_STATION_STATE]]></Declaration>
-      <Set Name="Set" Id="{f0306425-d37a-491e-8b7f-c826546dac14}">
+      <Set Name="Set" Id="{325b0759-883d-43bf-8143-888be342adf2}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -686,7 +704,7 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Method Name="To_T_Process" Id="{0049daf2-abe2-40c3-b3e7-59336b1fc8aa}">
+    <Method Name="To_T_Process" Id="{1e687ef9-2c6c-4d3f-9058-4d8467bafc60}">
       <Declaration><![CDATA[METHOD To_T_Process : T_PROCESS // maps (2^nExp)-1 onto T_PROCESS datatype 
 VAR_INPUT
   nExp              : BYTE;
@@ -722,6 +740,11 @@ To_T_Process      := wtmp;]]></ST>
       <LineId Id="1" Count="11" />
     </LineIds>
     <LineIds Name="fb_StationCollector.Check">
+      <LineId Id="82" Count="2" />
+      <LineId Id="86" Count="4" />
+      <LineId Id="85" Count="0" />
+      <LineId Id="91" Count="4" />
+      <LineId Id="81" Count="0" />
       <LineId Id="1" Count="0" />
       <LineId Id="57" Count="1" />
       <LineId Id="2" Count="2" />
@@ -760,7 +783,13 @@ To_T_Process      := wtmp;]]></ST>
       <LineId Id="1" Count="1" />
     </LineIds>
     <LineIds Name="fb_StationCollector.States">
-      <LineId Id="1" Count="210" />
+      <LineId Id="1" Count="16" />
+      <LineId Id="213" Count="0" />
+      <LineId Id="18" Count="77" />
+      <LineId Id="212" Count="0" />
+      <LineId Id="96" Count="114" />
+      <LineId Id="214" Count="0" />
+      <LineId Id="211" Count="0" />
     </LineIds>
     <LineIds Name="fb_StationCollector.StationCount.Get">
       <LineId Id="1" Count="2" />

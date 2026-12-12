@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1">
-  <POU Name="fb_DistributorByQueue" Id="{5da9c070-f694-48ee-b9d2-3424643bccee}" SpecialFunc="None">
+  <POU Name="fb_DistributorByQueue" Id="{852d890d-b470-4692-8657-2519329877fc}" SpecialFunc="None">
     <Declaration><![CDATA[//---------------------------------------------------------------------------------------------------------------
 //
 //  HAUD 2026.10.20
@@ -612,7 +612,7 @@ _stInstanceState[_nProcess].ListCount         := TO_UINT(_ItfProcessList[_nProce
 //-----------------------------------------------------------------------------
 ]]></ST>
     </Implementation>
-    <Method Name="Clear" Id="{52217089-d731-41a3-a434-5ad5e60c5741}">
+    <Method Name="Clear" Id="{0ddd0918-8f42-4b68-8fc5-cef16376ab97}">
       <Declaration><![CDATA[METHOD Clear : BOOL
 VAR_INPUT
 END_VAR
@@ -627,9 +627,9 @@ Clear                           := TRUE;
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="ProcessTarget" Id="{a29359d0-9ecb-400a-93f5-624697fefa87}">
+    <Property Name="ProcessTarget" Id="{29003879-3559-4942-be34-7f9b15c94d2d}">
       <Declaration><![CDATA[PROPERTY ProcessTarget : E_INSTANCE]]></Declaration>
-      <Get Name="Get" Id="{50223a63-cc08-4458-a7d4-5b6e565cf715}">
+      <Get Name="Get" Id="{3298f657-b825-42a1-9ff2-caeda7bd4172}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -638,7 +638,7 @@ END_VAR
 ]]></ST>
         </Implementation>
       </Get>
-      <Set Name="Set" Id="{cf5a2053-99b1-4aa1-a1ca-910d7b5464f5}">
+      <Set Name="Set" Id="{47a1cfbb-4dce-4d66-91b1-115c462ce8bb}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>

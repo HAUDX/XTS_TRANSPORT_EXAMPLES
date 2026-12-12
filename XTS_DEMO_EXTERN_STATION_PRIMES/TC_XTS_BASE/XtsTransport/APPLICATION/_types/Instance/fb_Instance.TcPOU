@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.20">
-  <POU Name="fb_Instance" Id="{f76d8b69-daf8-4aa3-9a39-b3737cdeda1c}" SpecialFunc="None">
+  <POU Name="fb_Instance" Id="{c8ac0376-7eb9-4ef4-9219-be7f38d199b4}" SpecialFunc="None">
     <Declaration><![CDATA[//---------------------------------------------------------------------------------------------------------------
 //
 //  HAUD 2026.11.23
@@ -202,8 +202,8 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Folder Name="properties" Id="{b51ad7d2-82d7-40b2-9a4f-8fbf8f7cffdd}" />
-    <Method Name="Check" Id="{8ea728e6-4c81-468b-b0ce-31058061360f}">
+    <Folder Name="properties" Id="{5385e8b8-7526-472d-9c35-b19bcc13ef34}" />
+    <Method Name="Check" Id="{12b74d33-cba8-4745-a8ea-3f91b48d7882}">
       <Declaration><![CDATA[METHOD Check : BOOL // call this method in the extending/inheriting class
 ]]></Declaration>
       <Implementation>
@@ -288,9 +288,9 @@ Check                     := TRUE;
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="CheckPositionEnd" Id="{50cc38c7-3bcd-49c1-836c-c3b49c032ac6}" FolderPath="properties\">
+    <Property Name="CheckPositionEnd" Id="{6f5521a5-4014-4113-bb30-a43cd261e1ee}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY CheckPositionEnd : lreal // end of the position window to execute logic (should be higher than the WaitPos this instance is working on)]]></Declaration>
-      <Get Name="Get" Id="{0e80e476-72a5-470f-9561-f3d9f3646f3b}">
+      <Get Name="Get" Id="{8d67eab4-0a65-48cc-b0f7-6d96c8da640d}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -299,7 +299,7 @@ END_VAR
 ]]></ST>
         </Implementation>
       </Get>
-      <Set Name="Set" Id="{86fa418c-dd0b-4d6c-ac4e-f8b04f505cd3}">
+      <Set Name="Set" Id="{63c48445-f8c8-4814-888a-af68344a85df}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -309,9 +309,9 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="CheckPositionStart" Id="{400fd17e-48b0-4ea7-b6db-af7bbc3fb2eb}" FolderPath="properties\">
+    <Property Name="CheckPositionStart" Id="{5db90efc-5de1-4706-9aa7-31f3a4d94a3d}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY CheckPositionStart : lreal // start of the position window to execute instance logic]]></Declaration>
-      <Get Name="Get" Id="{f94d2430-e5ca-4102-8ba4-eaf45b2a9ab9}">
+      <Get Name="Get" Id="{2063bc52-d9ed-4a20-93ac-2a82e462d1b8}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -320,7 +320,7 @@ END_VAR
 ]]></ST>
         </Implementation>
       </Get>
-      <Set Name="Set" Id="{b7db47c8-a1b9-4efa-8c2c-78f50466c35d}">
+      <Set Name="Set" Id="{517bff74-c8e2-4586-97b8-0890138cc895}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -330,7 +330,7 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Method Name="CmdLog" Id="{f56819dc-b960-45f2-ac90-e53c0d9e2d5e}">
+    <Method Name="CmdLog" Id="{c9c18bc4-059d-4e13-9b33-d573e41d9b7a}">
       <Declaration><![CDATA[METHOD CmdLog
 ]]></Declaration>
       <Implementation>
@@ -346,9 +346,9 @@ END_IF
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="CollectorInterface" Id="{cf22b44f-08d9-4ed9-afb5-0393eddaddce}" FolderPath="properties\">
+    <Property Name="CollectorInterface" Id="{158ee318-55ae-4fac-86d5-4c5954232188}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY CollectorInterface : array[1..MAX_PROCESS] of I_ProcessCollector]]></Declaration>
-      <Set Name="Set" Id="{d2fdb8d3-2787-40b9-a49a-96760e4b9119}">
+      <Set Name="Set" Id="{ca786669-2730-4abf-88e9-269365607237}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -358,9 +358,9 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="InstanceCtrl" Id="{d240d6e8-f0b3-482d-8295-162ad21249c3}" FolderPath="properties\">
+    <Property Name="InstanceCtrl" Id="{9433ad1a-69b3-4979-ad1c-a88c9f98179d}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY InstanceCtrl : REFERENCE TO ARRAY[1..MAX_PROCESS] OF ST_INSTANCE_CTRL]]></Declaration>
-      <Set Name="Set" Id="{f89676e1-0db8-485b-965d-aab4a1403252}">
+      <Set Name="Set" Id="{3047684c-5bed-430b-8c1c-03c529e0ae2a}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -370,9 +370,9 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="InstanceState" Id="{4a5b4e28-2aa4-442a-9228-777ed10f4ac5}" FolderPath="properties\">
+    <Property Name="InstanceState" Id="{2195e140-6282-49b9-a0f5-b8fe6c6adbe6}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY InstanceState : REFERENCE TO ARRAY[1..MAX_PROCESS] OF ST_INSTANCE_STATE]]></Declaration>
-      <Set Name="Set" Id="{345c153a-f7a6-418f-bfc2-01b9ba4d47bc}">
+      <Set Name="Set" Id="{db7bfc1e-34ba-4ff9-beb4-f2f13dd9aac9}">
         <Declaration><![CDATA[
 VAR
 END_VAR
@@ -382,9 +382,9 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="MessageLevel" Id="{6c5f2589-f075-4941-b271-3c24fa28f520}" FolderPath="properties\">
+    <Property Name="MessageLevel" Id="{8b91ba9d-7a98-4eb5-b97f-78fdc30e1ace}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY MessageLevel : e_MessageType]]></Declaration>
-      <Get Name="Get" Id="{be0e653c-954e-4a63-9b0b-e31a643bb4f9}">
+      <Get Name="Get" Id="{22cc0500-8856-4153-83a4-758d46d88f68}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -393,7 +393,7 @@ END_VAR
 ]]></ST>
         </Implementation>
       </Get>
-      <Set Name="Set" Id="{ef35d6b4-3f63-4ba1-a737-730dce92229c}">
+      <Set Name="Set" Id="{5a12db2f-b5db-4be7-a44e-9f29334f0943}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -410,9 +410,9 @@ END_IF]]></ST>
         </Implementation>
       </Set>
     </Property>
-    <Property Name="ProcessId" Id="{a2272086-cad1-496d-8209-fc64f06c86cb}" FolderPath="properties\">
+    <Property Name="ProcessId" Id="{5d94b15b-d6c5-430a-af24-6a5f0ae2dc69}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY ProcessId : E_INSTANCE]]></Declaration>
-      <Get Name="Get" Id="{a8b6f885-32de-446e-8eeb-295328f379fe}">
+      <Get Name="Get" Id="{2db220f5-8e12-4d14-aa0b-33b30b40b115}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -421,7 +421,7 @@ END_VAR
 ]]></ST>
         </Implementation>
       </Get>
-      <Set Name="Set" Id="{73479a44-999e-4570-9766-8434cf690c79}">
+      <Set Name="Set" Id="{c95c7d87-3126-430f-b260-f2e1bd03c437}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -431,9 +431,9 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="ProcessLinkedLists" Id="{66278856-34f8-4899-a693-6da4e6896635}" FolderPath="properties\">
+    <Property Name="ProcessLinkedLists" Id="{f52125c4-239f-406e-b3ff-8925d6273cc3}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY ProcessLinkedLists : ARRAY[1..max_process] OF I_Process_LinkedList]]></Declaration>
-      <Set Name="Set" Id="{559c0087-feb1-441f-a762-4266c760f6e2}">
+      <Set Name="Set" Id="{4a5984b8-87a7-46c4-b8e1-75fda3ff1c59}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
