@@ -182,7 +182,7 @@ END_CASE
 CASE _nState 
 OF
  100:
-  IF NOT (_stProcessData.wTarget > 0)
+  IF NOT (_stProcessData.Target > 0)
   THEN
     // Pulling your strings, justice is done!
     _nMaskZeroCount                           := _nMaskZeroCount + 1;
@@ -207,8 +207,8 @@ OF
     // first send the ticket to the Distributor
     _WriteResult                          := _ItfTicketList.AddTailValue(_stProcessData);
     // second write the ticket for the Process
-    _stProcessData.nProcessId             := _nProcessConnect;
-    _stProcessData.nTargetId              := _nProcessConnectTarget;
+    _stProcessData.ProcessId              := _nProcessConnect;
+    _stProcessData.TargetId               := _nProcessConnectTarget;
     //-----------------------------------------------------------------------------
     //  Find it so grim, so true, so real
     //-----------------------------------------------------------------------------
@@ -410,21 +410,6 @@ OF
         END_IF
 
 
-      99:
-        _eStateProgress       := E_PROGRESS.PROGRESS_WORKING;
-        _ProcessData.wTarget  := 0;
-
-        IF (_MessageLevel > E_MessageType.eMessageError)
-        THEN
-          _tMsg.eType          := E_MessageType.eMessageInfo;
-          _tMsg.eSubdevice     := e_Subdevice.Application;
-          _tMsg.iErrorNumber   := _nLoadCase;
-          _tMsg.sText          := concat('sending empty ticket', ': _ProcessData.wTarget: ');
-          _tMsg.sText          := concat(_stMsg.sText, f_BitsToString(_ProcessData.wTarget));
-          f_MessageSet(_tMsg);
-        END_IF
-        _nLoadCase            := _nLoadCaseOld;
-
     ELSE
         _eStateProgress       := E_PROGRESS.PROGRESS_STARTUP;
     END_CASE
@@ -437,82 +422,82 @@ OF
   E_PROGRESS.PROGRESS_PREPARE:
     _eStateProgress           := E_PROGRESS.PROGRESS_WORKING;
     _nExp                     := TO_BYTE(_nStationCount);
-    _ProcessData.wTarget      := f_To_T_Process(_nExp);
+    _ProcessData.Target       := f_To_T_Process(_nExp);
 
     IF (_nTicketCount MOD _nMod = 0)
     THEN
       _nBit                   := SEL((_nBit>_nExp), _nBit+1, 0);
-      _ProcessData.wTarget    := f_BitDel(_ProcessData.wTarget, _nBit);
+      _ProcessData.Target     := f_BitDel(_ProcessData.Target, _nBit);
     END_IF
     IF (_nTicketCount MOD (4) = 0)
     THEN
       _nBit                   := 1;
-      _ProcessData.wTarget    := f_BitDel(_ProcessData.wTarget, _nBit);
+      _ProcessData.Target     := f_BitDel(_ProcessData.Target, _nBit);
     END_IF
     IF (_nTicketCount MOD (6) = 0)
     THEN
       _nBit                   := 2;
-      _ProcessData.wTarget    := f_BitDel(_ProcessData.wTarget, _nBit);
+      _ProcessData.Target     := f_BitDel(_ProcessData.Target, _nBit);
     END_IF
     IF (_nTicketCount MOD (8) = 0)
     THEN
       _nBit                   := 3;
-      _ProcessData.wTarget    := f_BitDel(_ProcessData.wTarget, _nBit);
+      _ProcessData.Target     := f_BitDel(_ProcessData.Target, _nBit);
     END_IF
     IF (_nTicketCount MOD (10) = 0)
     THEN
       _nBit                   := 4;
-      _ProcessData.wTarget    := f_BitDel(_ProcessData.wTarget, _nBit);
+      _ProcessData.Target     := f_BitDel(_ProcessData.Target, _nBit);
     END_IF
     IF (_nTicketCount MOD (8) = 0)
     THEN
       _nBit                   := 5;
-      _ProcessData.wTarget    := f_BitDel(_ProcessData.wTarget, _nBit);
+      _ProcessData.Target     := f_BitDel(_ProcessData.Target, _nBit);
     END_IF
     IF (_nTicketCount MOD (6) = 0)
     THEN
       _nBit                   := 6;
-      _ProcessData.wTarget    := f_BitDel(_ProcessData.wTarget, _nBit);
+      _ProcessData.Target     := f_BitDel(_ProcessData.Target, _nBit);
     END_IF
     IF (_nTicketCount MOD (4) = 0)
     THEN
       _nBit                   := 7;
-      _ProcessData.wTarget    := f_BitDel(_ProcessData.wTarget, _nBit);
+      _ProcessData.Target     := f_BitDel(_ProcessData.Target, _nBit);
     END_IF
     IF (_nTicketCount MOD (2) = 0)
     THEN
       _nBit                   := 8;
-      _ProcessData.wTarget    := f_BitDel(_ProcessData.wTarget, _nBit);
+      _ProcessData.Target     := f_BitDel(_ProcessData.Target, _nBit);
     END_IF
     IF (_nTicketCount MOD (8) = 0)
     THEN
       _nBit                   := 9;
-      _ProcessData.wTarget    := f_BitDel(_ProcessData.wTarget, _nBit);
+      _ProcessData.Target     := f_BitDel(_ProcessData.Target, _nBit);
     END_IF
     IF (_nTicketCount MOD (6) = 0)
     THEN
       _nBit                   := 10;
-      _ProcessData.wTarget    := f_BitDel(_ProcessData.wTarget, _nBit);
+      _ProcessData.Target     := f_BitDel(_ProcessData.Target, _nBit);
     END_IF
     IF (_nTicketCount MOD (4) = 0)
     THEN
       _nBit                   := 11;
-      _ProcessData.wTarget    := f_BitDel(_ProcessData.wTarget, _nBit);
+      _ProcessData.Target     := f_BitDel(_ProcessData.Target, _nBit);
     END_IF
     IF (_nTicketCount MOD (10) = 0)
     THEN
       _nBit                   := 12;
-      _ProcessData.wTarget    := f_BitDel(_ProcessData.wTarget, _nBit);
+      _ProcessData.Target     := f_BitDel(_ProcessData.Target, _nBit);
     END_IF
     IF (_nTicketCount MOD (12) = 0)
     THEN
       _nBit                   := 13;
-      _ProcessData.wTarget    := f_BitDel(_ProcessData.wTarget, _nBit);
+      _ProcessData.Target     := f_BitDel(_ProcessData.Target, _nBit);
     END_IF
     IF (_nTicketCount MOD (30) = 0)
     THEN
       _nBit                   := 14;
-      _ProcessData.wTarget    := f_BitDel(_ProcessData.wTarget, _nBit);
+      _ProcessData.Target     := f_BitDel(_ProcessData.Target, _nBit);
     END_IF
     IF (_MessageLevel > E_MessageType.eMessageInfo)
     THEN
@@ -520,8 +505,8 @@ OF
       _tMsg.eSubdevice        := e_Subdevice.Application;
       _tMsg.iErrorNumber      := _nLoadCase;
       _tMsg.sText             := 'ListData.Progress: ';
-      _tMsg.sText             := concat(_tMsg.sText, ': _ProcessData.wTarget: ');
-      _tMsg.sText             := concat(_tMsg.sText, f_BitsToString(_ProcessData.wTarget));
+      _tMsg.sText             := concat(_tMsg.sText, ': _ProcessData.Target: ');
+      _tMsg.sText             := concat(_tMsg.sText, f_BitsToString(_ProcessData.Target));
       f_MessageSet(_tMsg);
     END_IF
 END_CASE
@@ -532,12 +517,12 @@ OF
   E_PROGRESS.PROGRESS_STARTUP:
     _eStateProgress           := E_PROGRESS.PROGRESS_WORKING;
     _nExp                     := TO_BYTE(_nStationCount);
-    _ProcessData.wTarget      := f_To_T_Process(_nExp);
+    _ProcessData.Target       := f_To_T_Process(_nExp);
 
     IF (_nTicketCount MOD _nMod = 0)
     THEN
       _nBit                   := SEL((_nBit>_nExp), _nBit+1, 0);
-      _ProcessData.wTarget    := f_BitDel(_ProcessData.wTarget, _nBit);
+      _ProcessData.Target     := f_BitDel(_ProcessData.Target, _nBit);
     END_IF
     IF (_MessageLevel > E_MessageType.eMessageInfo)
     THEN
@@ -545,8 +530,8 @@ OF
       _tMsg.eSubdevice        := e_Subdevice.Application;
       _tMsg.iErrorNumber      := _nLoadCase;
       _tMsg.sText             := 'ListData.Progress: ';
-      _tMsg.sText             := concat(_tMsg.sText, ': _ProcessData.wTarget: ');
-      _tMsg.sText             := concat(_tMsg.sText, f_BitsToString(_ProcessData.wTarget));
+      _tMsg.sText             := concat(_tMsg.sText, ': _ProcessData.Target: ');
+      _tMsg.sText             := concat(_tMsg.sText, f_BitsToString(_ProcessData.Target));
       f_MessageSet(_tMsg);
     END_IF
 END_CASE
@@ -557,7 +542,7 @@ OF
   E_PROGRESS.PROGRESS_CHECK:
     _eStateProgress           := E_PROGRESS.PROGRESS_WORKING;
     _nExp                     := TO_BYTE(_nStationCount);
-    _ProcessData.wTarget      := f_To_T_Process(_nExp);
+    _ProcessData.Target       := f_To_T_Process(_nExp);
 
     IF (_MessageLevel > E_MessageType.eMessageinfo)
     THEN
@@ -565,8 +550,8 @@ OF
       _tMsg.eSubdevice        := e_Subdevice.Application;
       _tMsg.iErrorNumber      := _nLoadCase;
       _tMsg.sText             := 'ListData.Progress: ';
-      _tMsg.sText             := concat(_tMsg.sText, ': _ProcessData.wTarget: ');
-      _tMsg.sText             := concat(_tMsg.sText, f_BitsToString(_ProcessData.wTarget));
+      _tMsg.sText             := concat(_tMsg.sText, ': _ProcessData.Target: ');
+      _tMsg.sText             := concat(_tMsg.sText, f_BitsToString(_ProcessData.Target));
       f_MessageSet(_tMsg);
     END_IF
 END_CASE
@@ -575,8 +560,8 @@ END_CASE
 CASE _eStateProgress
 OF
   E_PROGRESS.PROGRESS_WORKING:
-    _stProcessData.wTarget    := _ProcessData.wTarget;
-    _wActivateStation         := _ProcessData.wTarget;
+    _stProcessData.Target     := _ProcessData.Target;
+    _wActivateStation         := _ProcessData.Target;
     _eStateProgress           :=  E_PROGRESS.PROGRESS_DONE;
     IF (_MessageLevel > E_MessageType.eMessageError)
     THEN
@@ -585,7 +570,7 @@ OF
       _tMsg.iErrorNumber      := _nLoadCase;
       _tMsg.sText             := 'ListData.Progress: ';
       _tMsg.sText             := concat(_tMsg.sText, ': _wActivateStation: ');
-      _tMsg.sText             := concat(_tMsg.sText, f_BitsToString(_ProcessData.wTarget));
+      _tMsg.sText             := concat(_tMsg.sText, f_BitsToString(_ProcessData.Target));
       f_MessageSet(_tMsg);
     END_IF
 END_CASE
@@ -682,9 +667,9 @@ END_VAR
 ]]></Declaration>
       <Implementation>
         <ST><![CDATA[// transfer station mask only in the range possible to handle in connected process (StationCount)
-_stProcessData.nProcessId                 := _nProcess;
-_stProcessData.nTargetId                  := _nProcessConnect;
-_stProcessData.wTarget                    := 0;
+_stProcessData.ProcessId                 := _nProcess;
+_stProcessData.TargetId                  := _nProcessConnect;
+_stProcessData.Target                    := 0;
 
 IF (_nProcessConnect > E_INSTANCE.INSTANCE_NULL) AND
    (_nProcessConnect < E_INSTANCE.INSTANCE_MAX)
@@ -693,7 +678,7 @@ THEN
   DO
     IF (BitGet(_wActivateStation, _tdx-1))
     THEN
-      _stProcessData.wTarget                := BitSet(_stProcessData.wTarget, _tdx-1);
+      _stProcessData.Target              := BitSet(_stProcessData.Target, _tdx-1);
     END_IF      
   END_FOR
   
@@ -776,7 +761,8 @@ END_IF
       <LineId Id="1" Count="0" />
     </LineIds>
     <LineIds Name="fb_DisposableHeros.ListData">
-      <LineId Id="1" Count="99" />
+      <LineId Id="1" Count="73" />
+      <LineId Id="90" Count="10" />
       <LineId Id="265" Count="1" />
       <LineId Id="103" Count="60" />
       <LineId Id="248" Count="14" />

@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1">
-  <GVL Name="GVL_XTS_CONSTANTS" Id="{992237f8-f7a1-45b5-aa5d-588918908311}">
+  <GVL Name="GVL_XTS_CONSTANTS" Id="{da687c0d-97a5-47d6-9e4e-465e9614a79d}">
     <Declaration><![CDATA[//{attribute 'qualified_only'}
 VAR_GLOBAL CONSTANT
 //-----------------------------------------------------------------------------------------------------------------------------------------
@@ -22,7 +22,7 @@ VAR_GLOBAL CONSTANT
 //        --> I leave the details up to you
 //-----------------------------------------------------------------------------------------------------------------------------------------
 //-----------------------------------------------------------------------------------------------------------------------------------------
-  MAX_MOVER           : UINT    := 196;
+  MAX_MOVER           : UINT    := 169;//TO_UINT(Tc3_XTS_Utility.TcIoXtsEnvironmentParameterList.MaxXtsMoversPerXpu);
 //   MAX_MODULE          : UINT    := TO_UINT(Tc3_XTS_Utility.TcIoXtsEnvironmentParameterList.MaxModulesPerPart);
 //   MAX_PART            : UINT    := TO_UINT(Tc3_XTS_Utility.TcIoXtsEnvironmentParameterList.MaxXtsPartsPerXpu);
 //   MAX_TRACK           : UINT    := TO_UINT(Tc3_XTS_Utility.TcIoXtsEnvironmentParameterList.MaxXtsTracksPerXpu);

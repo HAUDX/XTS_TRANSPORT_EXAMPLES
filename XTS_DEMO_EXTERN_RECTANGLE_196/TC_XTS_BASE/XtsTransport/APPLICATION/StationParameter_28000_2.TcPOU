@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.20">
-  <POU Name="StationParameter_28000_2" Id="{945af93b-1c7a-4721-b235-517224c7eae7}" SpecialFunc="None">
+  <POU Name="StationParameter_28000_2" Id="{4bc776a8-896f-43de-ab80-a9ba8bf5ff97}" SpecialFunc="None">
     <Declaration><![CDATA[FUNCTION StationParameter_28000_2  : BOOL
 VAR
   nStationParameter                 : UINT; // THIS IS ONLY FOR EXAMPLE USE, CHECK MAX_STATION MANUALLY
@@ -1335,70 +1335,7 @@ GVL_XTS.StationParameter[nStationParameter].rGap                  :=     100.0;
 //-----------------------------------------------------------------------------------------------------------------------------------------]]></ST>
     </Implementation>
     <LineIds Name="StationParameter_28000_2">
-      <LineId Id="1082" Count="0" />
-      <LineId Id="2" Count="30" />
-      <LineId Id="1364" Count="163" />
-      <LineId Id="1349" Count="13" />
-      <LineId Id="183" Count="863" />
-      <LineId Id="1083" Count="12" />
-      <LineId Id="1582" Count="2" />
-      <LineId Id="1099" Count="1" />
-      <LineId Id="1102" Count="6" />
-      <LineId Id="1579" Count="2" />
-      <LineId Id="1112" Count="1" />
-      <LineId Id="1115" Count="6" />
-      <LineId Id="1576" Count="2" />
-      <LineId Id="1125" Count="1" />
-      <LineId Id="1128" Count="6" />
-      <LineId Id="1573" Count="2" />
-      <LineId Id="1138" Count="1" />
-      <LineId Id="1141" Count="6" />
-      <LineId Id="1570" Count="2" />
-      <LineId Id="1151" Count="1" />
-      <LineId Id="1154" Count="6" />
-      <LineId Id="1567" Count="2" />
-      <LineId Id="1164" Count="1" />
-      <LineId Id="1167" Count="6" />
-      <LineId Id="1564" Count="2" />
-      <LineId Id="1177" Count="1" />
-      <LineId Id="1180" Count="6" />
-      <LineId Id="1561" Count="2" />
-      <LineId Id="1190" Count="1" />
-      <LineId Id="1193" Count="6" />
-      <LineId Id="1558" Count="2" />
-      <LineId Id="1203" Count="1" />
-      <LineId Id="1206" Count="6" />
-      <LineId Id="1555" Count="2" />
-      <LineId Id="1216" Count="1" />
-      <LineId Id="1219" Count="6" />
-      <LineId Id="1552" Count="2" />
-      <LineId Id="1229" Count="1" />
-      <LineId Id="1232" Count="6" />
-      <LineId Id="1549" Count="2" />
-      <LineId Id="1242" Count="1" />
-      <LineId Id="1245" Count="6" />
-      <LineId Id="1546" Count="2" />
-      <LineId Id="1255" Count="1" />
-      <LineId Id="1258" Count="6" />
-      <LineId Id="1543" Count="2" />
-      <LineId Id="1268" Count="1" />
-      <LineId Id="1271" Count="6" />
-      <LineId Id="1540" Count="2" />
-      <LineId Id="1281" Count="1" />
-      <LineId Id="1284" Count="6" />
-      <LineId Id="1537" Count="2" />
-      <LineId Id="1294" Count="1" />
-      <LineId Id="1297" Count="6" />
-      <LineId Id="1534" Count="2" />
-      <LineId Id="1307" Count="1" />
-      <LineId Id="1310" Count="6" />
-      <LineId Id="1531" Count="2" />
-      <LineId Id="1320" Count="1" />
-      <LineId Id="1323" Count="6" />
-      <LineId Id="1528" Count="2" />
-      <LineId Id="1333" Count="1" />
-      <LineId Id="1336" Count="11" />
-      <LineId Id="1076" Count="5" />
+      <LineId Id="1" Count="1325" />
     </LineIds>
   </POU>
 </TcPlcObject>

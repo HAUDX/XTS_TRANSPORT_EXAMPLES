@@ -1,0 +1,76 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <Itf Name="I_Process_LinkedList" Id="{896df429-1dae-49d5-bf4c-6f08fd1321a5}">
+    <Declaration><![CDATA[INTERFACE I_Process_LinkedList
+]]></Declaration>
+    <Method Name="AddHeadValue" Id="{bdd07ca1-e470-4600-ac27-0a47a18887ec}">
+      <Declaration><![CDATA[METHOD AddHeadValue : ST_PROCESS_LIST_RESULT
+VAR_INPUT
+  stData        : ST_PROCESS_DATA;
+END_VAR
+]]></Declaration>
+    </Method>
+    <Method Name="AddTailValue" Id="{1630ce64-adee-4ea7-b034-15e4894427b6}">
+      <Declaration><![CDATA[METHOD AddTailValue : ST_PROCESS_LIST_RESULT
+VAR_INPUT
+  stData        : ST_PROCESS_DATA;
+END_VAR
+]]></Declaration>
+    </Method>
+    <Property Name="Count" Id="{f6b30760-c4e3-4520-8b3f-45b072fa0875}">
+      <Declaration><![CDATA[PROPERTY Count : UDINT]]></Declaration>
+      <Get Name="Get" Id="{9351c00c-d47e-4bb1-94e3-155212fe1c6b}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="Data" Id="{10460b3a-179e-4697-93b9-9471fe51862e}">
+      <Declaration><![CDATA[PROPERTY Data : ARRAY[1..MAX_LIST_NODES] OF ST_PROCESS_DATA]]></Declaration>
+      <Get Name="Get" Id="{089bd074-df8e-4c9e-ab7e-c3852e6d0915}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Get>
+    </Property>
+    <Property Name="Free" Id="{27a43a28-b53f-458e-831a-303a6050964e}">
+      <Declaration><![CDATA[PROPERTY Free : UDINT]]></Declaration>
+      <Get Name="Get" Id="{ca452862-2bf6-4226-b419-f1a502cdfe80}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Get>
+    </Property>
+    <Method Name="GetHead" Id="{0314e4fe-b812-4137-855b-b88916d780fc}">
+      <Declaration><![CDATA[METHOD GetHead : ST_PROCESS_LIST_RESULT
+VAR_INPUT
+END_VAR
+]]></Declaration>
+    </Method>
+    <Method Name="GetTail" Id="{9a536810-88a4-497b-b01c-dbb729b53a5e}">
+      <Declaration><![CDATA[METHOD GetTail : ST_PROCESS_LIST_RESULT
+VAR_INPUT
+END_VAR
+VAR
+END_VAR]]></Declaration>
+    </Method>
+    <Method Name="InitList" Id="{28262ce6-364e-47ea-87df-926b598b49b6}">
+      <Declaration><![CDATA[METHOD InitList : BOOL
+]]></Declaration>
+    </Method>
+    <Property Name="Nodes" Id="{c7c61a22-90e3-43b2-990d-1d6ebe163d54}">
+      <Declaration><![CDATA[PROPERTY Nodes : ARRAY[0..MAX_LIST_NODES] OF T_LinkedListEntry]]></Declaration>
+      <Get Name="Get" Id="{2cf65143-13eb-46e3-8f09-224dd44edb72}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Get>
+    </Property>
+    <Method Name="RemoveHeadValue" Id="{e3688581-c195-41aa-bb99-269864d9f551}">
+      <Declaration><![CDATA[METHOD RemoveHeadValue : ST_PROCESS_LIST_RESULT
+VAR_INPUT
+END_VAR
+]]></Declaration>
+    </Method>
+    <Method Name="RemoveTailValue" Id="{9b8f1014-4c8a-4a54-a516-68bde452ad85}">
+      <Declaration><![CDATA[METHOD RemoveTailValue : ST_PROCESS_LIST_RESULT
+VAR_INPUT
+END_VAR
+VAR
+END_VAR
+]]></Declaration>
+    </Method>
+  </Itf>
+</TcPlcObject>

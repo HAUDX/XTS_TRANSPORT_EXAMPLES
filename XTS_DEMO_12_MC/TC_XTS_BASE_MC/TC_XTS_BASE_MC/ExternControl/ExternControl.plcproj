@@ -19,27 +19,158 @@
     <CompilerDefines />
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="APPLICATION\GVL_APPLICATION.TcGVL">
+      <SubType>Code</SubType>
+      <LinkAlways>true</LinkAlways>
+    </Compile>
     <Compile Include="APPLICATION\MAIN_APP.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="APPLICATION\ST_MAIN_VIS.TcDUT">
+    <Compile Include="APPLICATION\StationParameterExample.TcPOU">
       <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="APPLICATION\ST_VIS_MAIN.TcDUT">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="APPLICATION\T_MAIN_APP.TcVIS">
-      <SubType>Code</SubType>
-      <DependentUpon>Visualization Manager.TcVMO</DependentUpon>
     </Compile>
     <Compile Include="APPLICATION\VIS_APPLICATION_EXAMPLE.TcVIS">
       <SubType>Code</SubType>
       <DependentUpon>Visualization Manager.TcVMO</DependentUpon>
     </Compile>
-    <Compile Include="GlobalTextList.TcGTLO">
+    <Compile Include="APPLICATION\_types\Collector\E_PROCESS_CHECK.TcDUT">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="MAIN_XTS.TcPOU">
+    <Compile Include="APPLICATION\_types\Collector\E_PROCESS_CTRL.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\Collector\E_PROCESS_STATE.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\Collector\fb_ProcessCollector.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\Collector\fb_StationCollector.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\Collector\I_ProcessCollector.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\Collector\ST_PROCESS_CTRL.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\Collector\ST_PROCESS_STATE.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\Conductors\fb_ProcessConductor.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\Conductors\fb_TicketConductor.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\Instance\E_INSTANCE.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\Instance\E_INSTANCE_CHECK.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\Instance\E_INSTANCE_CMD.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\Instance\E_INSTANCE_STATE.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\Instance\fb_Instance.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\Instance\ST_INSTANCE_CTRL.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\Instance\ST_INSTANCE_STATE.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\LinkedList\E_LIST_CHECK.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\LinkedList\E_LIST_CTRL.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\LinkedList\E_LIST_STATE.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\LinkedList\fb_Process_LinkedList.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\LinkedList\fb_Process_LinkedListCtrl.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\LinkedList\I_Process_LinkedList.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\LinkedList\ST_LIST_CTRL.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\LinkedList\ST_LIST_NODE_DATA.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\LinkedList\ST_LIST_STATE.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\LinkedList\ST_PROCESS_DATA.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\LinkedList\ST_PROCESS_LIST_RESULT.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\TransportPrimitives\fb_DistributorByQueue.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\TransportPrimitives\fb_DistributorByTicket.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\TransportPrimitives\fb_ProcessByTicket.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\YardMaster\E_YARD_CHECK.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\YardMaster\fb_YardMaster.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\YardMaster\ST_YARD_CTRL.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\YardMaster\ST_YARD_STATE.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_Visualization\MOVER_VISU_APP.TcVIS">
+      <SubType>Code</SubType>
+      <DependentUpon>Visualization Manager.TcVMO</DependentUpon>
+    </Compile>
+    <Compile Include="APPLICATION\_Visualization\SELECTOR_VISU_APP.TcVIS">
+      <SubType>Code</SubType>
+      <DependentUpon>Visualization Manager.TcVMO</DependentUpon>
+    </Compile>
+    <Compile Include="APPLICATION\_Visualization\STATION_VISU_APP.TcVIS">
+      <SubType>Code</SubType>
+      <DependentUpon>Visualization Manager.TcVMO</DependentUpon>
+    </Compile>
+    <Compile Include="APPLICATION\_Visualization\TRANSPORT_VISU.TcVIS">
+      <SubType>Code</SubType>
+      <DependentUpon>Visualization Manager.TcVMO</DependentUpon>
+    </Compile>
+    <Compile Include="APPLICATION\_Visualization\T_MAIN_APP.TcVIS">
+      <SubType>Code</SubType>
+      <DependentUpon>Visualization Manager.TcVMO</DependentUpon>
+    </Compile>
+    <Compile Include="APPLICATION\_Visualization\VISU_POOL.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_Visualization\_types\ST_MAIN_VIS.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_Visualization\_types\ST_VISU_POOL.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_Visualization\_types\ST_VIS_MAIN.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="GlobalTextList.TcGTLO">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="MAPPING\MAPPING_in.TcPOU">
@@ -334,6 +465,9 @@
     <Compile Include="_types\f_GetState.TcPOU">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="_types\T_PROCESS.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
   </ItemGroup>
   <ItemGroup>
     <PlaceholderReference Include="System_VisuElemMeter">
@@ -403,22 +537,31 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="APPLICATION" />
+    <Folder Include="APPLICATION\_types" />
+    <Folder Include="APPLICATION\_types\Collector" />
+    <Folder Include="APPLICATION\_types\Conductors" />
+    <Folder Include="APPLICATION\_types\Instance" />
+    <Folder Include="APPLICATION\_types\LinkedList" />
+    <Folder Include="APPLICATION\_types\TransportPrimitives" />
+    <Folder Include="APPLICATION\_types\YardMaster" />
+    <Folder Include="APPLICATION\_Visualization" />
+    <Folder Include="APPLICATION\_Visualization\_types" />
     <Folder Include="MAPPING" />
     <Folder Include="MAPPING\_types" />
+    <Folder Include="XTS_TRANSPORT" />
     <Folder Include="PLC_MOTION" />
     <Folder Include="PLC_MOTION\_GVL" />
-    <Folder Include="XTS_TRANSPORT" />
     <Folder Include="XTS_TRANSPORT\CaGroup" />
     <Folder Include="XTS_TRANSPORT\CaGroup\types" />
     <Folder Include="XTS_TRANSPORT\Mover" />
     <Folder Include="XTS_TRANSPORT\Mover\types" />
+    <Folder Include="XTS_TRANSPORT\_Visualization" />
     <Folder Include="XTS_TRANSPORT\Xpu" />
     <Folder Include="XTS_TRANSPORT\Xpu\types" />
     <Folder Include="XTS_TRANSPORT\XtsStation" />
     <Folder Include="XTS_TRANSPORT\XtsStation\types" />
     <Folder Include="XTS_TRANSPORT\XtsTransportUnit" />
     <Folder Include="XTS_TRANSPORT\XtsTransportUnit\types" />
-    <Folder Include="XTS_TRANSPORT\_Visualization" />
     <Folder Include="XTS_TRANSPORT\_Visualization\textlists" />
     <Folder Include="XTS_TRANSPORT\_Visualization\types" />
     <Folder Include="_MSG" />
@@ -434,8 +577,8 @@
   <ProjectExtensions>
     <PlcProjectOptions>
       <XmlArchive>
-  <Data>
-    <o xml:space="preserve" t="OptionKey">
+        <Data>
+          <o xml:space="preserve" t="OptionKey">
       <v n="Name">"&lt;ProjectRoot&gt;"</v>
       <d n="SubKeys" t="Hashtable" ckt="String" cvt="OptionKey">
         <v>{192FAD59-8248-4824-A8DE-9177C94C195A}</v>
@@ -510,15 +653,15 @@
       </d>
       <d n="Values" t="Hashtable" />
     </o>
-  </Data>
-  <TypeList>
-    <Type n="Boolean">System.Boolean</Type>
-    <Type n="Hashtable">System.Collections.Hashtable</Type>
-    <Type n="Int32">System.Int32</Type>
-    <Type n="OptionKey">{54dd0eac-a6d8-46f2-8c27-2f43c7e49861}</Type>
-    <Type n="String">System.String</Type>
-  </TypeList>
-</XmlArchive>
+        </Data>
+        <TypeList>
+          <Type n="Boolean">System.Boolean</Type>
+          <Type n="Hashtable">System.Collections.Hashtable</Type>
+          <Type n="Int32">System.Int32</Type>
+          <Type n="OptionKey">{54dd0eac-a6d8-46f2-8c27-2f43c7e49861}</Type>
+          <Type n="String">System.String</Type>
+        </TypeList>
+      </XmlArchive>
     </PlcProjectOptions>
   </ProjectExtensions>
 </Project>

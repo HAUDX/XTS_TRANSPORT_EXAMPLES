@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1">
-  <POU Name="StationParameter_28000_1" Id="{c3eb8620-49f2-47e7-8131-476701793b74}" SpecialFunc="None">
+  <POU Name="StationParameter_28000_1" Id="{6a8740e1-43ca-4681-8f0d-bbd0caa45281}" SpecialFunc="None">
     <Declaration><![CDATA[FUNCTION StationParameter_28000_1  : BOOL
 VAR
   nStationParameter                 : UINT; // THIS IS ONLY FOR EXAMPLE USE, CHECK MAX_STATION MANUALLY
@@ -10,9 +10,9 @@ END_VAR
       <ST><![CDATA[//-----------------------------------------------------------------------------------------------------------------------------------------
 //-----------------------------------------------------------------------------------------------------------------------------------------
 //
-//  HAUD 2026.07.06
+//  HAUD 2026.11.02
 //
-//  - hard coded station parameters as example
+//  - hard coded station parameters
 //  - TODO: xml DataServer implementation for station parameter read/write
 //
 //  - reminder: (this you HAVE to check manually when setting up the transport)
@@ -23,10 +23,10 @@ END_VAR
 //      - the range must be closed and in strict order
 //-----------------------------------------------------------------------------------------------------------------------------------------
 //-----------------------------------------------------------------------------------------------------------------------------------------
-GVL_XTS.StationStartIndex                                         := 142;
-GVL_XTS.StationStart.rPosWait                                     :=    5000.0; // for every TRANSPORT_START this physical position may differ from the rPosWait of StationStartIndex station
+GVL_XTS.StationStartIndex                                         := 19;
+GVL_XTS.StationStart.rPosWait                                     :=    8750.0; // for every TRANSPORT_START this physical position may differ from the rPosWait of StationStartIndex station
 
-GVL_XTS.StationStart.rGap                                         :=     110.0;
+GVL_XTS.StationStart.rGap                                         :=     95.0;
 GVL_XTS.StationStart.rVelo                                        :=   1_250.0;
 GVL_XTS.StationStart.rAccDec                                      :=  12_500.0;
 GVL_XTS.StationStart.rJerk                                        := 100_000.0;
@@ -40,155 +40,184 @@ DO
   GVL_XTS.StationParameter[nStationParameter].rJerk               := MAIN_APP.rDefaultJerk;
 END_FOR
 //-----------------------------------------------------------------------------------------------------------------------------------------
-//  PRC 01 reserve
+//  DISTRIBUTOR
 //-----------------------------------------------------------------------------------------------------------------------------------------
-FOR nStationParameter := 1 TO 16
+nStationParameter := 1;
+GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText                 := 'DISTRIBUTOR_WPC_TESTER';
+GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=      1;   // how many stops the mover has to make in this station
+
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=   4000.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=      0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=    -10.0; // relative to Mover.ActPos
+
+GVL_XTS.StationParameter[nStationParameter].rGap                  :=     78.0;
+
+//-----------------------------------------------------------------------------------------------------------------------------------------
+//  PROCESS - WPC tester
+//-----------------------------------------------------------------------------------------------------------------------------------------
+FOR nStationParameter := 2 TO 17
 DO
   GVL_XTS.StationParameter[nStationParameter].rVelo               := MAIN_APP.rDefaultVeloMin;
 END_FOR
-nStationParameter := 1;
+nStationParameter := 2;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
 GVL_XTS.StationParameter[nStationParameter].sText                 := 'PRC_01_01';
 GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   // how many stops the mover has to make in this station
 
-GVL_XTS.StationParameter[nStationParameter].rPosWait              :=   3000.0+80.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=   4500.0+80.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=    1280.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=    1700.0; // relative to Mover.ActPos
 
-nStationParameter := 2;
+nStationParameter := 3;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
 GVL_XTS.StationParameter[nStationParameter].sText                 := 'PRC_01_02';
 GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   // how many stops the mover has to make in this station
 
-GVL_XTS.StationParameter[nStationParameter].rPosWait              :=   3000.0+160.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=   4500.0+160.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=    1200.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=    1600.0; // relative to Mover.ActPos
 
-nStationParameter := 3;
+nStationParameter := 4;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
 GVL_XTS.StationParameter[nStationParameter].sText                 := 'PRC_01_03';
 GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   // how many stops the mover has to make in this station
 
-GVL_XTS.StationParameter[nStationParameter].rPosWait              :=     3000.0+240.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=   4500.0+240.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
 GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=    1120.0; // relative to Mover.ActPos
 
-nStationParameter := 4;
+nStationParameter := 5;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
 GVL_XTS.StationParameter[nStationParameter].sText                 := 'PRC_01_04';
 GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   // how many stops the mover has to make in this station
 
-GVL_XTS.StationParameter[nStationParameter].rPosWait              :=     3000.0+320.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=   4500.0+320.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
 GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=    1040.0; // relative to Mover.ActPos
 
-nStationParameter := 5;
+nStationParameter := 6;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
 GVL_XTS.StationParameter[nStationParameter].sText                 := 'PRC_01_05';
 GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   // how many stops the mover has to make in this station
 
-GVL_XTS.StationParameter[nStationParameter].rPosWait              :=     3000.0+400.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=   4500.0+400.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
 GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     960.0; // relative to Mover.ActPos
 
-nStationParameter := 6;
+nStationParameter := 7;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
 GVL_XTS.StationParameter[nStationParameter].sText                 := 'PRC_01_06';
 GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   // how many stops the mover has to make in this station
 
-GVL_XTS.StationParameter[nStationParameter].rPosWait              :=     3000.0+480.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=   4500.0+480.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
 GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     880.0; // relative to Mover.ActPos
 
-nStationParameter := 7;
+nStationParameter := 8;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
 GVL_XTS.StationParameter[nStationParameter].sText                 := 'PRC_01_07';
 GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   // how many stops the mover has to make in this station
 
-GVL_XTS.StationParameter[nStationParameter].rPosWait              :=     3000.0+560.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=   4500.0+560.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
 GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     800.0; // relative to Mover.ActPos
 
-nStationParameter := 8;
+nStationParameter := 9;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
 GVL_XTS.StationParameter[nStationParameter].sText                 := 'PRC_01_08';
 GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   // how many stops the mover has to make in this station
 
-GVL_XTS.StationParameter[nStationParameter].rPosWait              :=     3000.0+640.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=   4500.0+640.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
 GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     720.0; // relative to Mover.ActPos
 
-nStationParameter := 9;
+nStationParameter := 10;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
 GVL_XTS.StationParameter[nStationParameter].sText                 := 'PRC_01_09';
 GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   // how many stops the mover has to make in this station
 
-GVL_XTS.StationParameter[nStationParameter].rPosWait              :=     3000.0+720.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=   4500.0+720.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
 GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     640.0; // relative to Mover.ActPos
 
-nStationParameter := 10;
+nStationParameter := 11;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
 GVL_XTS.StationParameter[nStationParameter].sText                 := 'PRC_01_10';
 GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   // how many stops the mover has to make in this station
 
-GVL_XTS.StationParameter[nStationParameter].rPosWait              :=     3000.0+800; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=   4500.0+800; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
 GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     560.0; // relative to Mover.ActPos
 
-nStationParameter := 11;
+nStationParameter := 12;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
 GVL_XTS.StationParameter[nStationParameter].sText                 := 'PRC_01_11';
 GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   // how many stops the mover has to make in this station
 
-GVL_XTS.StationParameter[nStationParameter].rPosWait              :=     3000.0+880.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=   4500.0+880.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
 GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     480.0; // relative to Mover.ActPos
 
-nStationParameter := 12;
+nStationParameter := 13;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
 GVL_XTS.StationParameter[nStationParameter].sText                 := 'PRC_01_12';
 GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   // how many stops the mover has to make in this station
 
-GVL_XTS.StationParameter[nStationParameter].rPosWait              :=     3000.0+960.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=   4500.0+960.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
 GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     400.0; // relative to Mover.ActPos
 
-nStationParameter := 13;
+nStationParameter := 14;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
 GVL_XTS.StationParameter[nStationParameter].sText                 := 'PRC_01_13';
 GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   // how many stops the mover has to make in this station
 
-GVL_XTS.StationParameter[nStationParameter].rPosWait              :=     3000.0+1040.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=   4500.0+1040.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
 GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     320.0; // relative to Mover.ActPos
 
-nStationParameter := 14;
+nStationParameter := 15;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
 GVL_XTS.StationParameter[nStationParameter].sText                 := 'PRC_01_14';
 GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   // how many stops the mover has to make in this station
 
-GVL_XTS.StationParameter[nStationParameter].rPosWait              :=     3000.0+1120.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=   4500.0+1120.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
 GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     240.0; // relative to Mover.ActPos
 
-nStationParameter := 15;
+nStationParameter := 16;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
 GVL_XTS.StationParameter[nStationParameter].sText                 := 'PRC_01_15';
 GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   // how many stops the mover has to make in this station
 
-GVL_XTS.StationParameter[nStationParameter].rPosWait              :=     3000.0+1200.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=   4500.0+1200.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
 GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     160.0; // relative to Mover.ActPos
 
-nStationParameter := 16;
+nStationParameter := 17;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
 GVL_XTS.StationParameter[nStationParameter].sText                 := 'PRC_01_16';
 GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   // how many stops the mover has to make in this station
 
-GVL_XTS.StationParameter[nStationParameter].rPosWait              :=     3000.0+1280.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=   4500.0+1280.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
 GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=      25.0; // relative to Mover.ActPos
+
+//-----------------------------------------------------------------------------------------------------------------------------------------
+//  DISTRIBUTOR
+//-----------------------------------------------------------------------------------------------------------------------------------------
+nStationParameter := 19;
+GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText                 := 'DISTRIBUTOR_INFEED';
+GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=      1;   // how many stops the mover has to make in this station
+
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=   9000.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=      0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=    -10.0; // relative to Mover.ActPos
+
+GVL_XTS.StationParameter[nStationParameter].rGap                  :=     78.0;
+GVL_XTS.StationParameter[nStationParameter].rVelo                 :=   1500.0;
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
 // PRC 03 Cell loading
@@ -204,7 +233,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    10000.0+80.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=    1120.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=    1900.0; // relative to Mover.ActPos
 
 nStationParameter := 21;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
@@ -213,7 +242,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    10000.0+160.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=    1040.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=    1800.0; // relative to Mover.ActPos
 
 nStationParameter := 22;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
@@ -222,7 +251,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    10000.0+240.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     960.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     1700.0; // relative to Mover.ActPos
 
 nStationParameter := 23;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
@@ -231,7 +260,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    10000.0+320.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     880.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     1600.0; // relative to Mover.ActPos
 
 nStationParameter := 24;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
@@ -240,7 +269,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    10000.0+400.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     800.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     1500.0; // relative to Mover.ActPos
 
 nStationParameter := 25;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
@@ -249,7 +278,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    10000.0+480.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     720.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     1400.0; // relative to Mover.ActPos
 
 nStationParameter := 26;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
@@ -351,8 +380,8 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=   12900.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=      -5.0; // relative to Mover.ActPos
-GVL_XTS.StationParameter[nStationParameter].rVelo                 :=     250.0;
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     -10.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rVelo                 :=     1100.0;
 GVL_XTS.StationParameter[nStationParameter].rGap                  :=     110.0;
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
@@ -365,8 +394,8 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=   14000.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=      -5.0; // relative to Mover.ActPos
-GVL_XTS.StationParameter[nStationParameter].rVelo                 :=     250.0;
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     -10.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rVelo                 :=     1100.0;
 GVL_XTS.StationParameter[nStationParameter].rGap                  :=     110.0;
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
@@ -379,8 +408,8 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=   14300.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=      -5.0; // relative to Mover.ActPos
-GVL_XTS.StationParameter[nStationParameter].rVelo                 :=     250.0;
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     -10.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rVelo                 :=     1100.0;
 GVL_XTS.StationParameter[nStationParameter].rGap                  :=     109.0;
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
@@ -393,7 +422,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=   15250.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=      -5.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     -10.0; // relative to Mover.ActPos
 GVL_XTS.StationParameter[nStationParameter].rVelo                 :=    1500.0;
 GVL_XTS.StationParameter[nStationParameter].rGap                  :=     109.0;
 
@@ -411,7 +440,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    15500.0+110.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=    1100.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=    1540.0; // relative to Mover.ActPos
 GVL_XTS.StationParameter[nStationParameter].rGap                  :=     109.0;
 
 nStationParameter := 42;
@@ -421,7 +450,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    15500.0+220.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     990.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     1430.0; // relative to Mover.ActPos
 GVL_XTS.StationParameter[nStationParameter].rGap                  :=     109.0;
 
 nStationParameter := 43;
@@ -431,7 +460,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    15500.0+330.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     880.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     1320.0; // relative to Mover.ActPos
 GVL_XTS.StationParameter[nStationParameter].rGap                  :=     109.0;
 
 nStationParameter := 44;
@@ -441,7 +470,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    15500.0+440.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     770.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     1210.0; // relative to Mover.ActPos
 GVL_XTS.StationParameter[nStationParameter].rGap                  :=     109.0;
 
 nStationParameter := 45;
@@ -451,7 +480,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    15500.0+550.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     660.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     1100.0; // relative to Mover.ActPos
 GVL_XTS.StationParameter[nStationParameter].rGap                  :=     109.0;
 
 nStationParameter := 46;
@@ -461,7 +490,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    15500.0+660.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     550.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     990.0; // relative to Mover.ActPos
 GVL_XTS.StationParameter[nStationParameter].rGap                  :=     109.0;
 
 nStationParameter := 47;
@@ -471,7 +500,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    15500.0+770.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     440.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     880.0; // relative to Mover.ActPos
 GVL_XTS.StationParameter[nStationParameter].rGap                  :=     109.0;
 
 nStationParameter := 48;
@@ -481,7 +510,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    15500.0+880.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     330.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     770.0; // relative to Mover.ActPos
 GVL_XTS.StationParameter[nStationParameter].rGap                  :=     109.0;
 
 nStationParameter := 49;
@@ -491,18 +520,17 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    15500.0+990.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     220.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     660.0; // relative to Mover.ActPos
 GVL_XTS.StationParameter[nStationParameter].rGap                  :=     109.0;
 
 nStationParameter := 50;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
 GVL_XTS.StationParameter[nStationParameter].sText                 := 'PROCESS_ASSEMBLY_01_10';
 GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   // how many stops the mover has to make in this station
-GVL_XTS.StationParameter[nStationParameter].rGap                  :=     110.0;
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    15500.0+1100.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     110.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     550.0; // relative to Mover.ActPos
 GVL_XTS.StationParameter[nStationParameter].rGap                  :=     109.0;
 
 nStationParameter := 51;
@@ -512,7 +540,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    15500.0+1210.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     25.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     440.0; // relative to Mover.ActPos
 GVL_XTS.StationParameter[nStationParameter].rGap                  :=     109.0;
 
 nStationParameter := 52;
@@ -560,7 +588,7 @@ GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_T
 GVL_XTS.StationParameter[nStationParameter].sText                 := 'PROCESS_ASSEMBLY_01_16';
 GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   // how many stops the mover has to make in this station
 
-GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    15500.0+1740.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    15500.0+1760.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
 GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=      -5.0; // relative to Mover.ActPos
 GVL_XTS.StationParameter[nStationParameter].rGap                  :=     109.0;
@@ -591,7 +619,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    19500.0+80.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     480.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     640.0; // relative to Mover.ActPos
 
 nStationParameter := 59;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
@@ -600,7 +628,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    19500.0+160.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     400.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     560.0; // relative to Mover.ActPos
 
 nStationParameter := 60;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
@@ -609,7 +637,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    19500.0+240.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     320.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     480.0; // relative to Mover.ActPos
 
 nStationParameter := 61;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
@@ -618,7 +646,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    19500.0+320.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     240.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     400.0; // relative to Mover.ActPos
 
 nStationParameter := 62;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
@@ -627,7 +655,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    19500.0+400.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=      160.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=      320.0; // relative to Mover.ActPos
 
 nStationParameter := 63;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
@@ -636,7 +664,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    19500.0+480.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=      80.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=      240.0; // relative to Mover.ActPos
 
 nStationParameter := 64;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
@@ -645,7 +673,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    19500.0+560.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=      25.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=      160.0; // relative to Mover.ActPos
 
 nStationParameter := 65;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
@@ -654,7 +682,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    19500.0+640.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     -5.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     80.0; // relative to Mover.ActPos
 
 nStationParameter := 66;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
@@ -663,7 +691,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    19500.0+720.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     240.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     25.0; // relative to Mover.ActPos
 
 nStationParameter := 67;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
@@ -672,7 +700,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    19500.0+800.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     160.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     -5.0; // relative to Mover.ActPos
 
 nStationParameter := 68;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
@@ -719,7 +747,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    21500.0+80.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     800.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     1120.0; // relative to Mover.ActPos
 
 nStationParameter := 72;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
@@ -728,7 +756,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    21500.0+160.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     720.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     1040.0; // relative to Mover.ActPos
 
 nStationParameter := 73;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
@@ -737,7 +765,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    21500.0+240.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=    640.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=    960.0; // relative to Mover.ActPos
 
 nStationParameter := 74;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
@@ -746,7 +774,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    21500.0+320.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     560.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     880.0; // relative to Mover.ActPos
 
 nStationParameter := 75;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
@@ -755,7 +783,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    21500.0+400.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     480.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     800.0; // relative to Mover.ActPos
 
 nStationParameter := 76;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
@@ -764,7 +792,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    21500.0+480.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     400.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     720.0; // relative to Mover.ActPos
 
 nStationParameter := 77;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
@@ -773,7 +801,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    21500.0+560.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     320.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     640.0; // relative to Mover.ActPos
 
 nStationParameter := 78;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
@@ -782,7 +810,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    21500.0+640.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     240.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     560.0; // relative to Mover.ActPos
 
 nStationParameter := 79;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
@@ -791,7 +819,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    21500.0+720.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     160.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     480.0; // relative to Mover.ActPos
 
 nStationParameter := 80;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
@@ -800,7 +828,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    21500.0+800.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=      80.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=      400.0; // relative to Mover.ActPos
 
 nStationParameter := 81;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
@@ -809,7 +837,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    21500.0+880.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=      25.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=      320.0; // relative to Mover.ActPos
 
 nStationParameter := 82;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
@@ -818,7 +846,7 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    21500.0+960.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     -5.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=    240.0; // relative to Mover.ActPos
 
 nStationParameter := 83;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
@@ -827,34 +855,34 @@ GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    21500.0+1040.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     240.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     160.0; // relative to Mover.ActPos
 
 nStationParameter := 84;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
-GVL_XTS.StationParameter[nStationParameter].sText                 := 'PRC_08_1_14_HV_TEST';
+GVL_XTS.StationParameter[nStationParameter].sText                 := 'PROCESS_ASSEMBLY_TEST_14';
 GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   // how many stops the mover has to make in this station
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    21500.0+1120.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     160.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     80.0; // relative to Mover.ActPos
 
 nStationParameter := 85;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
-GVL_XTS.StationParameter[nStationParameter].sText                 := 'PRC_08_1_15_HV_TEST';
+GVL_XTS.StationParameter[nStationParameter].sText                 := 'PROCESS_ASSEMBLY_TEST_15';
 GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   // how many stops the mover has to make in this station
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    21500.0+1200.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=      80.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=      25.0; // relative to Mover.ActPos
 
 nStationParameter := 86;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
-GVL_XTS.StationParameter[nStationParameter].sText                 := 'PRC_08_1_16_HV_TEST';
+GVL_XTS.StationParameter[nStationParameter].sText                 := 'PROCESS_ASSEMBLY_TEST_16';
 GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   // how many stops the mover has to make in this station
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    21500.0+1280.0; // absolute modulo position
 GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=      25.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=      -5.0; // relative to Mover.ActPos
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
 // NOK handling
@@ -865,7 +893,7 @@ DO
 END_FOR
 nStationParameter := 91;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
-GVL_XTS.StationParameter[nStationParameter].sText                 := 'PRC_09_NOK';
+GVL_XTS.StationParameter[nStationParameter].sText                 := 'DISTRIBUTOR_CAMERA';
 GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   // how many stops the mover has to make in this station
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=   23250.0; // absolute modulo position
@@ -873,7 +901,7 @@ GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; 
 GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=      -5.0; // relative to Mover.ActPos
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
-// PRC 09 CELL CLEANING 
+// camera inspection 
 //-----------------------------------------------------------------------------------------------------------------------------------------
 FOR nStationParameter := 95 TO 95
 DO
@@ -881,7 +909,7 @@ DO
 END_FOR
 nStationParameter := 95;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
-GVL_XTS.StationParameter[nStationParameter].sText                 := 'PRC_09_CELL_CLEANING';
+GVL_XTS.StationParameter[nStationParameter].sText                 := 'CONTINUOUS_ASSEMBLY_CAMERA';
 GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   // how many stops the mover has to make in this station
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=   24000.0+80.0; // absolute modulo position
@@ -891,11 +919,11 @@ GVL_XTS.StationParameter[nStationParameter].rVelo                 :=     750.0;
 GVL_XTS.StationParameter[nStationParameter].rGap                  :=      78.0;
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
-// DISTRIBUTOR - cell unloading
+// DISTRIBUTOR - unloading
 //-----------------------------------------------------------------------------------------------------------------------------------------
 nStationParameter := 119;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
-GVL_XTS.StationParameter[nStationParameter].sText                 := 'DIST_12_CELL_UNLOAD';
+GVL_XTS.StationParameter[nStationParameter].sText                 := 'DISTRIBUTOR_OUTFEED';
 GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=       1;   // how many stops the mover has to make in this station
 
 GVL_XTS.StationParameter[nStationParameter].rPosWait              :=   26000.0; // absolute modulo position
@@ -1050,39 +1078,276 @@ GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=      0.0; /
 GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     -5.0; // relative to Mover.ActPos
 
 GVL_XTS.StationParameter[nStationParameter].rGap                  :=     78.0;
-GVL_XTS.StationParameter[nStationParameter].rVelo                 :=   2500.0;
+GVL_XTS.StationParameter[nStationParameter].rVelo                 :=   1500.0;
 GVL_XTS.StationParameter[nStationParameter].rAccDec               :=  17500.0;
-GVL_XTS.StationParameter[nStationParameter].rJerk                 :=  300000.0;
+GVL_XTS.StationParameter[nStationParameter].rJerk                 := 300000.0;
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
-//  PRC 14 wpc clean
+//  PROCESS - WPC CLEAN
 //-----------------------------------------------------------------------------------------------------------------------------------------
+FOR nStationParameter := 141 TO 160
+DO
+  GVL_XTS.StationParameter[nStationParameter].rVelo               := MAIN_APP.rDefaultVeloMin;
+END_FOR
 nStationParameter := 141;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
-GVL_XTS.StationParameter[nStationParameter].sText                 := 'CONTINUOUS_WPC_CLEAN';
-GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=      1;   // how many stops the mover has to make in this station
+GVL_XTS.StationParameter[nStationParameter].sText                 := 'PROCESS_WPC_CLEAN_01';
+GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=      3;   // how many stops the mover has to make in this station
 
-GVL_XTS.StationParameter[nStationParameter].rPosWait              :=   4000.0; // absolute modulo position
-GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=      0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=      -5.0; // relative to Mover.ActPos
-GVL_XTS.StationParameter[nStationParameter].rVelo                 :=     500.0;
-GVL_XTS.StationParameter[nStationParameter].rGap                  :=      78.0;
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    1500.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[2]           :=      25.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[3]           :=      50.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=    1520.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rGap                  :=     100.0;
 GVL_XTS.StationParameter[nStationParameter].rJerk                 :=  300000.0;
 
-//-----------------------------------------------------------------------------------------------------------------------------------------
-//  DISTRIBUTOR
-//-----------------------------------------------------------------------------------------------------------------------------------------
 nStationParameter := 142;
 GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
-GVL_XTS.StationParameter[nStationParameter].sText                 := 'DISTRIBUTOR_INFEED';
-GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=      1;   // how many stops the mover has to make in this station
+GVL_XTS.StationParameter[nStationParameter].sText                 := 'PROCESS_WPC_CLEAN_02';
+GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=      3;   // how many stops the mover has to make in this station
 
-GVL_XTS.StationParameter[nStationParameter].rPosWait              :=   5500.0; // absolute modulo position
-GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=      0.0; // relative to rPosWait
-GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     -5.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    1605.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[2]           :=      25.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[3]           :=      50.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=    1440.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rGap                  :=     100.0;
+GVL_XTS.StationParameter[nStationParameter].rJerk                 :=  300000.0;
 
-GVL_XTS.StationParameter[nStationParameter].rGap                  :=     78.0;
-GVL_XTS.StationParameter[nStationParameter].rVelo                 :=   2000.0;
+nStationParameter := 143;
+GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText                 := 'PROCESS_WPC_CLEAN_03';
+GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=      3;   // how many stops the mover has to make in this station
+
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    1710.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[2]           :=      25.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[3]           :=      50.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=    1360.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rGap                  :=     100.0;
+GVL_XTS.StationParameter[nStationParameter].rJerk                 :=  300000.0;
+
+nStationParameter := 144;
+GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText                 := 'PROCESS_WPC_CLEAN_04';
+GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=      3;   // how many stops the mover has to make in this station
+
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    1815.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[2]           :=      25.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[3]           :=      50.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=    1280.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rGap                  :=     100.0;
+GVL_XTS.StationParameter[nStationParameter].rJerk                 :=  300000.0;
+
+nStationParameter := 145;
+GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText                 := 'PROCESS_WPC_CLEAN_05';
+GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=      3;   // how many stops the mover has to make in this station
+
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    1920.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[2]           :=      25.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[3]           :=      50.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=    1200.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rGap                  :=     100.0;
+GVL_XTS.StationParameter[nStationParameter].rJerk                 :=  300000.0;
+
+nStationParameter := 146;
+GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText                 := 'PROCESS_WPC_CLEAN_06';
+GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=      3;   // how many stops the mover has to make in this station
+
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    2025.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[2]           :=      25.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[3]           :=      50.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=    1120.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rGap                  :=     100.0;
+GVL_XTS.StationParameter[nStationParameter].rJerk                 :=  300000.0;
+
+nStationParameter := 147;
+GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText                 := 'PROCESS_WPC_CLEAN_07';
+GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=      3;   // how many stops the mover has to make in this station
+
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    2130.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[2]           :=      25.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[3]           :=      50.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=    1040.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rGap                  :=     100.0;
+GVL_XTS.StationParameter[nStationParameter].rJerk                 :=  300000.0;
+
+nStationParameter := 148;
+GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText                 := 'PROCESS_WPC_CLEAN_08';
+GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=      3;   // how many stops the mover has to make in this station
+
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    2235.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[2]           :=      25.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[3]           :=      50.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     960.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rGap                  :=     100.0;
+GVL_XTS.StationParameter[nStationParameter].rJerk                 :=  300000.0;
+
+nStationParameter := 149;
+GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText                 := 'PROCESS_WPC_CLEAN_09';
+GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=      3;   // how many stops the mover has to make in this station
+
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    2340.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[2]           :=      25.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[3]           :=      50.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     880.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rGap                  :=     100.0;
+GVL_XTS.StationParameter[nStationParameter].rJerk                 :=  300000.0;
+
+nStationParameter := 150;
+GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText                 := 'PROCESS_WPC_CLEAN_10';
+GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=      3;   // how many stops the mover has to make in this station
+
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    2445.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[2]           :=      25.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[3]           :=      50.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     800.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rGap                  :=     100.0;
+GVL_XTS.StationParameter[nStationParameter].rJerk                 :=  300000.0;
+
+nStationParameter := 151;
+GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText                 := 'PROCESS_WPC_CLEAN_11';
+GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=      3;   // how many stops the mover has to make in this station
+
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    2550.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[2]           :=      25.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[3]           :=      50.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     720.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rGap                  :=     100.0;
+GVL_XTS.StationParameter[nStationParameter].rJerk                 :=  300000.0;
+
+nStationParameter := 152;
+GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText                 := 'PROCESS_WPC_CLEAN_12';
+GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=      3;   // how many stops the mover has to make in this station
+
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    2655.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[2]           :=      25.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[3]           :=      50.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     640.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rGap                  :=     100.0;
+GVL_XTS.StationParameter[nStationParameter].rJerk                 :=  300000.0;
+
+nStationParameter := 153;
+GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText                 := 'PROCESS_WPC_CLEAN_13';
+GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=      3;   // how many stops the mover has to make in this station
+
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    2760.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[2]           :=      25.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[3]           :=      50.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     560.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rGap                  :=     100.0;
+GVL_XTS.StationParameter[nStationParameter].rJerk                 :=  300000.0;
+
+nStationParameter := 154;
+GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText                 := 'PROCESS_WPC_CLEAN_14';
+GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=      3;   // how many stops the mover has to make in this station
+
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    2865.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[2]           :=      25.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[3]           :=      50.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     480.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rGap                  :=     100.0;
+GVL_XTS.StationParameter[nStationParameter].rJerk                 :=  300000.0;
+
+nStationParameter := 155;
+GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText                 := 'PROCESS_WPC_CLEAN_15';
+GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=      3;   // how many stops the mover has to make in this station
+
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    2970.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[2]           :=      25.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[3]           :=      50.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     400.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rGap                  :=     100.0;
+GVL_XTS.StationParameter[nStationParameter].rJerk                 :=  300000.0;
+
+nStationParameter := 156;
+GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText                 := 'PROCESS_WPC_CLEAN_16';
+GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=      3;   // how many stops the mover has to make in this station
+
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    3075.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[2]           :=      25.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[3]           :=      50.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     320.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rGap                  :=     100.0;
+GVL_XTS.StationParameter[nStationParameter].rJerk                 :=  300000.0;
+
+nStationParameter := 157;
+GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText                 := 'PROCESS_WPC_CLEAN_17';
+GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=      3;   // how many stops the mover has to make in this station
+
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    3180.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[2]           :=      25.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[3]           :=      50.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     240.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rGap                  :=     100.0;
+GVL_XTS.StationParameter[nStationParameter].rJerk                 :=  300000.0;
+
+nStationParameter := 158;
+GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText                 := 'PROCESS_WPC_CLEAN_18';
+GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=      3;   // how many stops the mover has to make in this station
+
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    3285.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[2]           :=      25.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[3]           :=      50.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=     160.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rGap                  :=     100.0;
+GVL_XTS.StationParameter[nStationParameter].rJerk                 :=  300000.0;
+
+nStationParameter := 159;
+GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText                 := 'PROCESS_WPC_CLEAN_19';
+GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=      3;   // how many stops the mover has to make in this station
+
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    3390.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[2]           :=      25.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[3]           :=      50.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=      80.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rGap                  :=     100.0;
+GVL_XTS.StationParameter[nStationParameter].rJerk                 :=  300000.0;
+
+nStationParameter := 160;
+GVL_XTS.StationParameter[nStationParameter].eType                 := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText                 := 'PROCESS_WPC_CLEAN_20';
+GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount  :=      3;   // how many stops the mover has to make in this station
+
+GVL_XTS.StationParameter[nStationParameter].rPosWait              :=    3495.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]           :=       0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[2]           :=      25.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[3]           :=      50.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=      -5.0; // relative to Mover.ActPos
+GVL_XTS.StationParameter[nStationParameter].rGap                  :=     100.0;
+GVL_XTS.StationParameter[nStationParameter].rJerk                 :=  300000.0;
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
 //-----------------------------------------------------------------------------------------------------------------------------------------
@@ -1091,15 +1356,7 @@ GVL_XTS.StationParameter[nStationParameter].rVelo                 :=   2000.0;
 //-----------------------------------------------------------------------------------------------------------------------------------------]]></ST>
     </Implementation>
     <LineIds Name="StationParameter_28000_1">
-      <LineId Id="1055" Count="0" />
-      <LineId Id="2" Count="373" />
-      <LineId Id="1074" Count="13" />
-      <LineId Id="376" Count="493" />
-      <LineId Id="1056" Count="2" />
-      <LineId Id="1063" Count="7" />
-      <LineId Id="1072" Count="1" />
-      <LineId Id="1071" Count="0" />
-      <LineId Id="870" Count="184" />
+      <LineId Id="1" Count="1346" />
     </LineIds>
   </POU>
 </TcPlcObject>

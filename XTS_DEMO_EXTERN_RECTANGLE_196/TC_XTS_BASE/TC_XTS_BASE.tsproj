@@ -5757,12 +5757,12 @@ and will return to Group State Standby when the situation permits.
 			</SubItem>
 		</DataType>
 		<DataType>
-			<Name GUID="{A0B29C4D-7358-B0DF-483E-29F5CB7C34F1}" IecBaseType="true" AutoDeleteType="true">ARRAY [1..62] OF BYTE</Name>
-			<BitSize>496</BitSize>
+			<Name GUID="{EF0D6FD8-5280-B90B-93DF-5780A2638D4C}" IecBaseType="true" AutoDeleteType="true">ARRAY [1..64] OF BYTE</Name>
+			<BitSize>512</BitSize>
 			<BaseType GUID="{18071995-0000-0000-0000-000000000001}">BYTE</BaseType>
 			<ArrayInfo>
 				<LBound>1</LBound>
-				<Elements>62</Elements>
+				<Elements>64</Elements>
 			</ArrayInfo>
 		</DataType>
 		<DataType>
@@ -5775,8 +5775,8 @@ and will return to Group State Standby when the situation permits.
 			</ArrayInfo>
 		</DataType>
 		<DataType>
-			<Name GUID="{C3ACD8EC-9E53-C9CF-090D-513E09BC11E4}" IecBaseType="true" AutoDeleteType="true">ARRAY [1..19] OF ARRAY [1..18] OF BYTE</Name>
-			<BitSize>2736</BitSize>
+			<Name GUID="{ECE0EC3C-5BDD-FA6C-E1B2-BA9703388EEF}" IecBaseType="true" AutoDeleteType="true">ARRAY [1..19] OF ARRAY [1..20] OF BYTE</Name>
+			<BitSize>3040</BitSize>
 			<BaseType GUID="{18071995-0000-0000-0000-000000000001}">BYTE</BaseType>
 			<ArrayInfo>
 				<LBound>1</LBound>
@@ -5784,7 +5784,7 @@ and will return to Group State Standby when the situation permits.
 			</ArrayInfo>
 			<ArrayInfo Level="1">
 				<LBound>1</LBound>
-				<Elements>18</Elements>
+				<Elements>20</Elements>
 			</ArrayInfo>
 		</DataType>
 		<DataType>
@@ -6220,7 +6220,7 @@ and will return to Group State Standby when the situation permits.
 				<Task Id="7" Priority="15" CycleTime="10000" AmsPort="352" Affinity="#x00000040" AdtTasks="true">
 					<Name>PlcTask 2</Name>
 				</Task>
-				<Task Id="8" Priority="2" CycleTime="5000" AmsPort="353" Affinity="#x00000040" AdtTasks="true">
+				<Task Id="8" Priority="17" CycleTime="5000" AmsPort="353" Affinity="#x00000040" AdtTasks="true">
 					<Name>PlcTask 3</Name>
 				</Task>
 			</Tasks>
@@ -389321,7 +389321,7 @@ and will return to Group State Standby when the situation permits.
 		</Motion>
 		<Plc>
 			<Project GUID="{C3B5B646-B91E-4061-A1AD-6B8809F76D51}" Name="TowerControl" PrjFilePath="TowerControl\TowerControl.plcproj" TmcFilePath="TowerControl\TowerControl.tmc" CompilerDefines="WIN" ReloadTmc="true" AmsPort="851" FileArchiveSettings="#x000e" SymbolicMapping="true">
-				<Instance Id="#x08502000" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{79E41E9C-FB36-6FF9-0777-2BFFD64DCE54}" TmcPath="TowerControl\TowerControl.tmc">
+				<Instance Id="#x08502000" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{F606C656-641C-90CB-827D-DBC77BE1269F}" TmcPath="TowerControl\TowerControl.tmc">
 					<Name>TowerControl Instance</Name>
 					<CLSID ClassFactory="TcPlc30">{08500001-0000-0000-F000-000000000064}</CLSID>
 					<Vars VarGrpType="2" AreaNo="1">
@@ -389351,7 +389351,7 @@ and will return to Group State Standby when the situation permits.
 						<Name>PlcTask_2 Inputs</Name>
 						<Var>
 							<Name>MAPPING_in.YardState.byState</Name>
-							<Type GUID="{A0B29C4D-7358-B0DF-483E-29F5CB7C34F1}">ARRAY [1..62] OF BYTE</Type>
+							<Type GUID="{EF0D6FD8-5280-B90B-93DF-5780A2638D4C}">ARRAY [1..64] OF BYTE</Type>
 						</Var>
 						<Var>
 							<Name>MAPPING_in.TicketListOutput.byData</Name>
@@ -389363,7 +389363,7 @@ and will return to Group State Standby when the situation permits.
 						</Var>
 						<Var>
 							<Name>MAPPING_in.InstanceState.byState</Name>
-							<Type GUID="{C3ACD8EC-9E53-C9CF-090D-513E09BC11E4}">ARRAY [1..19] OF ARRAY [1..18] OF BYTE</Type>
+							<Type GUID="{ECE0EC3C-5BDD-FA6C-E1B2-BA9703388EEF}">ARRAY [1..19] OF ARRAY [1..20] OF BYTE</Type>
 						</Var>
 						<Var>
 							<Name>MAIN_APP.eInitExternControl</Name>
@@ -389394,18 +389394,18 @@ and will return to Group State Standby when the situation permits.
 							<ManualConfig>
 								<OTCID>#x02010080</OTCID>
 							</ManualConfig>
-							<Priority>2</Priority>
+							<Priority>17</Priority>
 							<CycleTime>500000</CycleTime>
 						</Context>
 					</Contexts>
 					<JsonDynPous><![CDATA[null]]></JsonDynPous>
 					<TaskPouOids>
-						<TaskPouOid Prio="2" OTCID="#x08502001"/>
+						<TaskPouOid Prio="17" OTCID="#x08502001"/>
 					</TaskPouOids>
 				</Instance>
 			</Project>
 			<Project GUID="{00BE0468-0531-4D3C-A850-75BC3062D9F6}" Name="ExternControl" PrjFilePath="ExternControl\ExternControl.plcproj" TmcFilePath="ExternControl\ExternControl.tmc" CompilerDefines="WIN" ReloadTmc="true" AmsPort="852" FileArchiveSettings="#x000e" SymbolicMapping="true">
-				<Instance Id="#x08502040" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{F32B186B-15B9-AE9E-C09D-C97C3E5421D3}" TmcPath="ExternControl\ExternControl.tmc">
+				<Instance Id="#x08502040" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{EF6EE711-2984-0EBB-7A94-F07A8CA4D3DF}" TmcPath="ExternControl\ExternControl.tmc">
 					<Name>ExternControl Instance</Name>
 					<CLSID ClassFactory="TcPlc30">{08500001-0000-0000-F000-000000000064}</CLSID>
 					<Vars VarGrpType="2" AreaNo="1">
@@ -389421,11 +389421,11 @@ and will return to Group State Standby when the situation permits.
 						</Var>
 						<Var>
 							<Name>MAPPING_XTS_out.YardState.byState</Name>
-							<Type GUID="{A0B29C4D-7358-B0DF-483E-29F5CB7C34F1}">ARRAY [1..62] OF BYTE</Type>
+							<Type GUID="{EF0D6FD8-5280-B90B-93DF-5780A2638D4C}">ARRAY [1..64] OF BYTE</Type>
 						</Var>
 						<Var>
 							<Name>MAPPING_XTS_out.InstanceState.byState</Name>
-							<Type GUID="{C3ACD8EC-9E53-C9CF-090D-513E09BC11E4}">ARRAY [1..19] OF ARRAY [1..18] OF BYTE</Type>
+							<Type GUID="{ECE0EC3C-5BDD-FA6C-E1B2-BA9703388EEF}">ARRAY [1..19] OF ARRAY [1..20] OF BYTE</Type>
 						</Var>
 						<Var>
 							<Name>MAPPING_XTS_out.TicketListOutput.byData</Name>
@@ -389484,6 +389484,14 @@ and will return to Group State Standby when the situation permits.
 							</OwnerB>
 						</OwnerA>
 					</UnrestoredVarLinks>
+					<UnrestoredVarLinks ImportTime="2026-12-12T07:54:27">
+						<OwnerA Name="OutputSrc" Prefix="TIPC^ExternControl^ExternControl Instance" Type="2">
+							<OwnerB Name="TIPC^TowerControl^TowerControl Instance">
+								<Link VarA="MAPPING_XTS_out.InstanceState.byState" TypeA="ARRAY [1..19] OF ARRAY [1..18] OF BYTE" InOutA="1" GuidA="{C3ACD8EC-9E53-C9CF-090D-513E09BC11E4}" VarB="PlcTask_2 Inputs^MAPPING_in.InstanceState.byState" RestoreInfo="TypeMismatch" OldTypeA="ARRAY [1..19] OF ARRAY [1..18] OF BYTE" OldGuidA="{C3ACD8EC-9E53-C9CF-090D-513E09BC11E4}" NewTypeA="ARRAY [1..19] OF ARRAY [1..20] OF BYTE" NewGuidA="{ECE0EC3C-5BDD-FA6C-E1B2-BA9703388EEF}"/>
+								<Link VarA="MAPPING_XTS_out.YardState.byState" TypeA="ARRAY [1..62] OF BYTE" InOutA="1" GuidA="{A0B29C4D-7358-B0DF-483E-29F5CB7C34F1}" VarB="PlcTask_2 Inputs^MAPPING_in.YardState.byState" RestoreInfo="TypeMismatch" OldTypeA="ARRAY [1..62] OF BYTE" OldGuidA="{A0B29C4D-7358-B0DF-483E-29F5CB7C34F1}" NewTypeA="ARRAY [1..64] OF BYTE" NewGuidA="{EF0D6FD8-5280-B90B-93DF-5780A2638D4C}"/>
+							</OwnerB>
+						</OwnerA>
+					</UnrestoredVarLinks>
 					<Contexts>
 						<Context>
 							<Id>0</Id>
@@ -389502,7 +389510,7 @@ and will return to Group State Standby when the situation permits.
 				</Instance>
 			</Project>
 			<Project GUID="{6D569018-A503-40F6-AB32-DE4D6AD91487}" Name="XtsTransport" PrjFilePath="XtsTransport\XtsTransport.plcproj" TmcFilePath="XtsTransport\XtsTransport.tmc" CompilerDefines="STATION_MAP, MOVER_SELECTOR, WIN" ReloadTmc="true" AmsPort="853" FileArchiveSettings="#x000e" SymbolicMapping="true">
-				<Instance Id="#x08502080" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{6CCE2C81-5ADE-7B50-F711-49EAA31E3DF9}" TmcPath="XtsTransport\XtsTransport.tmc">
+				<Instance Id="#x08502080" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{5CCAB7A0-A90D-0833-0AC6-6891F040EC31}" TmcPath="XtsTransport\XtsTransport.tmc">
 					<Name>XtsTransport Instance</Name>
 					<CLSID ClassFactory="TcPlc30">{08500001-0000-0000-F000-000000000064}</CLSID>
 					<Vars VarGrpType="2" AreaNo="1">
@@ -391146,7 +391154,7 @@ and will return to Group State Standby when the situation permits.
 					</Contexts>
 					<JsonDynPous><![CDATA[null]]></JsonDynPous>
 					<TaskPouOids>
-						<TaskPouOid Prio="13" OTCID="#x08502081"/>
+						<TaskPouOid Prio="13" OTCID="#x08502082"/>
 					</TaskPouOids>
 				</Instance>
 			</Project>
@@ -420874,11 +420882,11 @@ and will return to Group State Standby when the situation permits.
 		</Io>
 	</Project>
 	<Mappings>
-		<MappingInfo Identifier="{08502001-2042-0850-0020-500840205008}" Id="#x02030050" Watchdog="08000000040000000400000004000000"/>
-		<MappingInfo Identifier="{08502001-2081-0850-0020-500880205008}" Id="#x02030040" Watchdog="10000000040000000400000004000000"/>
-		<MappingInfo Identifier="{05000010-2081-0850-1000-120580205008}" Id="#x02030020" Watchdog="04000000040000000400000004000000"/>
-		<MappingInfo Identifier="{05000010-2081-0850-1002-040380205008}" Id="#x02030010" Watchdog="04000000040000000400000004000000"/>
-		<MappingInfo Identifier="{08502081-2042-0850-8020-500840205008}" Id="#x02030030" Watchdog="04000000080000000400000004000000"/>
+		<MappingInfo Identifier="{05000010-2082-0850-1000-120580205008}" Id="#x02030030" Watchdog="04000000040000000400000004000000"/>
+		<MappingInfo Identifier="{05000010-2082-0850-1002-040380205008}" Id="#x02030020" Watchdog="04000000040000000400000004000000"/>
+		<MappingInfo Identifier="{08502042-2001-0850-4020-500800205008}" Id="#x02030010" Watchdog="04000000080000000400000004000000"/>
+		<MappingInfo Identifier="{08502082-2001-0850-8020-500800205008}" Id="#x02030050" Watchdog="04000000100000000400000004000000"/>
+		<MappingInfo Identifier="{08502082-2042-0850-8020-500840205008}" Id="#x02030040" Watchdog="04000000080000000400000004000000"/>
 		<OwnerA Name="TIID^Device 1">
 			<OwnerB Name="TIRC^TcCOM Objects^XTS ProcessingUnit 1^Part 1^Module 1">
 				<Link VarA="Term 1 (AT2202-0500)^CC Inputs^Current actual value Ch.1" VarB="Data Pointer^CurrentActualValues[0]"/>

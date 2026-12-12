@@ -1,0 +1,412 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="fb_Process_LinkedList" Id="{b801aa9f-bb30-4663-97c6-7be637d5cb0e}" SpecialFunc="None">
+    <Declaration><![CDATA[//---------------------------------------------------------------------------------------------------------------
+//
+//  HAUD 2025.02.24
+//
+//  - fb_LinkedList
+//  -----------------------------
+//  - library wrapper for linked list
+//---------------------------------------------------------------------------------------------------------------
+FUNCTION_BLOCK fb_Process_LinkedList IMPLEMENTS I_Process_LinkedList
+VAR
+  _LastNodeAdded,
+  _LastNodeRemoved  : ST_PROCESS_LIST_RESULT;
+
+	_nCount           : UDINT;
+  _nFree            : UDINT;
+
+  {attribute 'hide'}
+	_stList           : ARRAY[0..MAX_LIST_NODES] OF ST_PROCESS_DATA;
+	_stNodes          : ARRAY[0..MAX_LIST_NODES] OF T_LinkedListEntry;
+
+	_fbList           : Tc2_Utilities.FB_LinkedListCtrl;
+	_hList            : Tc2_Utilities.T_HLINKEDLIST;
+
+	_stRef            : POINTER TO ST_PROCESS_DATA;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="AddHeadValue" Id="{367ac5c0-e034-44dd-8733-87a80a66f1ec}">
+      <Declaration><![CDATA[METHOD AddHeadValue : ST_PROCESS_LIST_RESULT
+VAR_INPUT
+  stData        : ST_PROCESS_DATA;
+END_VAR
+VAR
+  _nIdxNode     : ULINT; 
+	_pPosGet      : POINTER TO T_LinkedListEntry;
+  _stRes        : ST_PROCESS_LIST_RESULT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[
+// add empty node
+_fbList.A_AddHeadValue( hList     := _hList, 
+                        putValue  := 16#0, 
+                        getPosPtr => _pPosGet);
+
+IF NOT _fbList.bOk 
+THEN
+  _stRes.wState.0       := TRUE;
+ELSE
+  // Get array index of new node
+	_fbList.A_GetIndexAtPosPtr( hList       := _hList, 
+                              putPosPtr   := _pPosGet, 
+                              getValue    => _nIdxNode);
+
+	IF NOT _fbList.bOk 
+  THEN
+    _stRes.wState.1     := TRUE;
+  ELSE
+    // write data to new node index
+		_stRef 	            := ADR( _stList[_nIdxNode] );
+		_stRef^ 	          := stData;
+
+		_fbList.A_SetValueAtPosPtr( hList     := _hList, 
+                                putPosPtr := _pPosGet, 
+                                putValue  := _stRef);
+
+		IF NOT _fbList.bOk 
+    THEN
+      _stRes.wState.2   := TRUE;
+    ELSE
+      _stRes.nIndex     := _nIdxNode;
+			_stRes.stData     := stData;
+      _LastNodeAdded    := _stRes;
+		END_IF
+	END_IF
+END_IF
+_nCount                 := _hList.nCount;
+_nFree                  := _hList.nFree;
+AddHeadValue            := _stRes;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="AddTailValue" Id="{d679eabf-0710-4c5c-b13a-e38744685a53}">
+      <Declaration><![CDATA[METHOD AddTailValue : ST_PROCESS_LIST_RESULT
+VAR_INPUT
+  stData        : ST_PROCESS_DATA;
+END_VAR
+VAR
+  _nIdxNode     : ULINT; 
+	_pPosGet      : POINTER TO T_LinkedListEntry;
+  _stRes        : ST_PROCESS_LIST_RESULT;
+END_VAR]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[
+// add empty node
+_fbList.A_AddTailValue( hList       := _hList, 
+                        putValue    := 16#0, 
+                        getPosPtr   => _pPosGet);
+
+
+IF NOT _fbList.bOk 
+THEN
+  _stRes.wState.0       := TRUE;
+ELSE
+  // Get array index of new node
+	_fbList.A_GetIndexAtPosPtr( hList       := _hList, 
+                              putPosPtr   := _pPosGet, 
+                              getValue    => _nIdxNode);
+
+	IF NOT _fbList.bOk 
+  THEN
+    _stRes.wState.1     := TRUE;
+  ELSE
+    // write data to new node index
+		_stRef 	            := ADR( _stList[_nIdxNode] );
+		_stRef^ 	          := stData;
+
+		_fbList.A_SetValueAtPosPtr( hList     := _hList, 
+                                putPosPtr := _pPosGet, 
+                                putValue  := _stRef);
+
+		IF NOT _fbList.bOk 
+    THEN
+      _stRes.wState.2   := TRUE;
+    ELSE
+      _stRes.nIndex     := _nIdxNode;
+			_stRes.stData     := stData;
+      _LastNodeAdded    := _stRes;
+		END_IF
+	END_IF
+END_IF
+_nCount                 := _hList.nCount;
+_nFree                  := _hList.nFree;
+AddTailValue            := _stRes;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Count" Id="{8fabe25f-6693-4ba6-90df-ff8bdbf155ea}">
+      <Declaration><![CDATA[PROPERTY Count : UDINT]]></Declaration>
+      <Get Name="Get" Id="{9df9b563-b943-44ed-8e31-96b8f0feac54}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Count := _nCount := _hList.nCount;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Data" Id="{7d565a21-c3cd-4c2b-adfb-1f9206104526}">
+      <Declaration><![CDATA[PROPERTY Data : ARRAY[1..MAX_LIST_NODES] OF ST_PROCESS_DATA]]></Declaration>
+      <Get Name="Get" Id="{a2b0ab9c-a8aa-48b4-a88a-323d99cb9109}">
+        <Declaration><![CDATA[VAR
+	_tList        : ARRAY[1..MAX_LIST_NODES] OF ST_PROCESS_DATA;
+  _getValue     : PVOID;
+  _pEntry       : POINTER TO ST_PROCESS_DATA;
+  _getPosPtr    : POINTER TO T_LinkedListEntry := 0;
+  _nIdx         : UINT;  
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[_fbList(
+	hList       := _hList);
+
+_nCount       := _hList.nCount;
+_nFree        := _hList.nFree;
+
+
+_fbList.A_GetHead( hList := _hList, getValue=> _getValue, getPosPtr=> _getPosPtr );
+IF _fbList.bOk 
+THEN
+  IF (_hList.nCount > 0)
+  THEN
+    _nIdx         := 1;
+    _pEntry       := _getValue;
+    _tList[1]     := _pEntry^;
+    
+    REPEAT
+      _fbList.A_GetNext( hList := _hList, putPosPtr := _getPosPtr, getValue=> _getValue, getPosPtr=> _getPosPtr );
+  
+      IF _fbList.bOk 
+      THEN
+        IF (_nIdx < MAX_LIST_NODES)
+        THEN
+          _nIdx         := _nIdx + 1;
+          _pEntry       := _getValue;
+          _tList[_nIdx] := _pEntry^;
+        END_IF
+      ELSE
+        EXIT;
+      END_IF
+    UNTIL NOT _fbList.bOk
+    END_REPEAT
+  END_IF
+END_IF
+
+Data := _tList;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Free" Id="{b8d05f94-7b0b-447b-965b-8112025e9a6c}">
+      <Declaration><![CDATA[PROPERTY Free : UDINT]]></Declaration>
+      <Get Name="Get" Id="{32f152cf-84ad-44f6-99e1-26af67555910}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Free := _nFree := _hList.nFree;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="GetHead" Id="{3b652620-c31b-486b-85d6-37e02e87b347}">
+      <Declaration><![CDATA[METHOD GetHead : ST_PROCESS_LIST_RESULT
+VAR_INPUT
+END_VAR
+VAR
+	_pPosGet      : POINTER TO T_LinkedListEntry;
+  _pData        : POINTER TO ST_PROCESS_DATA;
+  _stRes        : ST_PROCESS_LIST_RESULT;
+END_VAR]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[
+_fbList.A_GetHead(  hList      := _hList,
+                    getValue   => _pData,
+                    getPosPtr  => _pPosGet);
+
+IF NOT _fbList.bOk
+THEN
+  _stRes.wState.0   := TRUE;
+ELSE
+  _stRes.stData     := _pData^;
+END_IF
+_nCount             := _hList.nCount;
+_nFree              := _hList.nFree;
+GetHead             := _stRes;
+
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="GetTail" Id="{acc3f579-f231-43eb-90ff-401bb7fa779f}">
+      <Declaration><![CDATA[METHOD GetTail : ST_PROCESS_LIST_RESULT
+VAR_INPUT
+END_VAR
+VAR
+	_pPosGet      : POINTER TO T_LinkedListEntry;
+  _pData        : POINTER TO ST_PROCESS_DATA;
+  _stRes        : ST_PROCESS_LIST_RESULT;
+END_VAR]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[
+_fbList.A_GetTail(  hList      := _hList,
+                    getValue   => _pData,
+                    getPosPtr  => _pPosGet);
+
+IF NOT _fbList.bOk
+THEN
+  _stRes.wState.0   := TRUE;
+ELSE
+  _stRes.stData     := _pData^;
+END_IF
+_nCount             := _hList.nCount;
+_nFree              := _hList.nFree;
+GetTail             := _stRes;
+
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="InitList" Id="{2c3db959-fe7e-4876-b82e-dbb7d6c1b045}">
+      <Declaration><![CDATA[METHOD InitList : BOOL
+VAR_INST
+  _bOk        : BOOL;
+  _bListinit  : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[                         // Tc2_Utilities
+_bListInit            := F_CreateLinkedListHnd(
+                              ADR   (_stNodes), 
+                              SIZEOF(_stNodes), 
+                              _hList          );
+
+IF _bListInit
+THEN
+  _fbList.A_Reset(hList   := _hList, 
+                  bOk     => _bOk);
+
+  memset(ADR(_stList), 0, SIZEOF(_stList));
+
+  _nCount                 := _hList.nCount;
+  _nFree                  := _hList.nFree;
+  InitList                := _bOk;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Nodes" Id="{78321d0f-7b89-4b95-96a2-208331f8a0d4}">
+      <Declaration><![CDATA[PROPERTY Nodes : ARRAY[0..MAX_LIST_NODES] OF T_LinkedListEntry]]></Declaration>
+      <Get Name="Get" Id="{1e3eb376-3b02-4b3b-86f2-348541884067}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Nodes := _stNodes;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="RemoveHeadValue" Id="{01363dd5-dc77-4885-ac7c-ed1b2a59be41}">
+      <Declaration><![CDATA[METHOD RemoveHeadValue : ST_PROCESS_LIST_RESULT
+VAR_INPUT
+END_VAR
+VAR
+	_pPosGet      : POINTER TO T_LinkedListEntry;
+  _pData        : POINTER TO ST_PROCESS_DATA;
+  _stRes        : ST_PROCESS_LIST_RESULT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_fbList.A_RemoveHeadValue(hList       := _hList, 
+                          getValue    => _pData, 
+                          getPosPtr   => _pPosGet);
+
+IF NOT _fbList.bOk 
+THEN
+  _stRes.wState.0   := TRUE;
+ELSE
+	_stRes.stData     := _pData^;
+  _LastNodeRemoved  := _stRes;
+
+  memset(_pData, 0, SIZEOF(ST_PROCESS_DATA));
+END_IF
+_nCount             := _hList.nCount;
+_nFree              := _hList.nFree;
+RemoveHeadValue     := _stRes;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="RemoveTailValue" Id="{7b3c84c0-7c93-49b7-8130-5bb799eb8891}">
+      <Declaration><![CDATA[METHOD RemoveTailValue : ST_PROCESS_LIST_RESULT
+VAR_INPUT
+END_VAR
+VAR
+	_pPosGet      : POINTER TO T_LinkedListEntry;
+  _pData        : POINTER TO ST_PROCESS_DATA;
+  _stRes        : ST_PROCESS_LIST_RESULT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_fbList.A_RemoveTailValue(hList       := _hList, 
+                          getValue    => _pData, 
+                          getPosPtr   => _pPosGet);
+
+IF NOT _fbList.bOk 
+THEN
+  _stRes.wState.0   := TRUE;
+ELSE
+	_stRes.stData     := _pData^;
+  _LastNodeRemoved  := _stRes;
+
+  memset(_pData, 0, SIZEOF(ST_PROCESS_DATA));
+END_IF
+_nCount             := _hList.nCount;
+_nFree              := _hList.nFree;
+RemoveTailValue     := _stRes;
+]]></ST>
+      </Implementation>
+    </Method>
+    <LineIds Name="fb_Process_LinkedList">
+      <LineId Id="1" Count="0" />
+    </LineIds>
+    <LineIds Name="fb_Process_LinkedList.AddHeadValue">
+      <LineId Id="1" Count="40" />
+    </LineIds>
+    <LineIds Name="fb_Process_LinkedList.AddTailValue">
+      <LineId Id="1" Count="41" />
+    </LineIds>
+    <LineIds Name="fb_Process_LinkedList.Count.Get">
+      <LineId Id="1" Count="1" />
+    </LineIds>
+    <LineIds Name="fb_Process_LinkedList.Data.Get">
+      <LineId Id="1" Count="36" />
+    </LineIds>
+    <LineIds Name="fb_Process_LinkedList.Free.Get">
+      <LineId Id="1" Count="1" />
+    </LineIds>
+    <LineIds Name="fb_Process_LinkedList.GetHead">
+      <LineId Id="1" Count="15" />
+    </LineIds>
+    <LineIds Name="fb_Process_LinkedList.GetTail">
+      <LineId Id="1" Count="15" />
+    </LineIds>
+    <LineIds Name="fb_Process_LinkedList.InitList">
+      <LineId Id="1" Count="17" />
+    </LineIds>
+    <LineIds Name="fb_Process_LinkedList.Nodes.Get">
+      <LineId Id="1" Count="1" />
+    </LineIds>
+    <LineIds Name="fb_Process_LinkedList.RemoveHeadValue">
+      <LineId Id="1" Count="16" />
+    </LineIds>
+    <LineIds Name="fb_Process_LinkedList.RemoveTailValue">
+      <LineId Id="1" Count="16" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

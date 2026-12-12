@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1">
-  <POU Name="fb_MessageData" Id="{fa4de7a9-1bfe-4bed-b818-4213f4d91a13}" SpecialFunc="None">
+  <POU Name="fb_MessageData" Id="{095394ad-4652-4226-8f37-ee7bc2ba8812}" SpecialFunc="None">
     <Declaration><![CDATA[FUNCTION_BLOCK ABSTRACT fb_MessageData IMPLEMENTS I_MessageData
 VAR CONSTANT
 {attribute 'hide'}
@@ -41,9 +41,9 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Folder Name="methods" Id="{38bee144-dcf8-4825-a83f-af7b2567814a}" />
-    <Folder Name="properties" Id="{3e86cf8e-cf38-483e-b24f-6c4c6903dfbc}" />
-    <Method Name="Builder" Id="{42c00aef-a202-472f-9685-7d5f0551fbdf}" FolderPath="methods\">
+    <Folder Name="methods" Id="{89adf8cc-fdfd-4caf-a933-77b6e653b673}" />
+    <Folder Name="properties" Id="{061df545-ed88-4ba2-ac9e-78a457ad48d0}" />
+    <Method Name="Builder" Id="{36dfef26-8e26-454e-93f7-2d1d98449100}" FolderPath="methods\">
       <Declaration><![CDATA[METHOD Builder : BOOL // string concat for length > 255
 VAR_INPUT
   pInString   : POINTER TO STRING;
@@ -88,7 +88,7 @@ END_IF
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Check" Id="{ed62d695-cf3e-4293-b1d9-7d125894c1ee}" FolderPath="methods\">
+    <Method Name="Check" Id="{4fe57bbc-5ecb-4553-b4c7-6000465e6ce1}" FolderPath="methods\">
       <Declaration><![CDATA[METHOD Check : BOOL
 VAR_INPUT
 END_VAR
@@ -138,7 +138,7 @@ Check           := TRUE;
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Device_to_String" Id="{393af88b-6914-46d0-87ec-b582fba534bc}" FolderPath="methods\">
+    <Method Name="Device_to_String" Id="{6789984d-1d46-449b-9142-4bd8f5e44b43}" FolderPath="methods\">
       <Declaration><![CDATA[METHOD Device_to_String : string
 VAR_INPUT
   eMsgDevice    : e_Device;
@@ -320,9 +320,9 @@ END_IF
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="DirRoot" Id="{d32d4255-77c0-4810-a9ca-32aa346141a4}" FolderPath="properties\">
+    <Property Name="DirRoot" Id="{84fa40e6-02ab-4ca9-869a-d5c1b40372d3}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY DirRoot : POINTER to string(255)]]></Declaration>
-      <Set Name="Set" Id="{1beae429-ccb1-4bbc-a707-589787a539c5}">
+      <Set Name="Set" Id="{1f201a5b-65c6-426b-a059-d0d15221de4f}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -332,9 +332,9 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="ErrorIndex" Id="{42fec90d-2a25-4d26-bfa4-a771cea5563a}" FolderPath="properties\">
+    <Property Name="ErrorIndex" Id="{5d29dba5-9683-4bae-9429-771e921859bd}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY ErrorIndex : reference to uint]]></Declaration>
-      <Set Name="Set" Id="{90dca613-19e6-492f-bd67-a4e1ffcb2739}">
+      <Set Name="Set" Id="{f8f70243-8b58-4fa8-9694-788abcfb85e9}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -344,9 +344,9 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="FileRoot" Id="{cd0c7f36-b6a0-4862-87d2-1fa6e5a1e042}" FolderPath="properties\">
+    <Property Name="FileRoot" Id="{74dc5d55-d590-461c-81a7-c9c6bd7b0083}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY FileRoot : pointer to string(255)]]></Declaration>
-      <Set Name="Set" Id="{3d7d32f3-7468-47cd-a345-acd5dc17ff7e}">
+      <Set Name="Set" Id="{2f20d77a-8dda-4837-a00f-f62ac5137589}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -356,7 +356,7 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Method Name="FolderDate" Id="{da9732ca-fcf7-41e9-a000-7a5ef332ec0b}" FolderPath="methods\">
+    <Method Name="FolderDate" Id="{7b61c00e-b504-4223-bbe7-2aa400dfab76}" FolderPath="methods\">
       <Declaration><![CDATA[METHOD FolderDate : STRING
 VAR_INPUT
 	LocalTime   : POINTER TO DT;
@@ -386,9 +386,9 @@ FolderDate := sTmp;
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="LocalTime" Id="{bfd03bce-f7ab-4586-bbb1-c95361c651cb}" FolderPath="properties\">
+    <Property Name="LocalTime" Id="{03e223c3-3c96-41dc-9f6c-a0422ecfbbf1}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY LocalTime : pointer to DT]]></Declaration>
-      <Set Name="Set" Id="{21273df6-07b0-462e-95dc-76d288d97f6d}">
+      <Set Name="Set" Id="{f80242b5-7f62-454e-b486-bd134a76e6f5}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -398,9 +398,9 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="MessageIndex" Id="{98abfe9e-f78e-4ec0-a540-5da0b45e01b8}" FolderPath="properties\">
+    <Property Name="MessageIndex" Id="{bee02f14-a83d-4777-aa0a-d9b8803d7bc0}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY MessageIndex : reference to uint]]></Declaration>
-      <Set Name="Set" Id="{69d86a64-8631-429c-bbc4-e2e6cdb1038c}">
+      <Set Name="Set" Id="{2c74edec-c44e-4792-84f4-e41018f3757e}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -410,9 +410,9 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="MsgList" Id="{22ebd6a4-ddea-4edf-8bed-c11d98780984}" FolderPath="properties\">
+    <Property Name="MsgList" Id="{160aa747-02a8-4f21-b633-2ffaa2aa476c}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY MsgList : pointer to ARRAY[1..GVL_MSG_XTS.MAX_MESSAGE] OF st_message]]></Declaration>
-      <Set Name="Set" Id="{3188c3d1-ed87-4725-b7f9-3aa140fcc743}">
+      <Set Name="Set" Id="{2af0a8ba-1e8f-4e20-9c79-1767b0d3ad2c}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -422,7 +422,7 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Method Name="StringLen" Id="{5e41c8d5-924d-42d5-b3ac-f4282ae22bc0}" FolderPath="methods\">
+    <Method Name="StringLen" Id="{c618d7d3-a190-4688-bade-80dba4b3ced4}" FolderPath="methods\">
       <Declaration><![CDATA[METHOD StringLen : UINT // 	string length for len > 255
 VAR_INPUT
   pInString		: POINTER TO STRING(STR_LEN);
@@ -446,7 +446,7 @@ END_WHILE
 StringLen := Counter;]]></ST>
       </Implementation>
     </Method>
-    <Method Name="WriteData" Id="{d7098929-a043-4b43-8cea-d87fb3dcc95b}" FolderPath="methods\">
+    <Method Name="WriteData" Id="{7febe168-26f9-4dbe-ab3f-c484ad77ff00}" FolderPath="methods\">
       <Declaration><![CDATA[METHOD WriteData  : e_progress
 VAR_INPUT
   bExecute        : BOOL;

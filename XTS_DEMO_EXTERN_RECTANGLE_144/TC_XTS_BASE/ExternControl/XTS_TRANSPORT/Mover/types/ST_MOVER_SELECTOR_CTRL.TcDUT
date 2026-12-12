@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1">
-  <DUT Name="ST_MOVER_SELECTOR_CTRL" Id="{98be0c94-0921-40d8-be88-b62c012dc8b2}">
+  <DUT Name="ST_MOVER_SELECTOR_CTRL" Id="{f82c936f-66bc-4165-8ea8-fa8d2558ee5f}">
     <Declaration><![CDATA[TYPE ST_MOVER_SELECTOR_CTRL :
 STRUCT
   Selector      : E_MOVER_SELECTOR; // select by array Index OR AXIS_REF.NcToPlc.AxisId 
@@ -8,7 +8,6 @@ STRUCT
   Control       : ST_MOVER_CTRL;    // mover control struct, put motion command in here
 
   Data          : ST_MOVE_DATA;     // write your movement parameters
-  //Gear          : ST_GEAR_DATA;     // write your gearing parameters
 END_STRUCT
 END_TYPE
 ]]></Declaration>

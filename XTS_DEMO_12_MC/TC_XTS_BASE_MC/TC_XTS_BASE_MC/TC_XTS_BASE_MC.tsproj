@@ -5666,6 +5666,108 @@ and will return to Group State Standby when the situation permits.
 			</SubItem>
 		</DataType>
 		<DataType>
+			<Name GUID="{743F4BFB-75B7-969D-AC1C-904D1F6CC9C4}" IecBaseType="true" AutoDeleteType="true">ARRAY [1..60] OF BYTE</Name>
+			<BitSize>480</BitSize>
+			<BaseType GUID="{18071995-0000-0000-0000-000000000001}">BYTE</BaseType>
+			<ArrayInfo>
+				<LBound>1</LBound>
+				<Elements>60</Elements>
+			</ArrayInfo>
+		</DataType>
+		<DataType>
+			<Name GUID="{1B1FC4C2-C4F0-AF0B-01A6-8FAAA46AF71C}" IecBaseType="true" AutoDeleteType="true">ARRAY [1..5] OF ARRAY [1..14] OF BYTE</Name>
+			<BitSize>560</BitSize>
+			<BaseType GUID="{18071995-0000-0000-0000-000000000001}">BYTE</BaseType>
+			<ArrayInfo>
+				<LBound>1</LBound>
+				<Elements>5</Elements>
+			</ArrayInfo>
+			<ArrayInfo Level="1">
+				<LBound>1</LBound>
+				<Elements>14</Elements>
+			</ArrayInfo>
+		</DataType>
+		<DataType>
+			<Name GUID="{E5B4B710-2AC3-1039-86D5-33777854E02B}" AutoDeleteType="true">E_PROGRESS</Name>
+			<Comment><![CDATA[{attribute 'strict'}]]></Comment>
+			<BitSize>16</BitSize>
+			<BaseType GUID="{18071995-0000-0000-0000-000000000005}">UINT</BaseType>
+			<EnumInfo>
+				<Text><![CDATA[PROGRESS_INVALID]]></Text>
+				<Enum>0</Enum>
+				<Comment><![CDATA[ progress has 2 use cases
+ 1. as offset to cyclic interface's state 
+    for the requested command/function
+    e.g. State := <Enum equivalent to eCmd> + E_PROGRESS
+
+ 2. as state feedback (result) from (any) method]]></Comment>
+			</EnumInfo>
+			<EnumInfo>
+				<Text><![CDATA[PROGRESS_NOT_EXIST]]></Text>
+				<Enum>100</Enum>
+			</EnumInfo>
+			<EnumInfo>
+				<Text><![CDATA[PROGRESS_INIT]]></Text>
+				<Enum>1000</Enum>
+			</EnumInfo>
+			<EnumInfo>
+				<Text><![CDATA[PROGRESS_BUSY]]></Text>
+				<Enum>2000</Enum>
+			</EnumInfo>
+			<EnumInfo>
+				<Text><![CDATA[PROGRESS_PREPARE]]></Text>
+				<Enum>3000</Enum>
+			</EnumInfo>
+			<EnumInfo>
+				<Text><![CDATA[PROGRESS_STARTUP]]></Text>
+				<Enum>4000</Enum>
+			</EnumInfo>
+			<EnumInfo>
+				<Text><![CDATA[PROGRESS_CHECK]]></Text>
+				<Enum>5000</Enum>
+			</EnumInfo>
+			<EnumInfo>
+				<Text><![CDATA[PROGRESS_OCCUPIED]]></Text>
+				<Enum>6000</Enum>
+			</EnumInfo>
+			<EnumInfo>
+				<Text><![CDATA[PROGRESS_WORKING]]></Text>
+				<Enum>7000</Enum>
+			</EnumInfo>
+			<EnumInfo>
+				<Text><![CDATA[PROGRESS_STILL_WORKING]]></Text>
+				<Enum>8000</Enum>
+			</EnumInfo>
+			<EnumInfo>
+				<Text><![CDATA[PROGRESS_ERROR]]></Text>
+				<Enum>9000</Enum>
+			</EnumInfo>
+			<EnumInfo>
+				<Text><![CDATA[PROGRESS_DONE]]></Text>
+				<Enum>10000</Enum>
+			</EnumInfo>
+			<Properties>
+				<Property>
+					<Name>qualified_only</Name>
+				</Property>
+				<Property>
+					<Name>to_string</Name>
+				</Property>
+				<Property>
+					<Name>generate_implicit_init_function</Name>
+				</Property>
+			</Properties>
+		</DataType>
+		<DataType>
+			<Name GUID="{A973D240-0BBB-8261-35B4-E09CC3C8301C}" IecBaseType="true" AutoDeleteType="true">ARRAY [1..2] OF BYTE</Name>
+			<BitSize>16</BitSize>
+			<BaseType GUID="{18071995-0000-0000-0000-000000000001}">BYTE</BaseType>
+			<ArrayInfo>
+				<LBound>1</LBound>
+				<Elements>2</Elements>
+			</ArrayInfo>
+		</DataType>
+		<DataType>
 			<Name GUID="{F3C340DF-0001-C829-1DB5-7295DAB50CFB}" IecBaseType="true" AutoDeleteType="true">ARRAY [1..5] OF ARRAY [1..8] OF BYTE</Name>
 			<BitSize>320</BitSize>
 			<BaseType GUID="{18071995-0000-0000-0000-000000000001}">BYTE</BaseType>
@@ -5679,12 +5781,42 @@ and will return to Group State Standby when the situation permits.
 			</ArrayInfo>
 		</DataType>
 		<DataType>
-			<Name GUID="{A973D240-0BBB-8261-35B4-E09CC3C8301C}" IecBaseType="true" AutoDeleteType="true">ARRAY [1..2] OF BYTE</Name>
-			<BitSize>16</BitSize>
+			<Name GUID="{930D6CFD-CC96-CEA1-3DA4-BEDF4E9F2E87}" IecBaseType="true" AutoDeleteType="true">ARRAY [1..10] OF ARRAY [1..2] OF BYTE</Name>
+			<BitSize>160</BitSize>
 			<BaseType GUID="{18071995-0000-0000-0000-000000000001}">BYTE</BaseType>
 			<ArrayInfo>
 				<LBound>1</LBound>
+				<Elements>10</Elements>
+			</ArrayInfo>
+			<ArrayInfo Level="1">
+				<LBound>1</LBound>
 				<Elements>2</Elements>
+			</ArrayInfo>
+		</DataType>
+		<DataType>
+			<Name GUID="{73FAA1CA-D587-96C9-4A01-46134105B871}" IecBaseType="true" AutoDeleteType="true">ARRAY [1..10] OF ARRAY [1..64] OF BYTE</Name>
+			<BitSize>5120</BitSize>
+			<BaseType GUID="{18071995-0000-0000-0000-000000000001}">BYTE</BaseType>
+			<ArrayInfo>
+				<LBound>1</LBound>
+				<Elements>10</Elements>
+			</ArrayInfo>
+			<ArrayInfo Level="1">
+				<LBound>1</LBound>
+				<Elements>64</Elements>
+			</ArrayInfo>
+		</DataType>
+		<DataType>
+			<Name GUID="{A950E505-0AE7-3956-D4AE-B43AE0E699C2}" IecBaseType="true" AutoDeleteType="true">ARRAY [1..10] OF ARRAY [1..34] OF BYTE</Name>
+			<BitSize>2720</BitSize>
+			<BaseType GUID="{18071995-0000-0000-0000-000000000001}">BYTE</BaseType>
+			<ArrayInfo>
+				<LBound>1</LBound>
+				<Elements>10</Elements>
+			</ArrayInfo>
+			<ArrayInfo Level="1">
+				<LBound>1</LBound>
+				<Elements>34</Elements>
 			</ArrayInfo>
 		</DataType>
 		<DataType>
@@ -5768,96 +5900,29 @@ and will return to Group State Standby when the situation permits.
 			</SubItem>
 		</DataType>
 		<DataType>
-			<Name GUID="{E5B4B710-2AC3-1039-86D5-33777854E02B}" AutoDeleteType="true">E_PROGRESS</Name>
-			<Comment><![CDATA[{attribute 'strict'}]]></Comment>
-			<BitSize>16</BitSize>
-			<BaseType GUID="{18071995-0000-0000-0000-000000000005}">UINT</BaseType>
-			<EnumInfo>
-				<Text><![CDATA[PROGRESS_INVALID]]></Text>
-				<Enum>0</Enum>
-				<Comment><![CDATA[ progress has 2 use cases
- 1. as offset to cyclic interface's state 
-    for the requested command/function
-    e.g. State := <Enum equivalent to eCmd> + E_PROGRESS
-
- 2. as state feedback (result) from (any) method]]></Comment>
-			</EnumInfo>
-			<EnumInfo>
-				<Text><![CDATA[PROGRESS_NOT_EXIST]]></Text>
-				<Enum>100</Enum>
-			</EnumInfo>
-			<EnumInfo>
-				<Text><![CDATA[PROGRESS_INIT]]></Text>
-				<Enum>1000</Enum>
-			</EnumInfo>
-			<EnumInfo>
-				<Text><![CDATA[PROGRESS_BUSY]]></Text>
-				<Enum>2000</Enum>
-			</EnumInfo>
-			<EnumInfo>
-				<Text><![CDATA[PROGRESS_PREPARE]]></Text>
-				<Enum>3000</Enum>
-			</EnumInfo>
-			<EnumInfo>
-				<Text><![CDATA[PROGRESS_STARTUP]]></Text>
-				<Enum>4000</Enum>
-			</EnumInfo>
-			<EnumInfo>
-				<Text><![CDATA[PROGRESS_CHECK]]></Text>
-				<Enum>5000</Enum>
-			</EnumInfo>
-			<EnumInfo>
-				<Text><![CDATA[PROGRESS_OCCUPIED]]></Text>
-				<Enum>6000</Enum>
-			</EnumInfo>
-			<EnumInfo>
-				<Text><![CDATA[PROGRESS_WORKING]]></Text>
-				<Enum>7000</Enum>
-			</EnumInfo>
-			<EnumInfo>
-				<Text><![CDATA[PROGRESS_STILL_WORKING]]></Text>
-				<Enum>8000</Enum>
-			</EnumInfo>
-			<EnumInfo>
-				<Text><![CDATA[PROGRESS_ERROR]]></Text>
-				<Enum>9000</Enum>
-			</EnumInfo>
-			<EnumInfo>
-				<Text><![CDATA[PROGRESS_DONE]]></Text>
-				<Enum>10000</Enum>
-			</EnumInfo>
-			<Properties>
-				<Property>
-					<Name>qualified_only</Name>
-				</Property>
-				<Property>
-					<Name>to_string</Name>
-				</Property>
-				<Property>
-					<Name>generate_implicit_init_function</Name>
-				</Property>
-			</Properties>
-		</DataType>
-		<DataType>
-			<Name GUID="{1B1FC4C2-C4F0-AF0B-01A6-8FAAA46AF71C}" IecBaseType="true" AutoDeleteType="true">ARRAY [1..5] OF ARRAY [1..14] OF BYTE</Name>
-			<BitSize>560</BitSize>
+			<Name GUID="{E5690A8F-D93B-0E79-2DA2-D2C868CD39AA}" IecBaseType="true" AutoDeleteType="true">ARRAY [1..10] OF ARRAY [1..4] OF BYTE</Name>
+			<BitSize>320</BitSize>
 			<BaseType GUID="{18071995-0000-0000-0000-000000000001}">BYTE</BaseType>
 			<ArrayInfo>
 				<LBound>1</LBound>
-				<Elements>5</Elements>
+				<Elements>10</Elements>
 			</ArrayInfo>
 			<ArrayInfo Level="1">
 				<LBound>1</LBound>
-				<Elements>14</Elements>
+				<Elements>4</Elements>
 			</ArrayInfo>
 		</DataType>
 		<DataType>
-			<Name GUID="{743F4BFB-75B7-969D-AC1C-904D1F6CC9C4}" IecBaseType="true" AutoDeleteType="true">ARRAY [1..60] OF BYTE</Name>
-			<BitSize>480</BitSize>
+			<Name GUID="{795359B0-502B-A865-E179-6716BDF79ECB}" IecBaseType="true" AutoDeleteType="true">ARRAY [1..10] OF ARRAY [1..38] OF BYTE</Name>
+			<BitSize>3040</BitSize>
 			<BaseType GUID="{18071995-0000-0000-0000-000000000001}">BYTE</BaseType>
 			<ArrayInfo>
 				<LBound>1</LBound>
-				<Elements>60</Elements>
+				<Elements>10</Elements>
+			</ArrayInfo>
+			<ArrayInfo Level="1">
+				<LBound>1</LBound>
+				<Elements>38</Elements>
 			</ArrayInfo>
 		</DataType>
 		<DataType>
@@ -5921,7 +5986,7 @@ and will return to Group State Standby when the situation permits.
 		<ImageData Id="1018">424dd6020000000000003600000028000000100000000e0000000100180000000000a0020000c30e0000c30e00000000000000000000ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ff170517ff00ffff00ffff00ffff00ffff00ffff00ff170517ff00ffff00ffff00ffff00ffff00ffff00ffff00ff1705171705171705172525254a4a4a4a4a4a252525170517170517170517ff00ffff00ffff00ffff00ffff00ffff00ff170517828282828282828282170517170517828282828282828282170517ff00ffff00ffff00ffff00ffff00ffff00ff170517828282170517828282828282828282818181170517828282170517ff00ffff00ffff00ffff00ffff00ff000000000000828282170517828282423e42423e42828282170517828282000000000000ff00ffff00ffff00ffff00ff1705175b5b5b828282170517828282423e42423e42828282170517828282535353170517ff00ffff00ffff00ff0000001705176b6b6b828282828282828282423e42423e42828282828282828282646464170517000000ff00ffff00ffff00ffff00ff1705171705174a4a4a8282828282828282828282824a4a4a170517170517ff00fffe00feff00ffff00ffff00ffff00ffff00ffff00ff2f2f2f1705171705171705171705172f2f2fff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ff</ImageData>
 		<ImageData Id="1019">424dd6020000000000003600000028000000100000000e0000000100180000000000a0020000c30e0000c30e00000000000000000000ff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ff170517ff00ffff00ffff00ffff00ffff00ffff00ff170517ff00ffff00ffff00ffff00ffff00ffff00ffff00ff1705171705171705172525254a4a4a4a4a4a252525170517170517170517ff00ffff00ffff00ffff00ffff00ffff00ff170517edc532edc532edc532170517170517edc532edc532edc532170517ff00ffff00ffff00ffff00ffff00ffff00ff170517edc532170517edc532edc532edc532edc532170517edc532170517ff00ffff00ffff00ffff00ffff00ff000000000000edc532170517edc532423e42423e42edc532170517edc532000000000000ff00ffff00ffff00ffff00ff170517a68a23edc532170517edc532423e42423e42edc532170517edc532a68a23170517ff00ffff00ffff00ff000000170517c3a229edc532edc532edc532423e42423e42edc532edc532edc532c3a229170517000000ff00ffff00ffff00ffff00ff1705171705174a4a4aedc532edc532edc532edc5324a4a4a170517170517ff00fffe00feff00ffff00ffff00ffff00ffff00ffff00ff2f2f2f1705171705171705171705172f2f2fff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ff</ImageData>
 	</ImageDatas>
-	<Project ProjectGUID="{2D342B38-FA7D-4DFB-9F51-0BB7ADF5B42C}" TargetNetId="10.201.25.110.1.1" Target64Bit="true" ShowHideConfigurations="#x6">
+	<Project ProjectGUID="{2D342B38-FA7D-4DFB-9F51-0BB7ADF5B42C}" TargetNetId="192.168.1.73.1.1" Target64Bit="true" ShowHideConfigurations="#x6">
 		<System>
 			<Settings MaxCpus="8" NonWinCpus="6" RouterMemory="134217728" MaxStackSize="512">
 				<Cpu CpuId="2" BaseTime="2500"/>
@@ -5930,16 +5995,16 @@ and will return to Group State Standby when the situation permits.
 				<Cpu CpuId="5"/>
 				<Cpu CpuId="6"/>
 				<Cpu CpuId="7"/>
-				<IoIdleTask Affinity="#x00000004"/>
+				<IoIdleTask Affinity="#x00000008"/>
 			</Settings>
 			<Tasks>
 				<Task Id="2" Priority="1" CycleTime="2500" AmsPort="350" Affinity="#x00000004" AdtTasks="true">
 					<Name>XTS Task 1</Name>
 				</Task>
-				<Task Id="6" Priority="15" CycleTime="20000" AmsPort="351" AdtTasks="true">
+				<Task Id="6" Priority="15" CycleTime="20000" AmsPort="351" Affinity="#x00000010" AdtTasks="true">
 					<Name>PlcTask</Name>
 				</Task>
-				<Task Id="7" Priority="32" AdtTasks="true" JobTask="true">
+				<Task Id="7" Priority="32" Affinity="#x00000008" AdtTasks="true" JobTask="true">
 					<Name>Job Task</Name>
 					<ImageId>327</ImageId>
 				</Task>
@@ -48188,7 +48253,7 @@ and will return to Group State Standby when the situation permits.
 		</System>
 		<Motion>
 			<NC>
-				<SafTask Priority="4" CycleTime="20000" AmsPort="501" Affinity="#x00000004" IoAtBegin="true" SafTaskInfo="256" HighPrioAds="true">
+				<SafTask Priority="4" CycleTime="20000" AmsPort="501" Affinity="#x00000008" IoAtBegin="true" SafTaskInfo="256" HighPrioAds="true">
 					<Name>NC-Task 1</Name>
 					<Vars VarGrpType="1" InsertType="1">
 						<Name>Inputs</Name>
@@ -48200,7 +48265,7 @@ and will return to Group State Standby when the situation permits.
 						<Name>Image</Name>
 					</Image>
 				</SafTask>
-				<SvbTask Priority="8" CycleTime="100000" AmsPort="511" Affinity="#x00000004">
+				<SvbTask Priority="8" CycleTime="100000" AmsPort="511" Affinity="#x00000008">
 					<Name>NC-Task 1 SVB</Name>
 				</SvbTask>
 				<Axis Id="1" CreateSymbols="true" AxisType="1">
@@ -57520,16 +57585,79 @@ and will return to Group State Standby when the situation permits.
 			</NC>
 		</Motion>
 		<Plc>
-			<Project GUID="{6D569018-A503-40F6-AB32-DE4D6AD91487}" Name="XtsTransport" PrjFilePath="XtsTransport\XtsTransport.plcproj" TmcFilePath="XtsTransport\XtsTransport.tmc" CompilerDefines="STATION_MAP, TEST, WIN" ReloadTmc="true" AmsPort="851" FileArchiveSettings="#x000e" SymbolicMapping="true">
-				<Instance Id="#x08502000" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{C23F8726-AE30-4A59-E055-B3E90CB3BC4A}" TmcPath="XtsTransport\XtsTransport.tmc">
+			<Project GUID="{00BE0468-0531-4D3C-A850-75BC3062D9F6}" Name="ExternControl" PrjFilePath="ExternControl\ExternControl.plcproj" TmcFilePath="ExternControl\ExternControl.tmc" CompilerDefines="TEST, WIN" ReloadTmc="true" AmsPort="852" FileArchiveSettings="#x000e" SymbolicMapping="true">
+				<Instance Id="#x08502040" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{7217C9CD-48CC-5B5E-90E5-53AC81727084}" TmcPath="ExternControl\ExternControl.tmc">
+					<Name>ExternControl Instance</Name>
+					<CLSID ClassFactory="TcPlc30">{08500001-0000-0000-F000-000000000064}</CLSID>
+					<Vars VarGrpType="2" AreaNo="1">
+						<Name>PlcTask Outputs</Name>
+						<Var>
+							<Name>MAPPING_out.TransportControl.byCtrl</Name>
+							<Type GUID="{A973D240-0BBB-8261-35B4-E09CC3C8301C}">ARRAY [1..2] OF BYTE</Type>
+						</Var>
+						<Var>
+							<Name>MAPPING_out.StationControl.byCtrl</Name>
+							<Type GUID="{F3C340DF-0001-C829-1DB5-7295DAB50CFB}">ARRAY [1..5] OF ARRAY [1..8] OF BYTE</Type>
+						</Var>
+					</Vars>
+					<Vars VarGrpType="1">
+						<Name>PlcTask Inputs</Name>
+						<Var>
+							<Name>MAPPING_in.TransportState.byState</Name>
+							<Type GUID="{743F4BFB-75B7-969D-AC1C-904D1F6CC9C4}">ARRAY [1..60] OF BYTE</Type>
+						</Var>
+						<Var>
+							<Name>MAPPING_in.StationState.byState</Name>
+							<Type GUID="{1B1FC4C2-C4F0-AF0B-01A6-8FAAA46AF71C}">ARRAY [1..5] OF ARRAY [1..14] OF BYTE</Type>
+						</Var>
+						<Var>
+							<Name>MAIN_APP.eInitXtsTransport</Name>
+							<Comment><![CDATA[ from over yonder]]></Comment>
+							<Type GUID="{E5B4B710-2AC3-1039-86D5-33777854E02B}">E_PROGRESS</Type>
+						</Var>
+					</Vars>
+					<UnrestoredVarLinks ImportTime="2026-12-11T11:28:06">
+						<OwnerA Name="InputDst" Prefix="TIPC^ExternControl^ExternControl Instance" Type="1">
+							<OwnerB Name="TIPC^XtsTransport^XtsTransport Instance">
+								<Link VarA="MAIN_APP.eXtsTransportInit" TypeA="E_PROGRESS" InOutA="0" GuidA="{E5B4B710-2AC3-1039-86D5-33777854E02B}" VarB="PlcTask Outputs^MAIN_APP.eInit" RestoreInfo="ANotFound"/>
+							</OwnerB>
+						</OwnerA>
+					</UnrestoredVarLinks>
+					<Contexts>
+						<Context>
+							<Id>0</Id>
+							<Name>PlcTask</Name>
+							<ManualConfig>
+								<OTCID>#x02010060</OTCID>
+							</ManualConfig>
+							<Priority>15</Priority>
+							<CycleTime>2000000</CycleTime>
+						</Context>
+					</Contexts>
+					<JsonDynPous><![CDATA[null]]></JsonDynPous>
+					<TaskPouOids>
+						<TaskPouOid Prio="15" OTCID="#x08502041"/>
+					</TaskPouOids>
+				</Instance>
+			</Project>
+			<Project GUID="{6D569018-A503-40F6-AB32-DE4D6AD91487}" Name="XtsTransport" PrjFilePath="XtsTransport\XtsTransport.plcproj" TmcFilePath="XtsTransport\XtsTransport.tmc" CompilerDefines="STATION_MAP, MOVER_MAP, WIN" ReloadTmc="true" AmsPort="853" FileArchiveSettings="#x000e" SymbolicMapping="true">
+				<Instance Id="#x08502080" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{EEB393F3-C4C7-3B56-8983-9F2ABDC2E281}" TmcPath="XtsTransport\XtsTransport.tmc">
 					<Name>XtsTransport Instance</Name>
 					<CLSID ClassFactory="TcPlc30">{08500001-0000-0000-F000-000000000064}</CLSID>
 					<Vars VarGrpType="2" AreaNo="1">
 						<Name>PlcTask Outputs</Name>
 						<Var>
 							<Name>MAIN_APP.eInit</Name>
-							<Comment><![CDATA[ this is the init to follow!]]></Comment>
+							<Comment><![CDATA[ startup state machine after MAIN is initialized]]></Comment>
 							<Type GUID="{E5B4B710-2AC3-1039-86D5-33777854E02B}">E_PROGRESS</Type>
+						</Var>
+						<Var>
+							<Name>MAPPING_XTS_out.MoverState.byState</Name>
+							<Type GUID="{E5690A8F-D93B-0E79-2DA2-D2C868CD39AA}">ARRAY [1..10] OF ARRAY [1..4] OF BYTE</Type>
+						</Var>
+						<Var>
+							<Name>MAPPING_XTS_out.MoverInfo.byInfo</Name>
+							<Type GUID="{795359B0-502B-A865-E179-6716BDF79ECB}">ARRAY [1..10] OF ARRAY [1..38] OF BYTE</Type>
 						</Var>
 						<Var>
 							<Name>MAPPING_XTS_out.StationState.byState</Name>
@@ -57586,6 +57714,18 @@ and will return to Group State Standby when the situation permits.
 					</Vars>
 					<Vars VarGrpType="1">
 						<Name>PlcTask Inputs</Name>
+						<Var>
+							<Name>MAPPING_XTS_in.MoverCtrl.byCtrl</Name>
+							<Type GUID="{930D6CFD-CC96-CEA1-3DA4-BEDF4E9F2E87}">ARRAY [1..10] OF ARRAY [1..2] OF BYTE</Type>
+						</Var>
+						<Var>
+							<Name>MAPPING_XTS_in.MoveData.byData</Name>
+							<Type GUID="{73FAA1CA-D587-96C9-4A01-46134105B871}">ARRAY [1..10] OF ARRAY [1..64] OF BYTE</Type>
+						</Var>
+						<Var>
+							<Name>MAPPING_XTS_in.GearData.byData</Name>
+							<Type GUID="{A950E505-0AE7-3956-D4AE-B43AE0E699C2}">ARRAY [1..10] OF ARRAY [1..34] OF BYTE</Type>
+						</Var>
 						<Var>
 							<Name>MAPPING_XTS_in.StationControl.byCtrl</Name>
 							<Type GUID="{F3C340DF-0001-C829-1DB5-7295DAB50CFB}">ARRAY [1..5] OF ARRAY [1..8] OF BYTE</Type>
@@ -57652,61 +57792,14 @@ and will return to Group State Standby when the situation permits.
 					</Contexts>
 					<JsonDynPous><![CDATA[null]]></JsonDynPous>
 					<TaskPouOids>
-						<TaskPouOid Prio="15" OTCID="#x08502001"/>
+						<TaskPouOid Prio="15" OTCID="#x08502081"/>
 					</TaskPouOids>
 				</Instance>
 			</Project>
-			<Project GUID="{00BE0468-0531-4D3C-A850-75BC3062D9F6}" Name="ExternControl" PrjFilePath="ExternControl\ExternControl.plcproj" TmcFilePath="ExternControl\ExternControl.tmc" CompilerDefines="TEST, WIN" ReloadTmc="true" AmsPort="852" FileArchiveSettings="#x000e" SymbolicMapping="true">
-				<Instance Id="#x08502040" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{879F9522-ABB2-212E-D9E2-C453B5A3C46A}" TmcPath="ExternControl\ExternControl.tmc">
-					<Name>ExternControl Instance</Name>
-					<CLSID ClassFactory="TcPlc30">{08500001-0000-0000-F000-000000000064}</CLSID>
-					<Vars VarGrpType="2" AreaNo="1">
-						<Name>PlcTask Outputs</Name>
-						<Var>
-							<Name>MAPPING_out.TransportControl.byCtrl</Name>
-							<Type GUID="{A973D240-0BBB-8261-35B4-E09CC3C8301C}">ARRAY [1..2] OF BYTE</Type>
-						</Var>
-						<Var>
-							<Name>MAPPING_out.StationControl.byCtrl</Name>
-							<Type GUID="{F3C340DF-0001-C829-1DB5-7295DAB50CFB}">ARRAY [1..5] OF ARRAY [1..8] OF BYTE</Type>
-						</Var>
-					</Vars>
-					<Vars VarGrpType="1">
-						<Name>PlcTask Inputs</Name>
-						<Var>
-							<Name>MAPPING_in.TransportState.byState</Name>
-							<Type GUID="{743F4BFB-75B7-969D-AC1C-904D1F6CC9C4}">ARRAY [1..60] OF BYTE</Type>
-						</Var>
-						<Var>
-							<Name>MAPPING_in.StationState.byState</Name>
-							<Type GUID="{1B1FC4C2-C4F0-AF0B-01A6-8FAAA46AF71C}">ARRAY [1..5] OF ARRAY [1..14] OF BYTE</Type>
-						</Var>
-						<Var>
-							<Name>MAIN_APP.eXtsTransportInit</Name>
-							<Comment><![CDATA[ from over yonder]]></Comment>
-							<Type GUID="{E5B4B710-2AC3-1039-86D5-33777854E02B}">E_PROGRESS</Type>
-						</Var>
-					</Vars>
-					<Contexts>
-						<Context>
-							<Id>0</Id>
-							<Name>PlcTask</Name>
-							<ManualConfig>
-								<OTCID>#x02010060</OTCID>
-							</ManualConfig>
-							<Priority>15</Priority>
-							<CycleTime>2000000</CycleTime>
-						</Context>
-					</Contexts>
-					<JsonDynPous><![CDATA[null]]></JsonDynPous>
-					<TaskPouOids>
-						<TaskPouOid Prio="15" OTCID="#x08502041"/>
-					</TaskPouOids>
-				</Instance>
-			</Project>
+			<PlcAuxTask Affinity="#x00000004"/>
 		</Plc>
 		<Io>
-			<Device Id="1" Disabled="true" DevType="111" DevFlags="#x0003" AmsPort="28673" AmsNetId="10.201.25.110.2.1" RemoteName="Device 1" InfoImageId="2">
+			<Device Id="1" Disabled="true" DevType="111" DevFlags="#x0003" AmsPort="28673" AmsNetId="192.168.1.73.2.1" RemoteName="Device 1" InfoImageId="2">
 				<Name>Device 1</Name>
 				<AddressInfo>
 					<Pnp>
@@ -65739,9 +65832,9 @@ and will return to Group State Standby when the situation permits.
 		</Io>
 	</Project>
 	<Mappings>
-		<MappingInfo Identifier="{00000000-2001-0850-0020-500840205008}" Id="#x02030030"/>
-		<MappingInfo Identifier="{05000010-2001-0850-1000-120500205008}" Id="#x02030010" Watchdog="04000000040000000400000004000000"/>
-		<MappingInfo Identifier="{05000010-2001-0850-3000-040300205008}" Id="#x02030020" Watchdog="04000000040000000400000004000000"/>
+		<MappingInfo Identifier="{00000000-2041-0850-4020-500880205008}" Id="#x02030030"/>
+		<MappingInfo Identifier="{05000010-2081-0850-1000-120580205008}" Id="#x02030020" Watchdog="04000000040000000400000004000000"/>
+		<MappingInfo Identifier="{05000010-2081-0850-3000-040380205008}" Id="#x02030010" Watchdog="04000000040000000400000004000000"/>
 		<OwnerA Name="TIID^Device 1">
 			<OwnerB Name="TIRC^TcCOM Objects^XTS ProcessingUnit 1^Part 1^Module 1">
 				<Link VarA="Term 1 (AT2000-0250)^CC Inputs^Current actual value Ch.1" VarB="Data Pointer^CurrentActualValues[0]"/>
@@ -67330,7 +67423,7 @@ and will return to Group State Standby when the situation permits.
 		</OwnerA>
 		<OwnerA Name="TIPC^ExternControl^ExternControl Instance">
 			<OwnerB Name="TIPC^XtsTransport^XtsTransport Instance">
-				<Link VarA="PlcTask Inputs^MAIN_APP.eXtsTransportInit" VarB="PlcTask Outputs^MAIN_APP.eInit"/>
+				<Link VarA="PlcTask Inputs^MAIN_APP.eInitXtsTransport" VarB="PlcTask Outputs^MAIN_APP.eInit"/>
 				<Link VarA="PlcTask Inputs^MAPPING_in.StationState.byState" VarB="PlcTask Outputs^MAPPING_XTS_out.StationState.byState"/>
 				<Link VarA="PlcTask Inputs^MAPPING_in.TransportState.byState" VarB="PlcTask Outputs^MAPPING_XTS_out.TransportState.byState"/>
 				<Link VarA="PlcTask Outputs^MAPPING_out.StationControl.byCtrl" VarB="PlcTask Inputs^MAPPING_XTS_in.StationControl.byCtrl"/>

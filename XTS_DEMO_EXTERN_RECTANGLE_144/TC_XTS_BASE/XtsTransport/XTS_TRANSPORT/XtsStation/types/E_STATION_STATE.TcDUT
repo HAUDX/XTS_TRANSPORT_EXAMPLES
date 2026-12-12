@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.20">
-  <DUT Name="E_STATION_STATE" Id="{cfa8d0ac-daf5-4d75-966a-af0cb579f2e0}">
+  <DUT Name="E_STATION_STATE" Id="{447f60be-a361-4017-9167-cca7425705f6}">
     <Declaration><![CDATA[{attribute 'qualified_only'}
 {attribute 'to_string'}
 TYPE E_STATION_STATE :
@@ -54,6 +54,7 @@ TYPE E_STATION_STATE :
   STATION_ERROR_LIST_GET_HEAD_FAULT,    // fatal error in linked list, must never occurr, must be debugged
   STATION_ERROR_LIST_REMOVE_HEAD_FAULT, // fatal error in linked list, must never occurr, must be debugged
   STATION_ERROR_LIST_ADD_TAIL_FAULT,    // fatal error in linked list, must never occurr, must be debugged
+  STATION_ERROR_LIST_INIT,              // fatal error in linked list, must never occurr, must be debugged
 
   STATION_ERROR_LIST_STATION_ID_WRONG,  // ticket data in Queue contains wrong Station Id, can be overruled by ctrl
 

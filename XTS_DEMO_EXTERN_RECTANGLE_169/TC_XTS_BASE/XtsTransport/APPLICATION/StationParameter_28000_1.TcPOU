@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.20">
-  <POU Name="StationParameter_28000_1" Id="{066966a3-913e-4d6a-a6dc-2f2d207e3fa2}" SpecialFunc="None">
+  <POU Name="StationParameter_28000_1" Id="{ecb2d713-55fd-49c7-a018-f9ecf07d818a}" SpecialFunc="None">
     <Declaration><![CDATA[FUNCTION StationParameter_28000_1  : BOOL
 VAR
   nStationParameter                 : UINT; // THIS IS ONLY FOR EXAMPLE USE, CHECK MAX_STATION MANUALLY
@@ -1090,9 +1090,7 @@ GVL_XTS.StationParameter[nStationParameter].rVelo                 :=   1500.0;
 //-----------------------------------------------------------------------------------------------------------------------------------------]]></ST>
     </Implementation>
     <LineIds Name="StationParameter_28000_1">
-      <LineId Id="1083" Count="0" />
-      <LineId Id="2" Count="489" />
-      <LineId Id="493" Count="589" />
+      <LineId Id="1" Count="1080" />
     </LineIds>
   </POU>
 </TcPlcObject>

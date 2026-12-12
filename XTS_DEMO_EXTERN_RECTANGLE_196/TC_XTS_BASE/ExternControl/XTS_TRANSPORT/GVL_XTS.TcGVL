@@ -1,22 +1,25 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1">
-  <GVL Name="GVL_XTS" Id="{3f0b7f85-7294-4b3d-90b1-61fdb4ee7485}">
+  <GVL Name="GVL_XTS" Id="{a20b89e2-da72-4d21-9503-73e8d7dc13e9}">
     <Declaration><![CDATA[{attribute 'qualified_only'}
 VAR_GLOBAL
   //---------------------------------------------------------------------------
   // XTS Station
   //  - handshakes mover in station with extern control
-  //  - station parameters (positions, gap, dyn. constraints, description...)
-  StationStart        : ST_STATION_PARAMETER;   // Xts transport is sending all mover to this position (CMD_TRANSPORT_START)
-  StationStartIndex   : UINT := 1;              // index of XtsStation where all movers are entered into linked list.
-
-  // station handshaking with mover and extern process
-  // station sends mover to target station/WaitPos
-  // station adds mover data to LinkedList.AddTail() of target station
 
   // ctrl / state datafields for extern control
   StationCtrl         : ARRAY[1..MAX_STATION] OF ST_STATION_CTRL;   // control for extern to write, you can do whatever you want as long as you do as I say
   StationState        : ARRAY[1..MAX_STATION] OF ST_STATION_STATE;  // state for extern to read, this is what I tell you to do
+
+  // station parameter
+  StationParameter    : ARRAY[1..MAX_STATION] OF ST_STATION_PARAMETER; // wherever, whenever you want. Build it and they will come...
+
+  // station GearInPosCA parameter and data structs
+  StationGearParameter: ARRAY[1..MAX_STATION] OF ST_STATION_GEAR_PARAMETER;
+  StationGearData     : ARRAY[1..MAX_STATION] OF ST_GEAR_DATA;
+
+  // static position offsets in stations
+  PositionOffset      : ARRAY[1..MAX_STATION] OF T_NEST_OFFSET; // added to PosStop[] in XtsStation
 
 
   //---------------------------------------------------------------------------
@@ -33,6 +36,7 @@ VAR_GLOBAL
   // XPU
   // XTS-Utility checks
   // XTS-Utility interfaces for you to use
+
   XpuCtrl         : ST_XPU_CTRL;
   XpuState        : ST_XPU_STATE;
   XpuInfo         : ST_XPU_INFO;
@@ -52,16 +56,20 @@ VAR_GLOBAL
 
   //---------------------------------------------------------------------------
   // MC2 encapsulation, CA movement
+
   MoverCtrl             : ARRAY[1..MAX_MOVER] OF ST_MOVER_CTRL;   // control of individual mover for extern to write
   MoverState            : ARRAY[1..MAX_MOVER] OF ST_MOVER_STATE;  // state   of individual mover for extern to read
 
   MoverSelectorCtrl     : ST_MOVER_SELECTOR_CTRL;
   MoverSelectorState    : ST_MOVER_SELECTOR_STATE;
 
+
   MoverInfo       : ARRAY[1..MAX_MOVER] OF ST_MOVER_INFO;   // cyclic info about mover for extern to read
 
   MoveData        : ARRAY[1..MAX_MOVER] OF ST_MOVE_DATA;    // dynamic constraints for move commands
   GearData        : ARRAY[1..MAX_MOVER] OF ST_GEAR_DATA;    // dynamic constraints and positions for GearIn/GearInPosCa
+
+  
   //---------------------------------------------------------------------------
 END_VAR]]></Declaration>
   </GVL>

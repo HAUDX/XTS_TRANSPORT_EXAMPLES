@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.20">
-  <POU Name="fb_MessageDataCtrl" Id="{f6afa4b7-4e12-4d2d-9b69-961698d81091}" SpecialFunc="None">
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="fb_MessageDataCtrl" Id="{93d80d01-2f62-466c-9079-6d221a01cc61}" SpecialFunc="None">
     <Declaration><![CDATA[FUNCTION_BLOCK fb_MessageDataCtrl EXTENDS fb_MessageData
 VAR
   _stCtrl       : REFERENCE TO ST_MESSAGE_CTRL;
@@ -93,7 +93,7 @@ ELSE
 END_CASE
 ]]></ST>
     </Implementation>
-    <Folder Name="methods" Id="{3aaa0fe4-28dc-4a52-96dd-31c4df48cb56}" />
+    <Folder Name="methods" Id="{7b7fb26d-2d9f-4358-abe4-81158e2934a0}" />
     <Method Name="BuildFileData" Id="{f7ac25e2-99d5-4c0b-91cf-be66388bcc74}" FolderPath="methods\">
       <Declaration><![CDATA[METHOD BuildFileData : e_progress
 VAR_INPUT
@@ -260,7 +260,7 @@ BuildFileData                     := _eState;
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="BuildFolder" Id="{f2f56226-b1e6-4644-90c4-62ac7cba079b}" FolderPath="methods\">
+    <Method Name="BuildFolder" Id="{b9409663-b8f3-4d10-93b2-c286ad3fd28e}" FolderPath="methods\">
       <Declaration><![CDATA[METHOD BuildFolder : e_progress
 VAR_INPUT
   Execute           : BOOL;
@@ -387,7 +387,7 @@ BuildFolder                     := _eState;
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Check" Id="{ddcb2eb2-3962-4ad5-a4ff-5bc54ce9c2b4}" FolderPath="methods\">
+    <Method Name="Check" Id="{16d2b48d-131a-4d23-8d16-d64574df8817}" FolderPath="methods\">
       <Declaration><![CDATA[METHOD Check : BOOL
 VAR_INPUT
 END_VAR
@@ -450,7 +450,7 @@ Check           := TRUE;
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Cmd" Id="{58e64991-c72c-4ad9-9aa2-14632736717d}" FolderPath="methods\">
+    <Method Name="Cmd" Id="{1e20a8d5-c56d-4a13-9fd2-095411ce6509}" FolderPath="methods\">
       <Declaration><![CDATA[METHOD Cmd : e_message_state
 VAR_INPUT
   Command     : e_message_ctrl;
@@ -488,10 +488,10 @@ END_CASE
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="Ctrl" Id="{34f6c048-9d6f-4957-b286-8a00c2f30c9b}">
+    <Property Name="Ctrl" Id="{ad0b8e62-400b-4cb4-a754-b7b7d59451f1}">
       <Declaration><![CDATA[PROPERTY Ctrl : REFERENCE to ST_MESSAGE_CTRL
 ]]></Declaration>
-      <Set Name="Set" Id="{bc3d514f-4a54-403d-9610-f573b2c2da7d}">
+      <Set Name="Set" Id="{95913b40-b2cc-4a27-bf6c-c8568a5955ad}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -501,9 +501,9 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="FileCreated" Id="{69a59ea4-6f97-4f5f-b9b0-62a7311e1333}">
+    <Property Name="FileCreated" Id="{8e957e89-8bcc-4769-a2a5-0957dcd98f08}">
       <Declaration><![CDATA[PROPERTY FileCreated : bool]]></Declaration>
-      <Get Name="Get" Id="{409e6e1e-9aa5-4d2f-9d40-ea2cb2891097}">
+      <Get Name="Get" Id="{9a4d4de6-af54-40db-ae74-ad042e4d9799}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -512,10 +512,10 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Property Name="State" Id="{86761c36-0418-4ccb-865f-dd9f5f11273f}">
+    <Property Name="State" Id="{53cb4b2a-946d-480e-b295-5d17e7ee9c6b}">
       <Declaration><![CDATA[PROPERTY State : REFERENCE TO ST_MESSAGE_STATE
 ]]></Declaration>
-      <Set Name="Set" Id="{bbf13aea-fa10-444b-9cfb-60ceb86817b7}">
+      <Set Name="Set" Id="{0827ebbb-dde2-4a65-b760-bc69425f5977}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -526,8 +526,7 @@ END_VAR
       </Set>
     </Property>
     <LineIds Name="fb_MessageDataCtrl">
-      <LineId Id="76" Count="0" />
-      <LineId Id="2" Count="73" />
+      <LineId Id="1" Count="74" />
     </LineIds>
     <LineIds Name="fb_MessageDataCtrl.BuildFileData">
       <LineId Id="1" Count="148" />

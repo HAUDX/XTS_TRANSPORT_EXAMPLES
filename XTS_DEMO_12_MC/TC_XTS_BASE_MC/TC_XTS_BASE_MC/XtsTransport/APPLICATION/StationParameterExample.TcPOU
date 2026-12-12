@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.13">
-  <POU Name="StationParameterExample" Id="{4a650bb3-d8f6-4bd3-8e28-f79f86e3c2d0}" SpecialFunc="None">
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.20">
+  <POU Name="StationParameterExample" Id="{94b4d511-abe6-4325-8e58-c26812e0e296}" SpecialFunc="None">
     <Declaration><![CDATA[FUNCTION StationParameterExample  : E_PROGRESS
 VAR
   nStationParameter                 : UINT; // THIS IS ONLY FOR EXAMPLE USE, CHECK MAX_STATION MANUALLY
@@ -186,65 +186,7 @@ StationParameterExample                                           := E_PROGRESS.
 //-----------------------------------------------------------------------------------------------------------------------------------------]]></ST>
     </Implementation>
     <LineIds Name="StationParameterExample">
-      <LineId Id="1" Count="4" />
-      <LineId Id="189" Count="0" />
-      <LineId Id="188" Count="0" />
-      <LineId Id="187" Count="0" />
-      <LineId Id="6" Count="4" />
-      <LineId Id="216" Count="0" />
-      <LineId Id="204" Count="4" />
-      <LineId Id="217" Count="0" />
-      <LineId Id="209" Count="2" />
-      <LineId Id="220" Count="0" />
-      <LineId Id="218" Count="1" />
-      <LineId Id="212" Count="3" />
-      <LineId Id="13" Count="0" />
-      <LineId Id="203" Count="0" />
-      <LineId Id="14" Count="1" />
-      <LineId Id="162" Count="3" />
-      <LineId Id="159" Count="0" />
-      <LineId Id="150" Count="1" />
-      <LineId Id="161" Count="0" />
-      <LineId Id="153" Count="1" />
-      <LineId Id="168" Count="0" />
-      <LineId Id="155" Count="3" />
-      <LineId Id="160" Count="0" />
-      <LineId Id="171" Count="0" />
-      <LineId Id="173" Count="2" />
-      <LineId Id="181" Count="0" />
-      <LineId Id="176" Count="1" />
-      <LineId Id="172" Count="0" />
-      <LineId Id="17" Count="3" />
-      <LineId Id="182" Count="1" />
-      <LineId Id="185" Count="1" />
-      <LineId Id="184" Count="0" />
-      <LineId Id="190" Count="12" />
-      <LineId Id="84" Count="0" />
-      <LineId Id="221" Count="1" />
-      <LineId Id="224" Count="0" />
-      <LineId Id="85" Count="10" />
-      <LineId Id="33" Count="3" />
-      <LineId Id="96" Count="0" />
-      <LineId Id="226" Count="1" />
-      <LineId Id="225" Count="0" />
-      <LineId Id="97" Count="10" />
-      <LineId Id="49" Count="3" />
-      <LineId Id="108" Count="0" />
-      <LineId Id="228" Count="2" />
-      <LineId Id="109" Count="10" />
-      <LineId Id="65" Count="3" />
-      <LineId Id="120" Count="0" />
-      <LineId Id="231" Count="2" />
-      <LineId Id="121" Count="14" />
-      <LineId Id="137" Count="0" />
-      <LineId Id="235" Count="1" />
-      <LineId Id="234" Count="0" />
-      <LineId Id="138" Count="10" />
-      <LineId Id="81" Count="1" />
-      <LineId Id="169" Count="0" />
-      <LineId Id="180" Count="0" />
-      <LineId Id="170" Count="0" />
-      <LineId Id="179" Count="0" />
+      <LineId Id="1" Count="176" />
     </LineIds>
   </POU>
 </TcPlcObject>

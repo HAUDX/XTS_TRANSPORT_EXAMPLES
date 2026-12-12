@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1">
-  <GVL Name="GVL_MSG_XTS" Id="{7353acbc-5120-4946-af3e-0e917ddad115}">
+  <GVL Name="GVL_MSG_XTS" Id="{10476376-157e-4012-a0e5-e6921a323c73}">
     <Declaration><![CDATA[{attribute 'qualified_only'}
 VAR_GLOBAL CONSTANT
   //-----------------------------------------------------------------------------
@@ -17,9 +17,9 @@ VAR_GLOBAL CONSTANT
   CON_DIR               : STRING  := '/usr/local/etc/TwinCAT/#Configuration/';  // delimiter at the end is mandatory!!
 {END_IF}
 
-  LOG_FILE              : STRING  := 'MSG_XtsTransport_';
-  LOG_FILE_APP          : STRING  := 'MSG_Application_';
-  LOG_FILE_METRIC       : STRING  := 'MSG_XtsTransportMetrics_';
+  LOG_FILE              : STRING  := concat(TO_STRING(TwinCAT_SystemInfoVarList._AppInfo.AdsPort), '_MSG_Transport_');
+  LOG_FILE_APP          : STRING  := concat(TO_STRING(TwinCAT_SystemInfoVarList._AppInfo.AdsPort), '_MSG_Application_');
+  LOG_FILE_METRIC       : STRING  := concat(TO_STRING(TwinCAT_SystemInfoVarList._AppInfo.AdsPort), '_MSG_Metrics_');
 
   MAX_MESSAGE           : UINT    := 2000; // max entry in message list
 END_VAR
@@ -92,7 +92,7 @@ VAR_GLOBAL
   MessageLevelStations            : ARRAY[1..MAX_STATION] OF E_MessageType;
   MessageLevelMovers              : ARRAY[1..MAX_MOVER]   OF E_MessageType;
 
-  //MessageLevelProcess             : ARRAY[1..MAX_PROCESS] OF E_MessageType;
+  MessageLevelProcess             : ARRAY[1..MAX_PROCESS] OF E_MessageType;
 
 {IF defined (TEST)}
   {info 'TEST logging enabled'}

@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.13">
-  <POU Name="fb_Process_LinkedListCtrl" Id="{1e362c19-c72b-4969-8606-a64fee7d78f2}" SpecialFunc="None">
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.20">
+  <POU Name="fb_Process_LinkedListCtrl" Id="{6f1d0bb3-51df-4395-8330-6fd5aa064145}" SpecialFunc="None">
     <Declaration><![CDATA[//---------------------------------------------------------------------------------------------------------------
 //
 //  HAUD 2025.12.29
@@ -38,9 +38,14 @@ VAR
 END_VAR
 ]]></Declaration>
     <Implementation>
-      <ST><![CDATA[IF NOT Check() 
+      <ST><![CDATA[//----------------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------
+_stMsg.eDevice                  := _eDevice;
+//----------------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------
+IF NOT Check() 
 THEN
-  _eInit                          := E_PROGRESS.PROGRESS_INVALID;
+  _eInit                        := E_PROGRESS.PROGRESS_INVALID;
   RETURN; 
 END_IF
 
@@ -80,9 +85,6 @@ ELSE
 
   CASE _eState
   OF
-    E_LIST_STATE.LIST_STATE_NULL:
-      _eResult                  := E_PROGRESS.PROGRESS_DONE;
-
     E_LIST_STATE.LIST_STATE_INIT:
       _eResult := _eInit        := ListInit (TRUE);
 
@@ -115,8 +117,8 @@ _stState.Init                   := _eInit;
 
 ]]></ST>
     </Implementation>
-    <Folder Name="properties" Id="{518ca38e-66ef-47e5-8606-899395a9d769}" />
-    <Method Name="Check" Id="{0371c119-9a73-460c-8212-6d13e14ec1d9}">
+    <Folder Name="properties" Id="{4a876f1c-47d9-49fd-aa62-0f09e72ba89a}" />
+    <Method Name="Check" Id="{efb400a9-4604-43e5-854b-80078a4e6eaa}">
       <Declaration><![CDATA[METHOD Check : bool]]></Declaration>
       <Implementation>
         <ST><![CDATA[
@@ -144,13 +146,19 @@ THEN
   RETURN;
 END_IF
 
+IF NOT (_ItfList <> 0)
+THEN
+  _eCheck                     := E_LIST_CHECK.LIST_ITF_INVALID;
+  RETURN;
+END_IF
+
 
 _eCheck                       := E_LIST_CHECK.CHECK_DONE;
 Check                         := TRUE;
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Cmd" Id="{4f69743f-0e81-471d-a6c4-04e7add4ce79}">
+    <Method Name="Cmd" Id="{05ff7ce9-acef-4fe3-b238-8ad835b597da}">
       <Declaration><![CDATA[METHOD Cmd    : E_LIST_STATE;
 VAR_INPUT
   Command     : E_LIST_CTRL;
@@ -184,6 +192,7 @@ ELSE
   THEN
     // no init, no further commands possible
     _eSt                      := E_LIST_STATE.LIST_STATE_INVALID;
+    _eResult                  := E_PROGRESS.PROGRESS_INVALID;
 
     _stMsg.eType              := E_MessageType.eMessageWarning;
     _stMsg.eSubdevice         := e_Subdevice.Process_LinkedList_Com_Cmd;
@@ -206,7 +215,7 @@ ELSE
 
       E_LIST_CTRL.LIST_CTRL_ADD_HEAD:
         _eSt                  := E_LIST_STATE.LIST_STATE_ADD_HEAD;
-        _stNodeDataProcess      := _stNodeDataInput;
+        _stNodeDataProcess    := _stNodeDataInput;
         _eResult              := ListAddHead(FALSE);
 
       E_LIST_CTRL.LIST_CTRL_ADD_TAIL:
@@ -224,6 +233,7 @@ ELSE
 
     ELSE
         _eSt                  := E_LIST_STATE.LIST_STATE_INVALID;
+        _eResult              := E_PROGRESS.PROGRESS_INVALID;
 
         _stMsg.eType          := E_MessageType.eMessageError;
         _stMsg.eSubdevice     := e_Subdevice.Process_LinkedList_Com_Cmd;
@@ -240,9 +250,9 @@ Cmd                           := _eSt;
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="Ctrl" Id="{f4f51022-2c81-4010-9182-895442660b74}" FolderPath="properties\">
+    <Property Name="Ctrl" Id="{35aa08dd-23e8-4fc5-ac7a-ae36b68d9b7d}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY Ctrl : REFERENCE TO ST_LIST_CTRL]]></Declaration>
-      <Set Name="Set" Id="{1b5bb6bb-97b3-425a-ade6-eca4c904a88f}">
+      <Set Name="Set" Id="{f599bced-71a1-497b-bc98-9430a4041ad0}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -252,9 +262,9 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="ItfList" Id="{91f5f846-19df-4ced-948e-76e51e5a6ab0}" FolderPath="properties\">
+    <Property Name="ItfList" Id="{81b78f2a-47a5-4445-8506-eec241917a9f}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY ItfList : I_Process_LinkedList]]></Declaration>
-      <Set Name="Set" Id="{9d9b2349-2db3-4c28-8c9c-3f23151489bf}">
+      <Set Name="Set" Id="{dcf012b8-8699-419e-ba6c-1a614f119e75}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -264,7 +274,7 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Method Name="ListAddHead" Id="{f34a8244-a618-4bfb-9cab-04407908eb4b}">
+    <Method Name="ListAddHead" Id="{9721075f-fd01-47be-bd63-4653f41d3b08}">
       <Declaration><![CDATA[METHOD ListAddHead  : e_progress
 VAR_INPUT
   Execute           : BOOL;
@@ -303,8 +313,13 @@ END_CASE
 CASE _eState
 OF
   E_PROGRESS.PROGRESS_BUSY:
-    _eState                     := E_PROGRESS.PROGRESS_PREPARE;
-    _ListResult                 := _ItfList.AddHeadValue(_stNodeDataProcess.ProcessData);
+    IF (_ItfList.Free > 1)
+    THEN
+      _eState                   := E_PROGRESS.PROGRESS_PREPARE;
+      _ListResult               := _ItfList.AddHeadValue(_stNodeDataProcess.ProcessData);
+    ELSE
+      _eState                   := E_PROGRESS.PROGRESS_ERROR;
+    END_IF
 END_CASE
 //-----------------------------------------------------------------------------
 //-----------------------------------------------------------------------------
@@ -345,7 +360,7 @@ ListAddHead                     := _eState;
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="ListAddTail" Id="{4fd88cb8-55e3-4bd5-80b6-93cbd0833dc5}">
+    <Method Name="ListAddTail" Id="{c00ebb9f-0762-472f-ac1e-3bd12e110944}">
       <Declaration><![CDATA[METHOD ListAddTail  : e_progress
 VAR_INPUT
   Execute           : BOOL;
@@ -384,8 +399,14 @@ END_CASE
 CASE _eState
 OF
   E_PROGRESS.PROGRESS_BUSY:
-    _eState                     := E_PROGRESS.PROGRESS_PREPARE;
-    _ListResult                 := _ItfList.AddTailValue(_stNodeDataProcess.ProcessData);
+    IF (_ItfList.Free > 1)
+    THEN
+      _eState                   := E_PROGRESS.PROGRESS_PREPARE;
+      _ListResult               := _ItfList.AddTailValue(_stNodeDataProcess.ProcessData);
+    ELSE
+      _eState                   := E_PROGRESS.PROGRESS_ERROR;
+    END_IF
+
 END_CASE
 //-----------------------------------------------------------------------------
 //-----------------------------------------------------------------------------
@@ -426,7 +447,7 @@ ListAddTail                     := _eState;
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="ListDelHead" Id="{feb5114c-bee1-43c2-a13a-d20c6335ad66}">
+    <Method Name="ListDelHead" Id="{23532631-4632-40f8-b4bc-4ff67d6841eb}">
       <Declaration><![CDATA[METHOD ListDelHead  : e_progress
 VAR_INPUT
   Execute           : BOOL;
@@ -507,7 +528,7 @@ ListDelHead                     := _eState;
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="ListDelTail" Id="{076a7056-19b2-438a-831f-271e9b24e63a}">
+    <Method Name="ListDelTail" Id="{bc6da0f8-5498-4f31-bcd0-98b6633a1b0a}">
       <Declaration><![CDATA[METHOD ListDelTail  : e_progress
 VAR_INPUT
   Execute           : BOOL;
@@ -588,7 +609,7 @@ ListDelTail                     := _eState;
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="ListGetHead" Id="{97e43b81-2c21-4b83-bcfb-3dd1f7b66923}">
+    <Method Name="ListGetHead" Id="{a8d974d1-c0ee-4468-b78f-588492651a81}">
       <Declaration><![CDATA[METHOD ListGetHead  : e_progress
 VAR_INPUT
   Execute           : BOOL;
@@ -672,7 +693,7 @@ ListGetHead                       := _eState;
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="ListGetTail" Id="{c02e2ffb-8c63-4d93-97f1-137e2b86b1e9}">
+    <Method Name="ListGetTail" Id="{904b1303-b74d-4df6-a85c-003446790310}">
       <Declaration><![CDATA[METHOD ListGetTail  : e_progress
 VAR_INPUT
   Execute           : BOOL;
@@ -756,7 +777,7 @@ ListGetTail                       := _eState;
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="ListInit" Id="{64a98cca-bc34-4981-a01e-0aab4fe173f8}">
+    <Method Name="ListInit" Id="{388fbc9d-07f7-4a65-8683-02f33eb6000c}">
       <Declaration><![CDATA[METHOD ListInit  : e_progress
 VAR_INPUT
   Execute           : BOOL;
@@ -838,9 +859,9 @@ ListInit                        := _eState;
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="MessageLevel" Id="{033a2630-8113-40c4-80f0-db1e15997cce}" FolderPath="properties\">
+    <Property Name="MessageLevel" Id="{59fbfa27-1120-4e2a-89b8-2877d408fbc9}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY MessageLevel : e_MessageType]]></Declaration>
-      <Get Name="Get" Id="{bca12089-434b-4ce3-a7ad-bd084c8f521d}">
+      <Get Name="Get" Id="{bac3235a-4411-4ce2-b78b-cf34659639f5}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -849,7 +870,7 @@ END_VAR
 ]]></ST>
         </Implementation>
       </Get>
-      <Set Name="Set" Id="{d4dbae17-efea-44c4-b980-4aba6c0ceca5}">
+      <Set Name="Set" Id="{6f3a8aa8-866e-4f64-8ab9-fe9f88657e51}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -859,9 +880,9 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="NodeDataInput" Id="{a932ac25-db29-4c32-8bb7-ff9aacd7ff06}" FolderPath="properties\">
+    <Property Name="NodeDataInput" Id="{00f311e8-d2e0-4572-81c0-f7cac7fe965c}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY NodeDataInput : reference to st_list_node_data]]></Declaration>
-      <Set Name="Set" Id="{96376859-7792-4c3b-8060-638a44bf9898}">
+      <Set Name="Set" Id="{8155ba4d-a25b-495d-861e-4d6e547d557d}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -871,9 +892,9 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="NodeDataOutput" Id="{7b01a671-a20a-46af-80fd-e38aeb9415f1}" FolderPath="properties\">
+    <Property Name="NodeDataOutput" Id="{11da4834-5105-406d-a604-4f112666116f}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY NodeDataOutput : reference to st_list_node_data]]></Declaration>
-      <Set Name="Set" Id="{462758c7-4e52-425d-a7ad-c663e6fdd4b2}">
+      <Set Name="Set" Id="{1527d7c7-0c7c-414f-9f8e-8033013fda7b}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -883,9 +904,9 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="State" Id="{3782915e-99c4-4f77-b8a0-88fc53d343b5}" FolderPath="properties\">
+    <Property Name="State" Id="{5abd1ece-c55d-458c-8f8f-810df90f449e}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY State : REFERENCE TO ST_LIST_STATE]]></Declaration>
-      <Set Name="Set" Id="{834b3722-d7fe-4b96-ab4c-7705b3b2c74f}">
+      <Set Name="Set" Id="{ad140e91-ed2e-4164-b8b0-3efc7887f755}">
         <Declaration><![CDATA[
 VAR
 END_VAR
@@ -896,16 +917,25 @@ END_VAR
       </Set>
     </Property>
     <LineIds Name="fb_Process_LinkedListCtrl">
-      <LineId Id="228" Count="74" />
-      <LineId Id="72" Count="0" />
+      <LineId Id="81" Count="0" />
+      <LineId Id="80" Count="0" />
+      <LineId Id="78" Count="1" />
+      <LineId Id="82" Count="0" />
+      <LineId Id="77" Count="0" />
+      <LineId Id="2" Count="40" />
+      <LineId Id="46" Count="30" />
     </LineIds>
     <LineIds Name="fb_Process_LinkedListCtrl.Check">
-      <LineId Id="1" Count="17" />
-      <LineId Id="24" Count="5" />
-      <LineId Id="19" Count="4" />
+      <LineId Id="1" Count="23" />
+      <LineId Id="30" Count="5" />
+      <LineId Id="25" Count="4" />
     </LineIds>
     <LineIds Name="fb_Process_LinkedListCtrl.Cmd">
-      <LineId Id="1" Count="77" />
+      <LineId Id="1" Count="23" />
+      <LineId Id="80" Count="0" />
+      <LineId Id="25" Count="39" />
+      <LineId Id="79" Count="0" />
+      <LineId Id="65" Count="13" />
     </LineIds>
     <LineIds Name="fb_Process_LinkedListCtrl.Ctrl.Set">
       <LineId Id="1" Count="1" />
@@ -914,10 +944,19 @@ END_VAR
       <LineId Id="1" Count="1" />
     </LineIds>
     <LineIds Name="fb_Process_LinkedListCtrl.ListAddHead">
-      <LineId Id="1" Count="66" />
+      <LineId Id="1" Count="26" />
+      <LineId Id="68" Count="1" />
+      <LineId Id="28" Count="1" />
+      <LineId Id="70" Count="2" />
+      <LineId Id="30" Count="37" />
     </LineIds>
     <LineIds Name="fb_Process_LinkedListCtrl.ListAddTail">
-      <LineId Id="1" Count="66" />
+      <LineId Id="1" Count="26" />
+      <LineId Id="69" Count="1" />
+      <LineId Id="76" Count="1" />
+      <LineId Id="73" Count="2" />
+      <LineId Id="68" Count="0" />
+      <LineId Id="30" Count="37" />
     </LineIds>
     <LineIds Name="fb_Process_LinkedListCtrl.ListDelHead">
       <LineId Id="1" Count="66" />
@@ -938,8 +977,7 @@ END_VAR
       <LineId Id="1" Count="1" />
     </LineIds>
     <LineIds Name="fb_Process_LinkedListCtrl.MessageLevel.Set">
-      <LineId Id="1" Count="0" />
-      <LineId Id="9" Count="0" />
+      <LineId Id="1" Count="1" />
     </LineIds>
     <LineIds Name="fb_Process_LinkedListCtrl.NodeDataInput.Set">
       <LineId Id="1" Count="1" />

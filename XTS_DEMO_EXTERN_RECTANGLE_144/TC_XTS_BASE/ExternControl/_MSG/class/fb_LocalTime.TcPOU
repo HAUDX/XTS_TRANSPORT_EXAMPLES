@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1">
-  <POU Name="fb_LocalTime" Id="{9e8901f1-87c0-4f6b-b6d9-74e642fd3886}" SpecialFunc="None">
+  <POU Name="fb_LocalTime" Id="{dbb088ed-9af8-44bc-8617-4d9f61f431d1}" SpecialFunc="None">
     <Declaration><![CDATA[//-----------------------------------------------------------------------------------------------
 //
 //  As time goes by...
@@ -133,7 +133,7 @@ END_CASE
 
 ]]></ST>
     </Implementation>
-    <Method Name="FolderDate" Id="{e6e00d88-e50b-4351-b96c-649d8df45e84}">
+    <Method Name="FolderDate" Id="{21401e53-2e9b-40a3-bdad-c004c4485421}">
       <Declaration><![CDATA[METHOD FolderDate : STRING
 VAR_INPUT
 	LocalTime   : POINTER TO DT;
@@ -163,9 +163,9 @@ FolderDate := sTmp;
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="LocalTime" Id="{01dac5eb-379c-4649-a7a8-6a4a0144ed19}">
+    <Property Name="LocalTime" Id="{adce463c-ac19-4515-b324-4c0d111931a0}">
       <Declaration><![CDATA[PROPERTY LocalTime : DT]]></Declaration>
-      <Get Name="Get" Id="{76eab16e-cd5f-475b-8967-4f008d44b1e4}">
+      <Get Name="Get" Id="{97f80c14-2196-45c8-a556-4799cc66df21}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -175,9 +175,9 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Property Name="LocalTimeString" Id="{d6e3301d-aa15-4869-8320-33aaad6fa5fd}">
+    <Property Name="LocalTimeString" Id="{03073fae-3587-4d33-9007-f5e9d95f8076}">
       <Declaration><![CDATA[PROPERTY LocalTimeString : string]]></Declaration>
-      <Get Name="Get" Id="{44a50bf3-0025-4d12-9583-6149e6966159}">
+      <Get Name="Get" Id="{c18d2fa7-4be4-4ed8-a1db-5eda84045009}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -192,9 +192,9 @@ END_IF
         </Implementation>
       </Get>
     </Property>
-    <Property Name="State" Id="{b1807007-9d16-487d-a6d4-7e215f2eb5e4}">
+    <Property Name="State" Id="{cda5a0ed-a87b-4ad2-a48d-e8152d709e46}">
       <Declaration><![CDATA[PROPERTY State : e_progress]]></Declaration>
-      <Get Name="Get" Id="{30e0a7ed-ea8c-49a2-986e-1bc3062063f6}">
+      <Get Name="Get" Id="{7407448f-376a-483d-bf75-7fe616049972}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -204,9 +204,9 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Property Name="UtcTime" Id="{a69a31b4-493c-447e-85c0-462b23259a96}">
+    <Property Name="UtcTime" Id="{8026a1fb-d0b7-49ad-a075-45d7c3445ac4}">
       <Declaration><![CDATA[PROPERTY UtcTime : DT]]></Declaration>
-      <Get Name="Get" Id="{21b98c6a-b820-43f0-b01c-18c5c9c375cc}">
+      <Get Name="Get" Id="{742ea596-5ae0-497c-905a-ed4eaa30d037}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -216,9 +216,9 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Property Name="UtcTimeString" Id="{5afeed06-48b0-4ead-8175-ca83316b401f}">
+    <Property Name="UtcTimeString" Id="{bdb8ec45-9829-4e9d-822a-c8ca1939a233}">
       <Declaration><![CDATA[PROPERTY UtcTimeString : string]]></Declaration>
-      <Get Name="Get" Id="{d93dbfb3-a158-4a52-89b5-9ad6f3384c9d}">
+      <Get Name="Get" Id="{d09a5eec-55c1-414f-86ec-39841e7df560}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>

@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1">
-  <POU Name="fb_Process_LinkedList" Id="{a15c8ead-f501-490e-99c7-8d3cf62d3f94}" SpecialFunc="None">
+  <POU Name="fb_Process_LinkedList" Id="{6fc8fb93-1396-4d5a-804a-92167292f82e}" SpecialFunc="None">
     <Declaration><![CDATA[//---------------------------------------------------------------------------------------------------------------
 //
 //  HAUD 2025.02.24
@@ -30,7 +30,7 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="AddHeadValue" Id="{55f14acf-05ee-4eec-a40f-eef74e642081}">
+    <Method Name="AddHeadValue" Id="{5382b586-c237-444f-ab65-7fabf3c56c9f}">
       <Declaration><![CDATA[METHOD AddHeadValue : ST_PROCESS_LIST_RESULT
 VAR_INPUT
   stData        : ST_PROCESS_DATA;
@@ -85,7 +85,7 @@ AddHeadValue            := _stRes;
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="AddTailValue" Id="{7cf611dd-7807-46fc-9c71-d28c16aa1f3a}">
+    <Method Name="AddTailValue" Id="{a3210097-82db-4060-8760-373f1c85c945}">
       <Declaration><![CDATA[METHOD AddTailValue : ST_PROCESS_LIST_RESULT
 VAR_INPUT
   stData        : ST_PROCESS_DATA;
@@ -140,9 +140,9 @@ AddTailValue            := _stRes;
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="Count" Id="{8a139146-554b-4db9-b7ac-46fa02a27eaf}">
+    <Property Name="Count" Id="{1a4d52a2-2587-4676-8b1a-0d2236e4edbc}">
       <Declaration><![CDATA[PROPERTY Count : UDINT]]></Declaration>
-      <Get Name="Get" Id="{3777c598-329b-4e3b-85b1-c44764e65105}">
+      <Get Name="Get" Id="{cc4510ae-c5ef-421a-a3c1-866c95ffd48b}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -152,9 +152,9 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Property Name="Data" Id="{1a859b4d-d240-43d3-837f-b5d68627267d}">
+    <Property Name="Data" Id="{85d0351b-aa1b-4873-b8a7-2ccfea4a4719}">
       <Declaration><![CDATA[PROPERTY Data : ARRAY[1..MAX_LIST_NODES] OF ST_PROCESS_DATA]]></Declaration>
-      <Get Name="Get" Id="{49698c4b-69a9-475c-97e9-bfbb2e93cbc2}">
+      <Get Name="Get" Id="{fec8fb88-1c25-4905-80ac-a392f68f6990}">
         <Declaration><![CDATA[VAR
 	_tList        : ARRAY[1..MAX_LIST_NODES] OF ST_PROCESS_DATA;
   _getValue     : PVOID;
@@ -183,10 +183,14 @@ THEN
     REPEAT
       _fbList.A_GetNext( hList := _hList, putPosPtr := _getPosPtr, getValue=> _getValue, getPosPtr=> _getPosPtr );
   
-      IF _fbList.bOk THEN
-        _nIdx         := _nIdx + 1;
-        _pEntry       := _getValue;
-        _tList[_nIdx] := _pEntry^;
+      IF _fbList.bOk 
+      THEN
+        IF (_nIdx < MAX_LIST_NODES)
+        THEN
+          _nIdx         := _nIdx + 1;
+          _pEntry       := _getValue;
+          _tList[_nIdx] := _pEntry^;
+        END_IF
       ELSE
         EXIT;
       END_IF
@@ -200,9 +204,9 @@ Data := _tList;
         </Implementation>
       </Get>
     </Property>
-    <Property Name="Free" Id="{71f644de-df8f-43a3-abe3-1c25f29b6831}">
+    <Property Name="Free" Id="{8fdb086a-5a08-4e51-9307-fb86c9f49f1c}">
       <Declaration><![CDATA[PROPERTY Free : UDINT]]></Declaration>
-      <Get Name="Get" Id="{74416941-7084-462c-b366-1bb1e477e195}">
+      <Get Name="Get" Id="{2df58675-2c16-4d49-a7a5-1a9cf146a6cc}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -212,7 +216,7 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Method Name="GetHead" Id="{d02b3393-56f2-40ac-a8e0-72557a54983e}">
+    <Method Name="GetHead" Id="{0e449c1a-9a11-43e9-a194-9af2564a3028}">
       <Declaration><![CDATA[METHOD GetHead : ST_PROCESS_LIST_RESULT
 VAR_INPUT
 END_VAR
@@ -240,7 +244,7 @@ GetHead             := _stRes;
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="GetTail" Id="{9841df31-e8d8-4dae-8710-097117e29185}">
+    <Method Name="GetTail" Id="{9ef9acb1-9b2b-4d7d-b44c-ceecc54213a5}">
       <Declaration><![CDATA[METHOD GetTail : ST_PROCESS_LIST_RESULT
 VAR_INPUT
 END_VAR
@@ -268,7 +272,7 @@ GetTail             := _stRes;
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="InitList" Id="{5ad915ae-fac8-48eb-bd87-2e0c772b83f1}">
+    <Method Name="InitList" Id="{40c99109-bf72-4d2b-80cb-816a6f7e6bad}">
       <Declaration><![CDATA[METHOD InitList : BOOL
 VAR_INST
   _bOk        : BOOL;
@@ -291,14 +295,14 @@ THEN
 
   _nCount                 := _hList.nCount;
   _nFree                  := _hList.nFree;
-  InitList                := TRUE; //_bOk;
+  InitList                := _bListInit;
 END_IF
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="Nodes" Id="{f9fff1d8-bd03-4a54-8a1f-bb3a3f2e431f}">
+    <Property Name="Nodes" Id="{537b4483-b650-4ab7-ab2c-3399daf57ac8}">
       <Declaration><![CDATA[PROPERTY Nodes : ARRAY[0..MAX_LIST_NODES] OF T_LinkedListEntry]]></Declaration>
-      <Get Name="Get" Id="{4c8702e5-3502-444c-a598-9f23a14f0211}">
+      <Get Name="Get" Id="{91bdcf9b-7feb-4d8b-af9d-75ebb0829f3a}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -308,7 +312,7 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Method Name="RemoveHeadValue" Id="{34db15cd-fd5f-47af-b611-c91a5049a25d}">
+    <Method Name="RemoveHeadValue" Id="{86cc9c06-95bb-4bcb-8fc6-242d4746864d}">
       <Declaration><![CDATA[METHOD RemoveHeadValue : ST_PROCESS_LIST_RESULT
 VAR_INPUT
 END_VAR
@@ -338,7 +342,7 @@ RemoveHeadValue     := _stRes;
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="RemoveTailValue" Id="{ff3fb98d-7a99-417d-87eb-fec38a20f50c}">
+    <Method Name="RemoveTailValue" Id="{73ccbe2e-cd20-4d39-b641-604f1e07306b}">
       <Declaration><![CDATA[METHOD RemoveTailValue : ST_PROCESS_LIST_RESULT
 VAR_INPUT
 END_VAR
@@ -381,7 +385,7 @@ RemoveTailValue     := _stRes;
       <LineId Id="1" Count="1" />
     </LineIds>
     <LineIds Name="fb_Process_LinkedList.Data.Get">
-      <LineId Id="1" Count="32" />
+      <LineId Id="1" Count="36" />
     </LineIds>
     <LineIds Name="fb_Process_LinkedList.Free.Get">
       <LineId Id="1" Count="1" />

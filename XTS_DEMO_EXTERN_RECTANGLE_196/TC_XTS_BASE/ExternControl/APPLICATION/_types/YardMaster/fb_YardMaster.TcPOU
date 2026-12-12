@@ -1,20 +1,28 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1">
-  <POU Name="fb_YardMaster" Id="{d837f1a6-2825-42ae-9093-3e866ef4fbe7}" SpecialFunc="None">
+  <POU Name="fb_YardMaster" Id="{65d5d5a3-9d6b-4f06-9e3c-4c6f36753587}" SpecialFunc="None">
     <Declaration><![CDATA[//---------------------------------------------------------------------------------------------------------------
 //
-//  HAUD 2025.11.03
+//  HAUD 2026.12.08
 //
 //  fb_YardMaster
 // 
 //  - top level organizer for the transport system
+//  - the methods for the commands do have space reserved for things 
+//    you might add for your use case
 //
 //  - commands TransportUnit
-//    - subsumes commands into sequences
+//    - subsumes E_INSTANCE_CMD commands into sequences
+//      - INIT    - Init the transport layer and Collector interfaces
+//      - DISABLE - CA group clear, Mover disable
+//      - ENABLE  - CA group clear, CA group build, mover enable, CA group enable 
+//      - WORK    - start transport
+//      - PROCEED - restart transport
+//      - CLEAR   - CA group clear, mover stop, Init Collector interfaces
 //    - reports to higher up (TowerControl)
 //
-//  - initializes Collectors
-//    - Collectors initialize their range of stations
+//  - Collectors
+//    - Collectors initialize/clear their range of stations
 // 
 //---------------------------------------------------------------------------------------------------------------
 FUNCTION_BLOCK fb_YardMaster
@@ -44,12 +52,14 @@ VAR
 END_VAR
 ]]></Declaration>
     <Implementation>
-      <ST><![CDATA[IF NOT Check() THEN RETURN; END_IF
-//-----------------------------------------------------------------------------
+      <ST><![CDATA[//-----------------------------------------------------------------------------
 //-----------------------------------------------------------------------------
 // set message device
 //-----------------------------------------------------------------------------
 _stMsg.eDevice                  := e_Device.YardMaster;
+//-----------------------------------------------------------------------------
+IF NOT Check() THEN RETURN; END_IF
+//-----------------------------------------------------------------------------
 //-----------------------------------------------------------------------------
 _eCmd                           := _Ctrl.Cmd;
 // check for command change
@@ -102,6 +112,9 @@ ELSE
     E_INSTANCE_STATE.WORKING:
       _eResult                  := Work(TRUE);
 
+    E_INSTANCE_STATE.PROCEEDING:
+      _eResult                  := Proceed(TRUE);
+
   ELSE
     _eResult                    := E_PROGRESS.PROGRESS_INVALID;
   END_CASE
@@ -110,15 +123,11 @@ END_CASE
 //-----------------------------------------------------------------------------
 _State.TransportState           := _XtsTransportState;
 //-----------------------------------------------------------------------------
-//-----------------------------------------------------------------------------
-
-
-
-]]></ST>
+//-----------------------------------------------------------------------------]]></ST>
     </Implementation>
-    <Folder Name="methods" Id="{98770898-61ad-40e0-8965-baa3ce19544a}" />
-    <Folder Name="properties" Id="{176b5ab6-95e4-4dca-b119-abdd9161e273}" />
-    <Method Name="Check" Id="{da6dfb36-1549-4909-ac88-0380a0759b2d}" FolderPath="methods\">
+    <Folder Name="methods" Id="{51d57ad7-b1a4-4494-a174-0e6b6bcc5ff8}" />
+    <Folder Name="properties" Id="{5fdff1fa-af4a-4691-8b2a-608646a7cbd7}" />
+    <Method Name="Check" Id="{23d0df5f-b69a-4def-a3df-74291a5a03ed}" FolderPath="methods\">
       <Declaration><![CDATA[METHOD Check : BOOL
 VAR_INST
   _nIdx       : E_INSTANCE;
@@ -128,27 +137,30 @@ END_VAR]]></Declaration>
 //-----------------------------------------------------------------------------
 // reference checks
 //-----------------------------------------------------------------------------
-IF NOT __ISVALIDREF(_Ctrl)
-THEN
-  _eCheck                   := E_YARD_CHECK.POINTER_CTRL_INVALID;
-  RETURN;
-END_IF
-
 IF NOT __ISVALIDREF(_State)
 THEN
   _eCheck                   := E_YARD_CHECK.POINTER_STATE_INVALID;
   RETURN;
 END_IF
 
+IF NOT __ISVALIDREF(_Ctrl)
+THEN
+  _eCheck                   := E_YARD_CHECK.POINTER_CTRL_INVALID;
+  _State.Check              := _eCheck;
+  RETURN;
+END_IF
+
 IF NOT __ISVALIDREF(_XtsTransportCtrl)
 THEN
   _eCheck                   := E_YARD_CHECK.POINTER_TRANSPORT_CTRL_INVALID;
+  _State.Check              := _eCheck;
   RETURN;
 END_IF
 
 IF NOT __ISVALIDREF(_XtsTransportState)
 THEN
   _eCheck                   := E_YARD_CHECK.POINTER_TRANSPORT_STATE_INVALID;
+  _State.Check              := _eCheck;
   RETURN;
 END_IF
 
@@ -157,6 +169,7 @@ DO
   IF NOT (_ItfCollectors[_nIdx] <> 0)
   THEN
     _eCheck                 := E_YARD_CHECK.POINTER_COLLECTOR_ITF_INVALID;
+    _State.Check            := _eCheck;
     RETURN;
   END_IF
 END_FOR
@@ -164,19 +177,21 @@ END_FOR
 IF NOT (_ItfTicketList <> 0)
 THEN
   _eCheck                   := E_YARD_CHECK.REFERENCE_TICKET_LIST_ITF_INVALID;
+  _State.Check              := _eCheck;
   RETURN;
 END_IF
 
 //-----------------------------------------------------------------------------
 //-----------------------------------------------------------------------------
 _eCheck                     := E_YARD_CHECK.CHECK_DONE;
+_State.Check                := _eCheck;
 Check                       := TRUE;
 
 
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Clear" Id="{2792b871-ea89-4b49-8178-26d234aeeb5f}" FolderPath="methods\">
+    <Method Name="Clear" Id="{52f9032e-409e-4de1-acf4-d4e02423346d}" FolderPath="methods\">
       <Declaration><![CDATA[METHOD Clear : E_PROGRESS
 VAR_INPUT
   Execute     : BOOL;
@@ -188,7 +203,8 @@ VAR_INST
 
   _nIdx       : UINT;
   _eInstance  : E_INSTANCE;
-  _nRep       : uint;
+  _nRep       : UINT;
+  _nErr       : e_progress;
 END_VAR
 ]]></Declaration>
       <Implementation>
@@ -212,10 +228,11 @@ OF
   E_PROGRESS.PROGRESS_INIT:     // startup procedure for your application
     IF Execute
     THEN
+      _nErr                     := _eState;
       _nRep                     := 0;
       _nIdx                     := 1;
       _eState                   := E_PROGRESS.PROGRESS_BUSY;
-  
+
       IF (_MessageLevel > E_MessageType.eMessageError)
       THEN
         _stMsg.eType            := E_MessageType.eMessageInfo;
@@ -229,68 +246,100 @@ OF
   //---------------------------------------------------------------------------------------------------------------
   //---------------------------------------------------------------------------------------------------------------
   E_PROGRESS.PROGRESS_BUSY:
-    _XtsTransportCtrl.Cmd                 := E_XTS_TRANSPORT_CTRL.CMD_GROUP_CLEAR;
+    _XtsTransportCtrl.Cmd       := E_XTS_TRANSPORT_CTRL.CMD_MOVER_STOP;
 
-    IF (_XtsTransportState.State > E_XTS_TRANSPORT_STATE.TRANSPORT_GROUP_CLEAR + TO_UINT(E_PROGRESS.PROGRESS_WORKING))
+    IF (_XtsTransportState.State = E_XTS_TRANSPORT_STATE.TRANSPORT_MOVER_STOP + E_PROGRESS.PROGRESS_ERROR)
     THEN
-      _XtsTransportCtrl.Cmd               := E_XTS_TRANSPORT_CTRL.CMD_NULL;
-      _eState                             := E_PROGRESS.PROGRESS_PREPARE;
+      IF (_nRep < 3)
+      THEN
+        // clear for one cycle then retry
+        _XtsTransportCtrl.Cmd   := E_XTS_TRANSPORT_CTRL.CMD_NULL; // NULL to clear the TransportUnit command interface
+        _nRep                   := _nRep + 1;
+      ELSE
+        _nErr                   := _eState;
+        _eState                 := E_PROGRESS.PROGRESS_ERROR;
+
+        _stMsg.eType            := E_MessageType.eMessageError;
+        _stMsg.eSubdevice       := e_Subdevice.Application_Clear;
+        _stMsg.iErrorNumber     := _XtsTransportCtrl.Cmd;
+        _stMsg.sText            := concat(TO_STRING(_eState), ': ');
+        _stMsg.sText            := concat(_stMsg.sText, TO_STRING(_XtsTransportCtrl.Cmd));
+        f_MessageSet(_stMsg);
+      END_IF
+    ELSIF (_XtsTransportState.State = E_XTS_TRANSPORT_STATE.TRANSPORT_MOVER_STOP + E_PROGRESS.PROGRESS_DONE)
+    THEN 
+      _nRep                     := 0;
+      _eState                   := E_PROGRESS.PROGRESS_PREPARE;
     END_IF
+
   //---------------------------------------------------------------------------------------------------------------
   //---------------------------------------------------------------------------------------------------------------
   E_PROGRESS.PROGRESS_PREPARE:
-    _XtsTransportCtrl.Cmd                 := E_XTS_TRANSPORT_CTRL.CMD_MOVER_STOP;
-
-    IF (_XtsTransportState.State > E_XTS_TRANSPORT_STATE.TRANSPORT_MOVER_STOP + TO_UINT(E_PROGRESS.PROGRESS_WORKING))
-    THEN
-      _XtsTransportCtrl.Cmd               := E_XTS_TRANSPORT_CTRL.CMD_NULL;
-      _eState                             := E_PROGRESS.PROGRESS_STARTUP;
-    END_IF
-  //---------------------------------------------------------------------------------------------------------------
-  //---------------------------------------------------------------------------------------------------------------
-  E_PROGRESS.PROGRESS_STARTUP:
-    _XtsTransportCtrl.Cmd                 := E_XTS_TRANSPORT_CTRL.CMD_GROUP_CLEAR;
+    _XtsTransportCtrl.Cmd       := E_XTS_TRANSPORT_CTRL.CMD_GROUP_CLEAR;
 
     IF (_XtsTransportState.State = E_XTS_TRANSPORT_STATE.TRANSPORT_GROUP_CLEAR + E_PROGRESS.PROGRESS_ERROR)
     THEN
       IF (_nRep < 3)
       THEN
-        _XtsTransportCtrl.Cmd             := E_XTS_TRANSPORT_CTRL.CMD_NULL;
-        _nRep                             := _nRep + 1;
+        _XtsTransportCtrl.Cmd   := E_XTS_TRANSPORT_CTRL.CMD_NULL;
+        _nRep                   := _nRep + 1;
       ELSE
-        _eState                           := E_PROGRESS.PROGRESS_ERROR;
+        _nErr                   := _eState;
+        _eState                 := E_PROGRESS.PROGRESS_ERROR;
+
+        _stMsg.eType            := E_MessageType.eMessageError;
+        _stMsg.eSubdevice       := e_Subdevice.Application_Clear;
+        _stMsg.iErrorNumber     := _XtsTransportCtrl.Cmd;
+        _stMsg.sText            := concat(TO_STRING(_eState), ': ');
+        _stMsg.sText            := concat(_stMsg.sText, TO_STRING(_XtsTransportCtrl.Cmd));
+        f_MessageSet(_stMsg);
       END_IF
     ELSIF (_XtsTransportState.State = E_XTS_TRANSPORT_STATE.TRANSPORT_GROUP_CLEAR + E_PROGRESS.PROGRESS_DONE)
     THEN 
-      _eState                             := E_PROGRESS.PROGRESS_CHECK;
+      _nRep                     := 0;
+      _eState                   := E_PROGRESS.PROGRESS_STARTUP;
     END_IF
+
+  //---------------------------------------------------------------------------------------------------------------
+  //---------------------------------------------------------------------------------------------------------------
+  E_PROGRESS.PROGRESS_STARTUP:
+    _eResult                    := _ItfCollectors[_nIdx].Init(FALSE);
+    _eState                     := E_PROGRESS.PROGRESS_CHECK;
   //---------------------------------------------------------------------------------------------------------------
   //---------------------------------------------------------------------------------------------------------------
   E_PROGRESS.PROGRESS_CHECK:
-    _eResult                              := _ItfCollectors[_nIdx].Init(FALSE);
-    _eState                               := E_PROGRESS.PROGRESS_OCCUPIED;
-  //---------------------------------------------------------------------------------------------------------------
-  //---------------------------------------------------------------------------------------------------------------
-  E_PROGRESS.PROGRESS_OCCUPIED:
-    _eResult                              := _ItfCollectors[_nIdx].Init(TRUE);
+    _eResult                    := _ItfCollectors[_nIdx].Init(TRUE);
 
     IF (_eResult = E_PROGRESS.PROGRESS_DONE)
     THEN
-      _eState                             := E_PROGRESS.PROGRESS_WORKING;
+      _eState                   := E_PROGRESS.PROGRESS_OCCUPIED;
+    ELSE
+      IF (_eResult = E_PROGRESS.PROGRESS_ERROR)
+      THEN
+        _nErr                   := _eState;
+        _eState                 := E_PROGRESS.PROGRESS_ERROR;
+  
+        _stMsg.eType            := E_MessageType.eMessageError;
+        _stMsg.eSubdevice       := e_Subdevice.Application_Clear;
+        _stMsg.iErrorNumber     := _nIdx;
+        _stMsg.sText            := concat(TO_STRING(_eState), ': _ItfCollectors[_nIdx].Init: ');
+        _stMsg.sText            := concat(_stMsg.sText, TO_STRING(_nIdx));
+        f_MessageSet(_stMsg);
+      END_IF
+    END_IF
+  //---------------------------------------------------------------------------------------------------------------
+  //---------------------------------------------------------------------------------------------------------------
+  E_PROGRESS.PROGRESS_OCCUPIED:
+    IF NOT (_nIdx < GVL_APPLICATION.MAX_PROCESS)
+    THEN
+      _eState                   := E_PROGRESS.PROGRESS_WORKING;
+    ELSE
+      _nIdx                     := _nIdx + 1;
+      _eState                   := E_PROGRESS.PROGRESS_STARTUP;
     END_IF
   //---------------------------------------------------------------------------------------------------------------
   //---------------------------------------------------------------------------------------------------------------
   E_PROGRESS.PROGRESS_WORKING:
-    IF NOT (_nIdx < GVL_APPLICATION.MAX_PROCESS)
-    THEN
-      _eState                     := E_PROGRESS.PROGRESS_STILL_WORKING;
-    ELSE
-      _nIdx                       := _nIdx + 1;
-      _eState                     := E_PROGRESS.PROGRESS_CHECK;
-    END_IF
-  //---------------------------------------------------------------------------------------------------------------
-  //---------------------------------------------------------------------------------------------------------------
-  E_PROGRESS.PROGRESS_STILL_WORKING:
     _eState                     := E_PROGRESS.PROGRESS_DONE;
 
     IF (_MessageLevel > E_MessageType.eMessageError)
@@ -301,7 +350,6 @@ OF
       _stMsg.sText              := concat(TO_STRING(_eState), ': ');
       f_MessageSet(_stMsg);
     END_IF
-
 END_CASE
 //-----------------------------------------------------------------------------
 //-----------------------------------------------------------------------------
@@ -309,13 +357,12 @@ Clear                           := _eState;
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Cmd" Id="{25875579-afe9-4bc4-939f-25fe2bdae97b}" FolderPath="methods\">
+    <Method Name="Cmd" Id="{3d45b3c7-e08d-4613-96e6-1a3b44eabba2}" FolderPath="methods\">
       <Declaration><![CDATA[METHOD PRIVATE Cmd : E_INSTANCE_STATE
 VAR_INPUT
   Command   : E_INSTANCE_CMD;
 END_VAR
 VAR_INST
-  _eRslt    : E_PROGRESS;
   _eState   : E_INSTANCE_STATE;
 END_VAR
 ]]></Declaration>
@@ -327,10 +374,12 @@ CASE Command
 OF
   E_INSTANCE_CMD.NULL:  // clear all method calls
     _eState                   := E_INSTANCE_STATE.NULL;
-    _eRslt                    := Init    (FALSE);
-    _eRslt                    := Disable (FALSE);
-    _eRslt                    := Enable  (FALSE);
-    _eRslt                    := Clear   (FALSE);
+    _eResult                  := Init    (FALSE);
+    _eResult                  := Disable (FALSE);
+    _eResult                  := Enable  (FALSE);
+    _eResult                  := Clear   (FALSE);
+    _eResult                  := Work    (FALSE);
+    _eResult                  := Proceed (FALSE);
 
   E_INSTANCE_CMD.INIT:  // clear methods for initialization
     _eState                   := E_INSTANCE_STATE.INIT;
@@ -341,6 +390,7 @@ ELSE
   THEN
     // no init, no further commands possible
     _eState                   := E_INSTANCE_STATE.INVALID;
+    _eResult                  := E_PROGRESS.PROGRESS_INVALID;
 
     _stMsg.eType              := E_MessageType.eMessageWarning;
     _stMsg.eSubdevice         := e_Subdevice.Application_Cmd;
@@ -369,8 +419,14 @@ ELSE
         _eState               := E_INSTANCE_STATE.WORKING;
         _eResult              := Work    (FALSE);
 
+      E_INSTANCE_CMD.PROCEED:
+        _eState               := E_INSTANCE_STATE.PROCEEDING;
+        _eResult              := Proceed (FALSE);
+
+
     ELSE
         _eState               := E_INSTANCE_STATE.INVALID;
+        _eResult              := E_PROGRESS.PROGRESS_INVALID;
 
         _stMsg.eType          := E_MessageType.eMessageError;
         _stMsg.eSubdevice     := e_Subdevice.Application_Cmd;
@@ -388,9 +444,9 @@ Cmd                           := _eState;
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="CollectorInterfaces" Id="{b5bd003d-4170-41b0-9dbf-98870467f7c8}" FolderPath="properties\">
+    <Property Name="CollectorInterfaces" Id="{bd09edc3-3043-43df-8efe-0202cdc9f756}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY CollectorInterfaces : array[1..MAX_PROCESS] of I_ProcessCollector]]></Declaration>
-      <Set Name="Set" Id="{a4761f8f-519e-4c7d-94a1-57221220c6d3}">
+      <Set Name="Set" Id="{ac600e96-af7f-4587-a3f2-c87470c136fb}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -400,10 +456,10 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="Ctrl" Id="{7b5da87a-23ec-43c8-a367-1d3eb2b8f2b5}" FolderPath="properties\">
+    <Property Name="Ctrl" Id="{8f2b6c8c-4735-44d3-9abb-fc5d56bda08c}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY Ctrl : REFERENCE TO ST_YARD_CTRL
 ]]></Declaration>
-      <Set Name="Set" Id="{b73a2f8e-7976-4c7b-aecf-4cd90d0d4ad4}">
+      <Set Name="Set" Id="{1acefc33-b18f-4d63-a21a-cbe0d92e7d30}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -413,7 +469,7 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Method Name="Disable" Id="{6a1967ac-bfda-4bfa-aaf3-54c7dba01ffd}" FolderPath="methods\">
+    <Method Name="Disable" Id="{c1d59cdf-0de0-4b38-b349-293a474b8321}" FolderPath="methods\">
       <Declaration><![CDATA[METHOD Disable : E_PROGRESS // RemoveAllAxis from CA Group, disable CA Group, disable all movers
 VAR_INPUT
   Execute     : BOOL;
@@ -421,6 +477,8 @@ END_VAR
 VAR_INST
   _nErrorId   : UDINT;
   _eState     : E_PROGRESS;
+  _nRep       : UINT;
+  _nErr       : E_PROGRESS;
 END_VAR
 ]]></Declaration>
       <Implementation>
@@ -442,6 +500,7 @@ OF
   E_PROGRESS.PROGRESS_INIT:
     IF Execute
     THEN
+      _nRep                     := 0;
       _nErrorId                 := 0;
 
       _XtsTransportCtrl.Cmd     := E_XTS_TRANSPORT_CTRL.CMD_NULL;
@@ -460,36 +519,48 @@ OF
   //-----------------------------------------------------------------------------
   E_PROGRESS.PROGRESS_BUSY:
     _XtsTransportCtrl.Cmd       := E_XTS_TRANSPORT_CTRL.CMD_GROUP_CLEAR; 
-    _eState                     := E_PROGRESS.PROGRESS_PREPARE;
+    IF (_XtsTransportState.State = E_XTS_TRANSPORT_STATE.TRANSPORT_GROUP_CLEAR + E_PROGRESS.PROGRESS_ERROR)
+    THEN
+      IF (_nRep < 3)
+      THEN
+        _XtsTransportCtrl.Cmd   := E_XTS_TRANSPORT_CTRL.CMD_NULL;
+        _nRep                   := _nRep + 1;
+      ELSE
+        _nErr                   := _eState;
+        _eState                 := E_PROGRESS.PROGRESS_ERROR;
+
+        _stMsg.eType            := E_MessageType.eMessageError;
+        _stMsg.eSubdevice       := e_Subdevice.Application_Disable;
+        _stMsg.iErrorNumber     := _XtsTransportCtrl.Cmd;
+        _stMsg.sText            := concat(TO_STRING(_eState), ': ');
+        _stMsg.sText            := concat(_stMsg.sText, TO_STRING(_XtsTransportCtrl.Cmd));
+        f_MessageSet(_stMsg);
+      END_IF
+    ELSIF (_XtsTransportState.State = E_XTS_TRANSPORT_STATE.TRANSPORT_GROUP_CLEAR + E_PROGRESS.PROGRESS_DONE)
+    THEN 
+      _nRep                     := 0;
+      _eState                   := E_PROGRESS.PROGRESS_PREPARE;
+    END_IF
+
   //-----------------------------------------------------------------------------
   //-----------------------------------------------------------------------------
   E_PROGRESS.PROGRESS_PREPARE:
-    IF (_XtsTransportState.State = E_XTS_TRANSPORT_STATE.TRANSPORT_GROUP_CLEAR + E_PROGRESS.PROGRESS_ERROR)
-    THEN
-      _eState                   := E_PROGRESS.PROGRESS_BUSY;
-      _XtsTransportCtrl.Cmd     := E_XTS_TRANSPORT_CTRL.CMD_NULL;
-
-      _nErrorId                 := _XtsTransportState.GroupInfo.GroupErrorId; 
-
-    ELSIF (_XtsTransportState.State = E_XTS_TRANSPORT_STATE.TRANSPORT_GROUP_CLEAR + E_PROGRESS.PROGRESS_DONE)
-    THEN
-      _eState                   := E_PROGRESS.PROGRESS_STARTUP;
-    END_IF
-  //-----------------------------------------------------------------------------
-  //-----------------------------------------------------------------------------
-  E_PROGRESS.PROGRESS_STARTUP:
     _XtsTransportCtrl.Cmd       := E_XTS_TRANSPORT_CTRL.CMD_MOVER_DISABLE; 
-    _eState                     := E_PROGRESS.PROGRESS_CHECK;
-  //-----------------------------------------------------------------------------
-  //-----------------------------------------------------------------------------
-  E_PROGRESS.PROGRESS_CHECK:
+
     IF (_XtsTransportState.State = E_XTS_TRANSPORT_STATE.TRANSPORT_MOVER_DISABLE + E_PROGRESS.PROGRESS_ERROR)
     THEN
-      _eState                   := E_PROGRESS.PROGRESS_ERROR;
+      IF (_nRep < 3)
+      THEN
+        _XtsTransportCtrl.Cmd   := E_XTS_TRANSPORT_CTRL.CMD_NULL;
+        _nRep                   := _nRep + 1;
+      ELSE
+        _nErr                   := _eState;
+        _eState                 := E_PROGRESS.PROGRESS_ERROR;
+      END_IF
 
       _stMsg.eType              := E_MessageType.eMessageError;
       _stMsg.eSubdevice         := e_Subdevice.Application_Disable;
-      _stMsg.iErrorNumber       := 0;
+      _stMsg.iErrorNumber       := _nRep;
       _stMsg.sText              := concat(TO_STRING(_eState), ': ');
       f_MessageSet(_stMsg);
 
@@ -514,7 +585,7 @@ Disable                         := _eState;
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Enable" Id="{51767aef-3d3b-4973-9946-b6ec66b91d19}" FolderPath="methods\">
+    <Method Name="Enable" Id="{651b2cc7-e6a4-4288-9780-a809359072b3}" FolderPath="methods\">
       <Declaration><![CDATA[METHOD Enable : E_PROGRESS // AddAllAxis to CA Group, Enable CA Group, Enable all movers
 VAR_INPUT
   Execute     : BOOL;
@@ -522,6 +593,8 @@ END_VAR
 VAR_INST
   _nErrorId   : UDINT;
   _eState     : E_PROGRESS;
+  _nRep       : UINT;
+  _nErr       : E_PROGRESS;
 END_VAR
 ]]></Declaration>
       <Implementation>
@@ -640,7 +713,7 @@ Enable                          := _eState;
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Init" Id="{ab722eef-0388-45b6-85d1-7a5a0fed75bd}" FolderPath="methods\">
+    <Method Name="Init" Id="{f6cc8dce-2ca3-479d-8a91-62ff52f10681}" FolderPath="methods\">
       <Declaration><![CDATA[METHOD Init       : E_PROGRESS  
 VAR_INPUT
   Execute         : BOOL;
@@ -713,7 +786,7 @@ OF
     _eResult                              := _ItfCollectors[_nInstance].Init(TRUE);
     IF (_eResult = E_PROGRESS.PROGRESS_ERROR)
     THEN
-      memcpy(ADR(_nInstanceError), ADR(_nInstance), SIZEOF(_nInstance));
+      memcpy(ADR(_nInstanceError), ADR(_nInstance), SIZEOF(_nInstance)); // force memcpy, since e_instance is strict
 
       _eState                             := E_PROGRESS.PROGRESS_ERROR;
 
@@ -731,7 +804,7 @@ OF
   //-----------------------------------------------------------------------------------------------------
   //-----------------------------------------------------------------------------------------------------
   E_PROGRESS.PROGRESS_STARTUP:
-    IF (_nInstance < E_INSTANCE.INSTANCE_MAX-1)
+    IF (_nInstance < GVL_APPLICATION.MAX_PROCESS)
     THEN
       _nInstance                          := _nInstance + 1;
       _eState                             := E_PROGRESS.PROGRESS_PREPARE;
@@ -765,7 +838,18 @@ OF
         IF (_XtsTransportState.XpuInfo.IdDetectionValid) OR
            (_XtsTransportState.XpuInfo.IdDetectionMode = 0)
         THEN
-          _eState                         := E_PROGRESS.PROGRESS_WORKING;
+          IF (_ItfTicketList.InitList())
+          THEN
+            _eState                       := E_PROGRESS.PROGRESS_WORKING;
+          ELSE
+            _eState                       := E_PROGRESS.PROGRESS_ERROR;
+      
+            _stMsg.eType                  := E_MessageType.eMessageError;
+            _stMsg.eSubdevice             := e_Subdevice.Application_Init;
+            _stMsg.iErrorNumber           := 0;
+            _stMsg.sText                  := concat(TO_STRING(_eState), ': _ItfTicketList.InitList');
+            f_MessageSet(_stMsg);
+          END_IF
         END_IF
       END_IF
     END_IF
@@ -789,9 +873,9 @@ Init                                      := _eState;
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="MessageLevel" Id="{75b3b401-3d18-42e5-90df-8cac469d9946}" FolderPath="properties\">
+    <Property Name="MessageLevel" Id="{183e3bc4-a8ef-4331-a5df-316e677af681}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY MessageLevel : e_MessageType]]></Declaration>
-      <Get Name="Get" Id="{14e09632-b9f9-4924-bbbd-ec9781609fab}">
+      <Get Name="Get" Id="{8cce78ae-a917-4761-96d5-521a88db10f6}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -800,7 +884,7 @@ END_VAR
 ]]></ST>
         </Implementation>
       </Get>
-      <Set Name="Set" Id="{940048a6-54e6-4562-9da8-ed83616a9106}">
+      <Set Name="Set" Id="{29acb9a6-5ece-475f-acb7-618e0052317c}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -810,10 +894,111 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="State" Id="{fdba28c5-fd22-4379-8205-51455c4503c8}" FolderPath="properties\">
+    <Method Name="Proceed" Id="{0c19b7b4-ceef-4b8c-983f-e9452d89c513}" FolderPath="methods\">
+      <Declaration><![CDATA[METHOD Proceed : e_progress
+VAR_INPUT
+  Execute     : BOOL;
+END_VAR
+VAR_INST
+  _nErrorId   : UDINT;
+  _eState     : E_PROGRESS;
+END_VAR]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[//-----------------------------------------------------------------------------
+IF NOT Execute 
+THEN 
+	_eState                       := E_PROGRESS.PROGRESS_INIT; 
+END_IF 
+//-----------------------------------------------------------------------------
+IF NOT Check() 
+THEN 
+	Proceed                       := E_PROGRESS.PROGRESS_ERROR; 
+	RETURN; 
+END_IF
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+CASE _eState
+OF
+  E_PROGRESS.PROGRESS_INIT:
+    IF Execute
+    THEN
+      _nErrorId                 := 0;
+
+      _XtsTransportCtrl.Cmd     := E_XTS_TRANSPORT_CTRL.CMD_NULL;
+      _eState                   := E_PROGRESS.PROGRESS_BUSY;
+
+      IF (_MessageLevel > E_MessageType.eMessageError)
+      THEN
+        _stMsg.eType            := E_MessageType.eMessageInfo;
+        _stMsg.eSubdevice       := e_Subdevice.Application_Proceed;
+        _stMsg.iErrorNumber     := 0;
+        _stMsg.sText            := concat(TO_STRING(_eState), ': ');
+        f_MessageSet(_stMsg);
+      END_IF
+    END_IF
+  //-----------------------------------------------------------------------------
+  //-----------------------------------------------------------------------------
+  E_PROGRESS.PROGRESS_BUSY:
+    _XtsTransportCtrl.Cmd       := E_XTS_TRANSPORT_CTRL.CMD_TRANSPORT_RESTART;
+
+    IF (_XtsTransportState.State = E_XTS_TRANSPORT_STATE.TRANSPORT_RESTART + E_PROGRESS.PROGRESS_ERROR)
+    THEN
+      _eState                   := E_PROGRESS.PROGRESS_ERROR;
+      _nErrorId                 := _XtsTransportState.GroupInfo.GroupErrorId; 
+
+    ELSIF (_XtsTransportState.State = E_XTS_TRANSPORT_STATE.TRANSPORT_RESTART + E_PROGRESS.PROGRESS_DONE)
+    THEN
+      _eState                   := E_PROGRESS.PROGRESS_PREPARE;
+    END_IF
+  //-----------------------------------------------------------------------------
+  // spare states: 
+  //  - the work is done for the YardMaster
+  //  - you can now work on the CTRL/STATE structures of the Instances
+  //-----------------------------------------------------------------------------
+  E_PROGRESS.PROGRESS_PREPARE:
+    _eState                     := E_PROGRESS.PROGRESS_STARTUP;
+  //---------------------------------------------------------------------------------------------------------------
+  //---------------------------------------------------------------------------------------------------------------
+  E_PROGRESS.PROGRESS_STARTUP:
+    _eState                     := E_PROGRESS.PROGRESS_CHECK;
+  //---------------------------------------------------------------------------------------------------------------
+  //---------------------------------------------------------------------------------------------------------------
+  E_PROGRESS.PROGRESS_CHECK:
+    _eState                     := E_PROGRESS.PROGRESS_OCCUPIED;
+  //---------------------------------------------------------------------------------------------------------------
+  //---------------------------------------------------------------------------------------------------------------
+  E_PROGRESS.PROGRESS_OCCUPIED:
+    _eState                     := E_PROGRESS.PROGRESS_WORKING;
+  //---------------------------------------------------------------------------------------------------------------
+  //---------------------------------------------------------------------------------------------------------------
+  E_PROGRESS.PROGRESS_WORKING:
+    _eState                     := E_PROGRESS.PROGRESS_STILL_WORKING;
+  //---------------------------------------------------------------------------------------------------------------
+  //---------------------------------------------------------------------------------------------------------------
+  E_PROGRESS.PROGRESS_STILL_WORKING:
+    _eState                     := E_PROGRESS.PROGRESS_DONE;
+
+    IF (_MessageLevel > E_MessageType.eMessageError)
+    THEN
+      _stMsg.eType              := E_MessageType.eMessageInfo;
+      _stMsg.eSubdevice         := e_Subdevice.Application_Proceed;
+      _stMsg.iErrorNumber       := 0;
+      _stMsg.sText              := concat(TO_STRING(_eState), ': ');
+      f_MessageSet(_stMsg);
+    END_IF
+
+END_CASE
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+
+Proceed                         := _eState;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="State" Id="{1f1b4419-48e4-4962-9aa7-de02094f25fa}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY State : REFERENCE TO ST_YARD_STATE
 ]]></Declaration>
-      <Set Name="Set" Id="{6fb63032-c021-47b2-9672-c9607ad424c1}">
+      <Set Name="Set" Id="{49bc8d75-15de-4a16-a4ea-0390921d10c3}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -823,9 +1008,9 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="TicketList" Id="{10354cc1-1d7c-4a0f-a7bb-b287fba370ca}" FolderPath="properties\">
+    <Property Name="TicketList" Id="{683db55f-4f46-4877-bc99-37dbe9d8cf1b}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY TicketList : I_Process_LinkedList]]></Declaration>
-      <Set Name="Set" Id="{ea1daaa1-b1d4-4301-bffa-873a66214086}">
+      <Set Name="Set" Id="{a80327a4-0dc0-4c2b-8f76-36bbae5fa3dc}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -834,7 +1019,7 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Method Name="Work" Id="{8d062624-30d1-4465-a152-6dcbaac15b0e}" FolderPath="methods\">
+    <Method Name="Work" Id="{fe39982d-98cf-4052-9fe2-522bf03ab663}" FolderPath="methods\">
       <Declaration><![CDATA[METHOD Work : E_PROGRESS // commands TransportUnit to TRANSPORT_START
 VAR_INPUT
   Execute     : BOOL;
@@ -936,10 +1121,10 @@ Work                            := _eState;
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="XtsTransportCtrl" Id="{5f6cc21b-cb5f-47bb-b3e6-a1a78d9341a1}" FolderPath="properties\">
+    <Property Name="XtsTransportCtrl" Id="{173c4544-2f20-4ba1-a15f-676bd4c0d09e}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY XtsTransportCtrl : REFERENCE TO ST_XTS_TRANSPORT_CTRL
 ]]></Declaration>
-      <Set Name="Set" Id="{249b8b7a-2d2b-48ca-896c-4c360c3c6d7f}">
+      <Set Name="Set" Id="{0dc42d36-5193-47ad-8978-9eea839acb17}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -950,10 +1135,10 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="XtsTransportState" Id="{3997ef1a-6333-4545-add0-c3aa6af11a49}" FolderPath="properties\">
+    <Property Name="XtsTransportState" Id="{db80a7bc-71fc-4483-853c-c0da01bd4fd3}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY XtsTransportState : REFERENCE TO ST_XTS_TRANSPORT_STATE
 ]]></Declaration>
-      <Set Name="Set" Id="{c34f1112-ea2f-4e7e-b2a5-e988837777d5}">
+      <Set Name="Set" Id="{35307bdc-ee58-4e04-830c-badba219b2bc}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -964,17 +1149,16 @@ END_VAR
       </Set>
     </Property>
     <LineIds Name="fb_YardMaster">
-      <LineId Id="1" Count="70" />
+      <LineId Id="1" Count="71" />
     </LineIds>
     <LineIds Name="fb_YardMaster.Check">
-      <LineId Id="1" Count="49" />
+      <LineId Id="1" Count="55" />
     </LineIds>
     <LineIds Name="fb_YardMaster.Clear">
-      <LineId Id="110" Count="113" />
-      <LineId Id="94" Count="0" />
+      <LineId Id="1" Count="146" />
     </LineIds>
     <LineIds Name="fb_YardMaster.Cmd">
-      <LineId Id="1" Count="65" />
+      <LineId Id="1" Count="74" />
     </LineIds>
     <LineIds Name="fb_YardMaster.CollectorInterfaces.Set">
       <LineId Id="1" Count="1" />
@@ -983,19 +1167,22 @@ END_VAR
       <LineId Id="1" Count="1" />
     </LineIds>
     <LineIds Name="fb_YardMaster.Disable">
-      <LineId Id="1" Count="87" />
+      <LineId Id="1" Count="100" />
     </LineIds>
     <LineIds Name="fb_YardMaster.Enable">
       <LineId Id="1" Count="112" />
     </LineIds>
     <LineIds Name="fb_YardMaster.Init">
-      <LineId Id="1" Count="131" />
+      <LineId Id="1" Count="142" />
     </LineIds>
     <LineIds Name="fb_YardMaster.MessageLevel.Get">
       <LineId Id="1" Count="1" />
     </LineIds>
     <LineIds Name="fb_YardMaster.MessageLevel.Set">
       <LineId Id="1" Count="1" />
+    </LineIds>
+    <LineIds Name="fb_YardMaster.Proceed">
+      <LineId Id="1" Count="88" />
     </LineIds>
     <LineIds Name="fb_YardMaster.State.Set">
       <LineId Id="1" Count="1" />

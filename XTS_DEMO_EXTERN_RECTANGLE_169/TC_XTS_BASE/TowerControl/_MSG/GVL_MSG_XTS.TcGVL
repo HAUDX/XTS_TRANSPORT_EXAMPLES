@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1">
-  <GVL Name="GVL_MSG_XTS" Id="{c2e345b3-2b9f-45c1-8725-592dbd785157}">
+  <GVL Name="GVL_MSG_XTS" Id="{ef98d107-b271-4a7b-af78-e6484b61b2f6}">
     <Declaration><![CDATA[{attribute 'qualified_only'}
 VAR_GLOBAL CONSTANT
   //-----------------------------------------------------------------------------
@@ -88,6 +88,10 @@ VAR_GLOBAL
   //-----------------------------------------------------------------------------
   //-----------------------------------------------------------------------------
   //-----------------------------------------------------------------------------
+  MessageLevelXpu                 : E_MessageType;
+  MessageLevelStations            : ARRAY[1..MAX_STATION] OF E_MessageType;
+
+  MessageLevelProcess             : ARRAY[1..MAX_PROCESS] OF E_MessageType;
 
 {IF defined (TEST)}
   {info 'TEST logging enabled'}

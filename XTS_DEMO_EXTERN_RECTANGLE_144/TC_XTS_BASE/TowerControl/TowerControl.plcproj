@@ -19,9 +19,6 @@
     <CompilerDefines />
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="APPLICATION\fb_TicketConductor.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
     <Compile Include="APPLICATION\fb_DisposableHeros.TcPOU">
       <SubType>Code</SubType>
     </Compile>
@@ -41,10 +38,25 @@
     <Compile Include="APPLICATION\_types\Collector\E_PROCESS_STATE.TcDUT">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="APPLICATION\_types\Collector\fb_ProcessCollector.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\Collector\fb_StationCollector.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\Collector\I_ProcessCollector.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Include="APPLICATION\_types\Collector\ST_PROCESS_CTRL.TcDUT">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="APPLICATION\_types\Collector\ST_PROCESS_STATE.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\Conductors\fb_ProcessConductor.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\Conductors\fb_TicketConductor.TcPOU">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="APPLICATION\_types\Instance\E_INSTANCE.TcDUT">
@@ -57,6 +69,9 @@
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="APPLICATION\_types\Instance\E_INSTANCE_STATE.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\Instance\fb_Instance.TcPOU">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="APPLICATION\_types\Instance\ST_INSTANCE_CTRL.TcDUT">
@@ -98,7 +113,19 @@
     <Compile Include="APPLICATION\_types\LinkedList\ST_PROCESS_LIST_RESULT.TcDUT">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="APPLICATION\_types\TransportPrimitives\fb_DistributorByQueue.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\TransportPrimitives\fb_DistributorByTicket.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\TransportPrimitives\fb_ProcessByTicket.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Include="APPLICATION\_types\YardMaster\E_YARD_CHECK.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\YardMaster\fb_YardMaster.TcPOU">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="APPLICATION\_types\YardMaster\ST_YARD_CTRL.TcDUT">
@@ -176,11 +203,12 @@
     </Compile>
     <Compile Include="XTS_TRANSPORT\GVL_XTS.TcGVL">
       <SubType>Code</SubType>
-      <LinkAlways>true</LinkAlways>
     </Compile>
     <Compile Include="XTS_TRANSPORT\GVL_XTS_CONSTANTS.TcGVL">
       <SubType>Code</SubType>
-      <LinkAlways>true</LinkAlways>
+    </Compile>
+    <Compile Include="XTS_TRANSPORT\GVL_XTS_VERSION.TcGVL">
+      <SubType>Code</SubType>
     </Compile>
     <Compile Include="XTS_TRANSPORT\Mover\types\E_MOVER_CHECK.TcDUT">
       <SubType>Code</SubType>
@@ -236,6 +264,42 @@
     <Compile Include="XTS_TRANSPORT\Xpu\types\ST_XPU_STATE.TcDUT">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="XTS_TRANSPORT\XtsStation\types\E_STATION_CHECK.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="XTS_TRANSPORT\XtsStation\types\E_STATION_CTRL.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="XTS_TRANSPORT\XtsStation\types\E_STATION_GEAR_DISTANCE_AXIS.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="XTS_TRANSPORT\XtsStation\types\E_STATION_STATE.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="XTS_TRANSPORT\XtsStation\types\E_STATION_TYPE.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="XTS_TRANSPORT\XtsStation\types\ST_STATION_CTRL.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="XTS_TRANSPORT\XtsStation\types\ST_STATION_GEAR_PARAMETER.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="XTS_TRANSPORT\XtsStation\types\ST_STATION_LIST_RESULT.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="XTS_TRANSPORT\XtsStation\types\ST_STATION_MOVER_DATA.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="XTS_TRANSPORT\XtsStation\types\ST_STATION_PARAMETER.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="XTS_TRANSPORT\XtsStation\types\ST_STATION_STATE.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="XTS_TRANSPORT\XtsStation\types\T_NEST_OFFSET.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Include="XTS_TRANSPORT\XtsTransportUnit\types\E_XTS_TRANSPORT_CHECK.TcDUT">
       <SubType>Code</SubType>
     </Compile>
@@ -252,6 +316,18 @@
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="XTS_TRANSPORT\_Visualization\GROUP_VISU.TcVIS">
+      <SubType>Code</SubType>
+      <DependentUpon>Visualization Manager.TcVMO</DependentUpon>
+    </Compile>
+    <Compile Include="XTS_TRANSPORT\_Visualization\MOVER_VISU_1.TcVIS">
+      <SubType>Code</SubType>
+      <DependentUpon>Visualization Manager.TcVMO</DependentUpon>
+    </Compile>
+    <Compile Include="XTS_TRANSPORT\_Visualization\SELECTOR_VISU_1.TcVIS">
+      <SubType>Code</SubType>
+      <DependentUpon>Visualization Manager.TcVMO</DependentUpon>
+    </Compile>
+    <Compile Include="XTS_TRANSPORT\_Visualization\STATION_VISU_1.TcVIS">
       <SubType>Code</SubType>
       <DependentUpon>Visualization Manager.TcVMO</DependentUpon>
     </Compile>
@@ -275,6 +351,10 @@
       <DependentUpon>Visualization Manager.TcVMO</DependentUpon>
     </Compile>
     <Compile Include="XTS_TRANSPORT\_Visualization\XPU_VISU.TcVIS">
+      <SubType>Code</SubType>
+      <DependentUpon>Visualization Manager.TcVMO</DependentUpon>
+    </Compile>
+    <Compile Include="XTS_TRANSPORT\_Visualization\XTS_TRANSPORT.TcVIS">
       <SubType>Code</SubType>
       <DependentUpon>Visualization Manager.TcVMO</DependentUpon>
     </Compile>
@@ -438,8 +518,10 @@
     <Folder Include="APPLICATION" />
     <Folder Include="APPLICATION\_types" />
     <Folder Include="APPLICATION\_types\Collector" />
+    <Folder Include="APPLICATION\_types\Conductors" />
     <Folder Include="APPLICATION\_types\Instance" />
     <Folder Include="APPLICATION\_types\LinkedList" />
+    <Folder Include="APPLICATION\_types\TransportPrimitives" />
     <Folder Include="APPLICATION\_types\YardMaster" />
     <Folder Include="MAPPING" />
     <Folder Include="MAPPING\_types" />
@@ -452,6 +534,8 @@
     <Folder Include="XTS_TRANSPORT\Mover\types" />
     <Folder Include="XTS_TRANSPORT\Xpu" />
     <Folder Include="XTS_TRANSPORT\Xpu\types" />
+    <Folder Include="XTS_TRANSPORT\XtsStation" />
+    <Folder Include="XTS_TRANSPORT\XtsStation\types" />
     <Folder Include="XTS_TRANSPORT\XtsTransportUnit" />
     <Folder Include="XTS_TRANSPORT\XtsTransportUnit\types" />
     <Folder Include="XTS_TRANSPORT\_Visualization" />

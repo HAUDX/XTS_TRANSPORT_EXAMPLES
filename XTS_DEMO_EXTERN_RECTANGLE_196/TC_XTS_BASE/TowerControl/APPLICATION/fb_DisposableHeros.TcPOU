@@ -31,6 +31,7 @@ FUNCTION_BLOCK fb_DisposableHeros // Soldier boy, made of clay, now an empty she
 VAR_INPUT
   Start         : BOOL;           // Back to the front
   DwellTime     : TIME;           // Sounding of the clock that ticks
+  {attribute 'displaymode':='bin'}
   StationMask   : T_PROCESS;      // molded day by day
   {attribute 'displaymode':='bin'}
   NestMask      : BYTE;
@@ -183,7 +184,7 @@ OF
 
       IF (_nTicketCount MOD 7 = 0)
       THEN
-        _stProcessData.NestMask               := 2#11111101;
+        _stProcessData.NestMask               := 2#101;
       ELSE
         _stProcessData.NestMask               := _wNestMaskTarget;
       END_IF

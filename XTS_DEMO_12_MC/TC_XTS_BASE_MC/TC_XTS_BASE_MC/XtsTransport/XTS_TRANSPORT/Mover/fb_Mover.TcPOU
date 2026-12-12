@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.13">
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.20">
   <POU Name="fb_Mover" Id="{0329c584-f72c-48ef-81e9-d36f2b915502}" SpecialFunc="None">
     <Declaration><![CDATA[//---------------------------------------------------------------------------------------------------------------
 //
@@ -168,7 +168,7 @@ THEN
 
   _stMsg.eType            := E_MessageType.eMessageError;
   _stMsg.eSubdevice       := e_Subdevice.AxisControl;
-  _stMsg.iErrorNumber     := _nErrorIdMover;
+  _stMsg.iErrorNumber     := _nErrorIdPower;
   _stMsg.sText            := 'Axis Error';
   f_MessageSet(_stMsg);
 END_IF
@@ -526,9 +526,9 @@ OF
         _stMsg.eType          := E_MessageType.eMessageError;
         _stMsg.eSubdevice     := e_Subdevice.fbGearInPosCa;
         _stMsg.iErrorNumber   := _nErrorId;
-        _stMsg.sText          := concat('_rModActPos: ', TO_STRING(_rPosLate));
+        _stMsg.sText          := concat('_rModActPos: ', LREAL_TO_FMTSTR(_rPosLate,3,FALSE ));
         _stMsg.sText          := concat(_stMsg.sText, '; ModuloSyncPosSlave + stMoveData.Delta: ');
-        _stMsg.sText          := concat(_stMsg.sText, TO_STRING(_rPos));
+        _stMsg.sText          := concat(_stMsg.sText, LREAL_TO_FMTSTR(_rPos,3,FALSE ));
         f_MessageSet(_stMsg);
       END_IF
     END_IF
@@ -608,7 +608,7 @@ OF
     ELSIF _fbGearInPosCa.CommandAborted
     THEN
       _bError                 := TRUE;
-      _eState                 := E_PROGRESS.PROGRESS_OCCUPIED;
+      _eState                 := E_PROGRESS.PROGRESS_ERROR;
 
       _stMsg.eType            := E_MessageType.eMessageWarning;
       _stMsg.eSubdevice       := e_Subdevice.fbGearInPosCa;
@@ -1111,7 +1111,7 @@ OF
         _stMsg.eSubdevice     := e_Subdevice.fbMovePtP;
         _stMsg.iErrorNumber   := _nErrorId;
         _stMsg.sText          := concat(TO_STRING(_eState), ': ');
-        _stMsg.sText          := concat(_stMsg.sText, concat('stMoveData.rPos: ', TO_STRING(stMoveData.rPos)));
+        _stMsg.sText          := concat(_stMsg.sText, concat('stMoveData.rPos: ', LREAL_TO_FMTSTR(stMoveData.rPos,3,FALSE )));
         f_MessageSet(_stMsg);
       END_IF
 END_CASE
@@ -1154,7 +1154,7 @@ OF
         _stMsg.iErrorNumber   := _nErrorId;
         _stMsg.sText          := concat(TO_STRING(_eState), ': ');
         _stMsg.sText          := concat(_stMsg.sText, '.ModuloActPos: ');
-        _stMsg.sText          := concat(_stMsg.sText, TO_STRING(_Mover.NcToPlc.ModuloActPos));
+        _stMsg.sText          := concat(_stMsg.sText, LREAL_TO_FMTSTR(_Mover.NcToPlc.ModuloActPos,3,FALSE ));
         f_MessageSet(_stMsg);
       END_IF
     END_IF
@@ -1185,8 +1185,8 @@ OF
             Execute           := FALSE);
 
 
-    ELSIF (_Mover.NcToPlc.ActPos > _fbMoveAbs.Position - _rDelta) AND
-          (_Mover.NcToPlc.ActPos < _fbMoveAbs.Position + _rDelta)
+    ELSIF (_Mover.NcToPlc.SetPos > _fbMoveAbs.Position - _rDelta) AND
+          (_Mover.NcToPlc.SetPos < _fbMoveAbs.Position + _rDelta)
     THEN
       IF NOT _Mover.Status.Moving
       THEN
@@ -1198,7 +1198,7 @@ OF
           _stMsg.eSubdevice   := e_Subdevice.fbMovePtP;
           _stMsg.iErrorNumber := _nErrorId;
           _stMsg.sText        := concat(TO_STRING(_eState), ': ');
-          _stMsg.sText        := concat(_stMsg.sText, concat('ModActPos: ', TO_STRING(_Mover.NcToPlc.ModuloActPos)));
+          _stMsg.sText        := concat(_stMsg.sText, concat('ModActPos: ', LREAL_TO_FMTSTR(_Mover.NcToPlc.ModuloActPos,3,FALSE )));
           f_MessageSet(_stMsg);
         END_IF
       _fbMoveAbs( 
@@ -1275,7 +1275,7 @@ OF
       _stMsg.eSubdevice       := e_Subdevice.fbMoveToPosCa;
       _stMsg.iErrorNumber     := _nErrorId;
       _stMsg.sText            := concat(TO_STRING(_eState), ': ');
-      _stMsg.sText            := concat(_stMsg.sText, concat('stMoveData.rPos: ', TO_STRING(stMoveData.rPos)));
+      _stMsg.sText            := concat(_stMsg.sText, concat('stMoveData.rPos: ', LREAL_TO_FMTSTR(stMoveData.rPos,3,FALSE )));
       f_MessageSet(_stMsg);
     END_IF
 END_CASE
@@ -1321,7 +1321,7 @@ OF
         _stMsg.iErrorNumber   := _nErrorId;
         _stMsg.sText          := concat(TO_STRING(_eState), ': ');
         _stMsg.sText          := concat(_stMsg.sText, '.ModuloActPos: ');
-        _stMsg.sText          := concat(_stMsg.sText, TO_STRING(_Mover.NcToPlc.ModuloActPos));
+        _stMsg.sText          := concat(_stMsg.sText, LREAL_TO_FMTSTR(_Mover.NcToPlc.ModuloActPos,3,FALSE ));
         f_MessageSet(_stMsg);
       END_IF
     END_IF
@@ -1345,16 +1345,17 @@ OF
 
       _eState                 := E_PROGRESS.PROGRESS_ERROR;
 
+
       _stMsg.eType            := E_MessageType.eMessageError;
       _stMsg.eSubdevice       := e_Subdevice.fbMoveToPosCa;
       _stMsg.iErrorNumber     := _nErrorId;
       _stMsg.sText            := concat(TO_STRING(_eState), ': ');
-      _stMsg.sText            := concat(_stMsg.sText, concat('ModActPos: ', TO_STRING(_Mover.NcToPlc.ModuloActPos)));
+      _stMsg.sText            := concat(_stMsg.sText, concat('ModActPos: ', LREAL_TO_FMTSTR(_Mover.NcToPlc.ModuloActPos,3,FALSE )));
 
       f_MessageSet(_stMsg);
 
-    ELSIF (_Mover.NcToPlc.ActPos > _fbMoveAbsCa.Position - _rDelta) AND
-          (_Mover.NcToPlc.ActPos < _fbMoveAbsCa.Position + _rDelta)
+    ELSIF (_Mover.NcToPlc.SetPos > _fbMoveAbsCa.Position - _rDelta) AND
+          (_Mover.NcToPlc.SetPos < _fbMoveAbsCa.Position + _rDelta)
     THEN
       IF NOT _Mover.Status.Moving
       THEN
@@ -1366,7 +1367,7 @@ OF
           _stMsg.eSubdevice   := e_Subdevice.fbMoveToPosCa;
           _stMsg.iErrorNumber := _nErrorId;
           _stMsg.sText        := concat(TO_STRING(_eState), ': ');
-          _stMsg.sText        := concat(_stMsg.sText, concat('ModActPos: ', TO_STRING(_Mover.NcToPlc.ModuloActPos)));
+          _stMsg.sText        := concat(_stMsg.sText, concat('ModActPos: ', LREAL_TO_FMTSTR(_Mover.NcToPlc.ModuloActPos,3,FALSE )));
           f_MessageSet(_stMsg);
         END_IF
       _fbMoveAbsCa( 
@@ -1623,8 +1624,8 @@ OF
         _stMsg.iErrorNumber   := _nErrorId;
         _stMsg.sText          := concat(TO_STRING(_eState), ': ');
         _stMsg.sText          := concat(_stMsg.sText, '.SetPos: ');
-        _stMsg.sText          := concat(_stMsg.sText, TO_STRING(_Mover.NcToPlc.SetPos));
-        //f_MessageSet(_stMsg);
+        _stMsg.sText          := concat(_stMsg.sText, LREAL_TO_FMTSTR(_Mover.NcToPlc.SetPos,3,FALSE ));
+        f_MessageSet(_stMsg);
       END_IF
     END_IF
 END_CASE
@@ -1641,7 +1642,7 @@ OF
       _bError                 := TRUE;
       _nErrorId               := _fbSendAbsCa.ErrorId;
       _stInfo.nErrorId        := _nErrorId;
-      _fbMoveAbsCa( 
+      _fbSendAbsCa( 
             Axis              := _Mover, 
             Execute           := FALSE);
 
@@ -1664,10 +1665,10 @@ OF
         _stMsg.iErrorNumber   := _nErrorId;
         _stMsg.sText          := concat(TO_STRING(_eState), ': ');
         _stMsg.sText          := concat(_stMsg.sText, '.SetPos: ');
-        _stMsg.sText          := concat(_stMsg.sText, TO_STRING(_Mover.NcToPlc.SetPos));
+        _stMsg.sText          := concat(_stMsg.sText, LREAL_TO_FMTSTR(_Mover.NcToPlc.SetPos,3,FALSE ));
         _stMsg.sText          := concat(_stMsg.sText, ' ');
         _stMsg.sText          := concat(_stMsg.sText, '.ActVelo: ');
-        _stMsg.sText          := concat(_stMsg.sText, TO_STRING(_Mover.NcToPlc.ActVelo));
+        _stMsg.sText          := concat(_stMsg.sText, LREAL_TO_FMTSTR(_Mover.NcToPlc.ActVelo,3,FALSE ));
 
         f_MessageSet(_stMsg);
       END_IF
@@ -1810,26 +1811,9 @@ OF
         _stMsg.iErrorNumber   := _nErrorId;
         _stMsg.sText            := concat(TO_STRING(_eState), ': ');
         _stMsg.sText          := concat(_stMsg.sText, '_rModActPos: ');
-        _stMsg.sText          := concat(_stMsg.sText, TO_STRING(_rModActPos));
-        //f_MessageSet(_stMsg);
-      END_IF
-(*
-    ELSIF (_Mover.NcToPlc.ActPos > _rStart + stMoveData.rDistance)
-    THEN
-      _eState                 := E_PROGRESS.PROGRESS_DONE;
-
-      IF (_eMessageLevel < E_MessageType.eMessageError)
-      THEN
-        _stMsg.eType          := E_MessageType.eMessageInfo;
-        _stMsg.eSubdevice     := e_Subdevice.fbSendToModuloPosCa;
-        _stMsg.iErrorNumber   := _nErrorId;
-        _stMsg.sText          := TO_STRING(_eState);
+        _stMsg.sText          := concat(_stMsg.sText, LREAL_TO_FMTSTR(_rModActPos,3,FALSE ));
         f_MessageSet(_stMsg);
       END_IF
-      _fbMoveAbsCa( 
-            Axis              := _Mover, 
-            Execute           := FALSE);
-*)
     END_IF
 END_CASE
 //-----------------------------------------------------------------------------
@@ -1843,9 +1827,9 @@ OF
     IF _fbSendAbsCa.Error
     THEN
       _bError                 := TRUE;
-      _nErrorId               := _fbMoveAbsCa.ErrorId;
+      _nErrorId               := _fbSendAbsCa.ErrorId;
       _stInfo.nErrorId        := _nErrorId;
-      _fbMoveAbsCa( 
+      _fbSendAbsCa( 
             Axis              := _Mover, 
             Execute           := FALSE);
 
@@ -1870,10 +1854,10 @@ OF
         _stMsg.iErrorNumber   := _nErrorId;
         _stMsg.sText          := concat(TO_STRING(_eState), ': ');
         _stMsg.sText          := concat(_stMsg.sText, '_rModActPos: ');
-        _stMsg.sText          := concat(_stMsg.sText, TO_STRING(_rModActPos));
+        _stMsg.sText          := concat(_stMsg.sText, LREAL_TO_FMTSTR(_rModActPos,3,FALSE ));
         _stMsg.sText          := concat(_stMsg.sText, ' ');
         _stMsg.sText          := concat(_stMsg.sText, '.ActVelo: ');
-        _stMsg.sText          := concat(_stMsg.sText, TO_STRING(_Mover.NcToPlc.ActVelo));
+        _stMsg.sText          := concat(_stMsg.sText, LREAL_TO_FMTSTR(_Mover.NcToPlc.ActVelo,3,FALSE ));
         f_MessageSet(_stMsg);
       END_IF
       _fbSendAbsCa( 
@@ -2322,6 +2306,7 @@ Stop                          := _eState;
       <LineId Id="613" Count="3" />
       <LineId Id="612" Count="0" />
       <LineId Id="474" Count="0" />
+      <LineId Id="659" Count="0" />
       <LineId Id="578" Count="3" />
       <LineId Id="624" Count="1" />
       <LineId Id="582" Count="1" />
@@ -2373,7 +2358,8 @@ Stop                          := _eState;
     <LineIds Name="fb_Mover.SendToModuloPosCa">
       <LineId Id="545" Count="100" />
       <LineId Id="728" Count="0" />
-      <LineId Id="646" Count="57" />
+      <LineId Id="646" Count="10" />
+      <LineId Id="674" Count="29" />
       <LineId Id="730" Count="0" />
       <LineId Id="729" Count="0" />
       <LineId Id="704" Count="23" />

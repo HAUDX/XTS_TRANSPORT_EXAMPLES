@@ -1,41 +1,41 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1">
-  <Itf Name="I_MessageData" Id="{48260021-0110-462c-9e4f-8e8a8dd08cb9}">
+  <Itf Name="I_MessageData" Id="{eda0af8d-36cf-4b37-ab64-e18e01d7e887}">
     <Declaration><![CDATA[INTERFACE I_MessageData
 ]]></Declaration>
-    <Property Name="DirRoot" Id="{c3e2af01-3ad5-48f2-9b58-2dc31653f722}">
+    <Property Name="DirRoot" Id="{40ab2547-e2d4-420e-a0ff-d79114422538}">
       <Declaration><![CDATA[PROPERTY DirRoot : POINTER to string(255)]]></Declaration>
-      <Set Name="Set" Id="{16ce2d7f-a6bb-42cb-842d-8feb219be1e1}">
+      <Set Name="Set" Id="{1a108dbe-2cbd-4f92-821b-aea12b9127b5}">
         <Declaration><![CDATA[]]></Declaration>
       </Set>
     </Property>
-    <Property Name="ErrorIndex" Id="{4aef5dc9-1ad1-43e3-8e45-6861a1955285}">
+    <Property Name="ErrorIndex" Id="{b2e6faea-9dc7-473b-a40c-d050874a15d6}">
       <Declaration><![CDATA[PROPERTY ErrorIndex : reference to uint]]></Declaration>
-      <Set Name="Set" Id="{fb2e462d-6fc5-4a50-88c0-d4d89d3837c8}">
+      <Set Name="Set" Id="{cdb53937-ba8e-4845-9a92-1981bbc2a481}">
         <Declaration><![CDATA[]]></Declaration>
       </Set>
     </Property>
-    <Property Name="FileRoot" Id="{9ea9f99d-1a0a-40b1-a806-26df7ffa0c02}">
+    <Property Name="FileRoot" Id="{14d2ff11-8ba9-4bc4-853d-44e8722a1a5f}">
       <Declaration><![CDATA[PROPERTY FileRoot : pointer to string(255)]]></Declaration>
-      <Set Name="Set" Id="{1c9ad8da-4bf1-4f2d-9ff3-bdb38d033368}">
+      <Set Name="Set" Id="{7e35757c-7dc3-4d53-869f-c7daae554462}">
         <Declaration><![CDATA[]]></Declaration>
       </Set>
     </Property>
-    <Property Name="LocalTime" Id="{7870b48e-98fc-4dfd-bee8-44c6b1049760}">
+    <Property Name="LocalTime" Id="{92ecc9da-6d31-4d49-8d38-c538e5846533}">
       <Declaration><![CDATA[PROPERTY LocalTime : pointer to DT]]></Declaration>
-      <Set Name="Set" Id="{e3bde52b-6469-4eeb-afad-06af73c1ff1d}">
+      <Set Name="Set" Id="{359c8212-78ae-47a6-8b7c-4ad08c6a6909}">
         <Declaration><![CDATA[]]></Declaration>
       </Set>
     </Property>
-    <Property Name="MessageIndex" Id="{4f8a49dd-111c-4c4b-9a99-7ea550ef9f5b}">
+    <Property Name="MessageIndex" Id="{fb606a0b-146d-4d5c-bed1-1642c1ae190f}">
       <Declaration><![CDATA[PROPERTY MessageIndex : reference to uint]]></Declaration>
-      <Set Name="Set" Id="{42ba1132-3f92-4da6-bf8d-a085ce303ea1}">
+      <Set Name="Set" Id="{d9b90799-76c7-44de-9e6c-1bd7351e95a2}">
         <Declaration><![CDATA[]]></Declaration>
       </Set>
     </Property>
-    <Property Name="MsgList" Id="{1e606063-8de7-442d-900c-7480207e6636}">
+    <Property Name="MsgList" Id="{5169619d-d78d-4059-b2b1-59de183fa2fd}">
       <Declaration><![CDATA[PROPERTY MsgList : pointer to ARRAY[1..GVL_MSG_XTS.MAX_MESSAGE] OF st_message]]></Declaration>
-      <Set Name="Set" Id="{fde3c6ed-601a-480d-9091-c1f7c65326cc}">
+      <Set Name="Set" Id="{c77f9d71-4c7b-4e99-a6dd-993b123b8eb0}">
         <Declaration><![CDATA[]]></Declaration>
       </Set>
     </Property>

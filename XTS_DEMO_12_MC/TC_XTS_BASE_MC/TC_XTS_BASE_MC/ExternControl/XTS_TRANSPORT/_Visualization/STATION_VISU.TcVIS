@@ -1,11 +1,11 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1">
-  <Visu Name="STATION_VISU" Id="{d7e95df4-7db2-4b3d-aff9-4b9f2e1fdad6}">
+  <Visu Name="STATION_VISU" Id="{60f47e98-75b0-44ae-aa71-a1fad1d97216}">
     <XmlArchive>
       <Data>
         <o xml:space="preserve" t="VisualObject">
           <n n="LastVisuLanguageModelEntry" />
-          <v n="UniqueIdGenerator">"15"</v>
+          <v n="UniqueIdGenerator">"42"</v>
           <o n="VisualElemList" t="VisualElemList">
             <l n="VisualElementList" t="VisualElemCollection" cet="GenericVisualElem">
               <o>
@@ -171,7 +171,7 @@
                 <n n="VisualElementFrameInformation" />
                 <d n="VisualElementInputActions" t="Hashtable" />
                 <v n="VisualElementIdentification">{f00d2acb-f33c-4b49-a372-b991e0f586d5}</v>
-                <v n="VisualElementOwningObjectGuid">{d7e95df4-7db2-4b3d-aff9-4b9f2e1fdad6}</v>
+                <v n="VisualElementOwningObjectGuid">{60f47e98-75b0-44ae-aa71-a1fad1d97216}</v>
                 <a n="LMGuids" et="Guid" />
                 <d n="SubElements" t="Hashtable" />
                 <v n="VisualElementId">1</v>
@@ -324,7 +324,7 @@
                     </o>
                     <o>
                       <v n="Id">2477733581L</v>
-                      <v n="Value">"MAIN.nStationSelected"</v>
+                      <v n="Value">"MAIN_XTS.nStationSelected"</v>
                     </o>
                     <o>
                       <v n="Id">2597686782L</v>
@@ -359,11 +359,12 @@
                       <v n="DialogPosition" t="DialogPositionSetting">UseGlobalSetting</v>
                       <v n="DialogXPos">""</v>
                       <v n="DialogYPos">""</v>
+                      <v n="InputType_4_9_0_0">""</v>
                     </o>
                   </a>
                 </d>
                 <v n="VisualElementIdentification">{dfdf4f4d-a305-4202-95d5-a0d710199a6d}</v>
-                <v n="VisualElementOwningObjectGuid">{d7e95df4-7db2-4b3d-aff9-4b9f2e1fdad6}</v>
+                <v n="VisualElementOwningObjectGuid">{60f47e98-75b0-44ae-aa71-a1fad1d97216}</v>
                 <a n="LMGuids" et="Guid" />
                 <d n="SubElements" t="Hashtable" />
                 <v n="VisualElementId">3</v>
@@ -536,7 +537,7 @@
                 <n n="VisualElementFrameInformation" />
                 <d n="VisualElementInputActions" t="Hashtable" />
                 <v n="VisualElementIdentification">{eef24c30-83e9-40ab-b3ab-21df28f7906f}</v>
-                <v n="VisualElementOwningObjectGuid">{d7e95df4-7db2-4b3d-aff9-4b9f2e1fdad6}</v>
+                <v n="VisualElementOwningObjectGuid">{60f47e98-75b0-44ae-aa71-a1fad1d97216}</v>
                 <a n="LMGuids" et="Guid" />
                 <d n="SubElements" t="Hashtable" />
                 <v n="VisualElementId">12</v>
@@ -709,7 +710,7 @@
                 <n n="VisualElementFrameInformation" />
                 <d n="VisualElementInputActions" t="Hashtable" />
                 <v n="VisualElementIdentification">{04ad0cb5-7c4b-4870-b044-e2213bca9baa}</v>
-                <v n="VisualElementOwningObjectGuid">{d7e95df4-7db2-4b3d-aff9-4b9f2e1fdad6}</v>
+                <v n="VisualElementOwningObjectGuid">{60f47e98-75b0-44ae-aa71-a1fad1d97216}</v>
                 <a n="LMGuids" et="Guid" />
                 <d n="SubElements" t="Hashtable" />
                 <v n="VisualElementId">14</v>
@@ -862,7 +863,7 @@
                     </o>
                     <o>
                       <v n="Id">2477733581L</v>
-                      <v n="Value">"GVL_XTS.StationState[MAIN.nStationSelected].nQueue"</v>
+                      <v n="Value">"GVL_XTS.StationState[MAIN_XTS.nStationSelected].nQueue"</v>
                     </o>
                     <o>
                       <v n="Id">2597686782L</v>
@@ -882,7 +883,7 @@
                 <n n="VisualElementFrameInformation" />
                 <d n="VisualElementInputActions" t="Hashtable" />
                 <v n="VisualElementIdentification">{af691619-5020-4b23-abb5-ede0292a068f}</v>
-                <v n="VisualElementOwningObjectGuid">{d7e95df4-7db2-4b3d-aff9-4b9f2e1fdad6}</v>
+                <v n="VisualElementOwningObjectGuid">{60f47e98-75b0-44ae-aa71-a1fad1d97216}</v>
                 <a n="LMGuids" et="Guid" />
                 <d n="SubElements" t="Hashtable" />
                 <v n="VisualElementId">5</v>
@@ -1035,7 +1036,7 @@
                     </o>
                     <o>
                       <v n="Id">2477733581L</v>
-                      <v n="Value">"GVL_XTS.StationState[MAIN.nStationSelected].nMoverId"</v>
+                      <v n="Value">"GVL_XTS.StationState[MAIN_XTS.nStationSelected].nMoverId"</v>
                     </o>
                     <o>
                       <v n="Id">2597686782L</v>
@@ -1055,7 +1056,7 @@
                 <n n="VisualElementFrameInformation" />
                 <d n="VisualElementInputActions" t="Hashtable" />
                 <v n="VisualElementIdentification">{668b8aa6-ea99-4c7c-b458-ba11d5e5c7a3}</v>
-                <v n="VisualElementOwningObjectGuid">{d7e95df4-7db2-4b3d-aff9-4b9f2e1fdad6}</v>
+                <v n="VisualElementOwningObjectGuid">{60f47e98-75b0-44ae-aa71-a1fad1d97216}</v>
                 <a n="LMGuids" et="Guid" />
                 <d n="SubElements" t="Hashtable" />
                 <v n="VisualElementId">7</v>
@@ -1208,7 +1209,7 @@
                     </o>
                     <o>
                       <v n="Id">2477733581L</v>
-                      <v n="Value">"MAIN.sStationStateMask"</v>
+                      <v n="Value">"MAIN_XTS.sStationStateMask"</v>
                     </o>
                     <o>
                       <v n="Id">2597686782L</v>
@@ -1228,7 +1229,7 @@
                 <n n="VisualElementFrameInformation" />
                 <d n="VisualElementInputActions" t="Hashtable" />
                 <v n="VisualElementIdentification">{fbacb1c2-1b08-4510-a2d1-99a8af3d64aa}</v>
-                <v n="VisualElementOwningObjectGuid">{d7e95df4-7db2-4b3d-aff9-4b9f2e1fdad6}</v>
+                <v n="VisualElementOwningObjectGuid">{60f47e98-75b0-44ae-aa71-a1fad1d97216}</v>
                 <a n="LMGuids" et="Guid" />
                 <d n="SubElements" t="Hashtable" />
                 <v n="VisualElementId">9</v>
@@ -1381,7 +1382,7 @@
                     </o>
                     <o>
                       <v n="Id">2477733581L</v>
-                      <v n="Value">"MAIN.sStationState"</v>
+                      <v n="Value">"MAIN_XTS.sStationState"</v>
                     </o>
                     <o>
                       <v n="Id">2597686782L</v>
@@ -1401,7 +1402,7 @@
                 <n n="VisualElementFrameInformation" />
                 <d n="VisualElementInputActions" t="Hashtable" />
                 <v n="VisualElementIdentification">{00c3f18f-b809-41be-bc6e-a89ae825bd76}</v>
-                <v n="VisualElementOwningObjectGuid">{d7e95df4-7db2-4b3d-aff9-4b9f2e1fdad6}</v>
+                <v n="VisualElementOwningObjectGuid">{60f47e98-75b0-44ae-aa71-a1fad1d97216}</v>
                 <a n="LMGuids" et="Guid" />
                 <d n="SubElements" t="Hashtable" />
                 <v n="VisualElementId">16</v>
@@ -1567,7 +1568,7 @@
                     </o>
                     <o>
                       <v n="Id">397264524L</v>
-                      <v n="Value">"GVL_XTS.StationCtrl[MAIN.nStationSelected].eCmd"</v>
+                      <v n="Value">"GVL_XTS.StationCtrl[MAIN_XTS.nStationSelected].eCmd"</v>
                     </o>
                     <o>
                       <v n="Id">2597686782L</v>
@@ -1595,7 +1596,7 @@
                 <n n="VisualElementFrameInformation" />
                 <d n="VisualElementInputActions" t="Hashtable" />
                 <v n="VisualElementIdentification">{9f113820-c9a4-4531-8fa4-da5a26e22a3e}</v>
-                <v n="VisualElementOwningObjectGuid">{d7e95df4-7db2-4b3d-aff9-4b9f2e1fdad6}</v>
+                <v n="VisualElementOwningObjectGuid">{60f47e98-75b0-44ae-aa71-a1fad1d97216}</v>
                 <a n="LMGuids" et="Guid" />
                 <d n="SubElements" t="Hashtable" />
                 <v n="VisualElementId">18</v>
@@ -1748,7 +1749,7 @@
                     </o>
                     <o>
                       <v n="Id">2477733581L</v>
-                      <v n="Value">"GVL_XTS.StationCtrl[MAIN.nStationSelected].rOffset"</v>
+                      <v n="Value">"GVL_XTS.StationCtrl[MAIN_XTS.nStationSelected].rOffset"</v>
                     </o>
                     <o>
                       <v n="Id">2597686782L</v>
@@ -1768,7 +1769,7 @@
                 <n n="VisualElementFrameInformation" />
                 <d n="VisualElementInputActions" t="Hashtable" />
                 <v n="VisualElementIdentification">{03f7881a-cbbe-40cd-8e86-1c5c7c084b84}</v>
-                <v n="VisualElementOwningObjectGuid">{d7e95df4-7db2-4b3d-aff9-4b9f2e1fdad6}</v>
+                <v n="VisualElementOwningObjectGuid">{60f47e98-75b0-44ae-aa71-a1fad1d97216}</v>
                 <a n="LMGuids" et="Guid" />
                 <d n="SubElements" t="Hashtable" />
                 <v n="VisualElementId">20</v>
@@ -1921,7 +1922,7 @@
                     </o>
                     <o>
                       <v n="Id">2477733581L</v>
-                      <v n="Value">"GVL_XTS.StationCtrl[MAIN.nStationSelected].nTargetStation"</v>
+                      <v n="Value">"GVL_XTS.StationCtrl[MAIN_XTS.nStationSelected].nTargetStation"</v>
                     </o>
                     <o>
                       <v n="Id">2597686782L</v>
@@ -1956,11 +1957,12 @@
                       <v n="DialogPosition" t="DialogPositionSetting">UseGlobalSetting</v>
                       <v n="DialogXPos">""</v>
                       <v n="DialogYPos">""</v>
+                      <v n="InputType_4_9_0_0">""</v>
                     </o>
                   </a>
                 </d>
                 <v n="VisualElementIdentification">{5c9d04bd-34de-4735-b8a9-788b8def78ba}</v>
-                <v n="VisualElementOwningObjectGuid">{d7e95df4-7db2-4b3d-aff9-4b9f2e1fdad6}</v>
+                <v n="VisualElementOwningObjectGuid">{60f47e98-75b0-44ae-aa71-a1fad1d97216}</v>
                 <a n="LMGuids" et="Guid" />
                 <d n="SubElements" t="Hashtable" />
                 <v n="VisualElementId">22</v>
@@ -2113,7 +2115,7 @@
                     </o>
                     <o>
                       <v n="Id">2477733581L</v>
-                      <v n="Value">"MAIN.sStationCtrlMask"</v>
+                      <v n="Value">"MAIN_XTS.sStationCtrlMask"</v>
                     </o>
                     <o>
                       <v n="Id">2597686782L</v>
@@ -2133,7 +2135,7 @@
                 <n n="VisualElementFrameInformation" />
                 <d n="VisualElementInputActions" t="Hashtable" />
                 <v n="VisualElementIdentification">{06287099-944b-49e7-ba46-67c08d314b78}</v>
-                <v n="VisualElementOwningObjectGuid">{d7e95df4-7db2-4b3d-aff9-4b9f2e1fdad6}</v>
+                <v n="VisualElementOwningObjectGuid">{60f47e98-75b0-44ae-aa71-a1fad1d97216}</v>
                 <a n="LMGuids" et="Guid" />
                 <d n="SubElements" t="Hashtable" />
                 <v n="VisualElementId">24</v>
@@ -2151,7 +2153,7 @@
                       <l n="VisualElemMemberList" t="VisualElemMemberCollection" cet="VisualElemMember">
                         <o>
                           <v n="Id">1186196937L</v>
-                          <v n="Value">"GVL_XTS.StationCtrl[MAIN.nStationSelected].nMask.0"</v>
+                          <v n="Value">"GVL_XTS.StationCtrl[MAIN_XTS.nStationSelected].nMask.0"</v>
                         </o>
                       </l>
                     </o>
@@ -2314,7 +2316,7 @@
                 <n n="VisualElementFrameInformation" />
                 <d n="VisualElementInputActions" t="Hashtable" />
                 <v n="VisualElementIdentification">{b7cec0dc-883a-47ab-97e3-abc32f25e0b1}</v>
-                <v n="VisualElementOwningObjectGuid">{d7e95df4-7db2-4b3d-aff9-4b9f2e1fdad6}</v>
+                <v n="VisualElementOwningObjectGuid">{60f47e98-75b0-44ae-aa71-a1fad1d97216}</v>
                 <a n="LMGuids" et="Guid" />
                 <d n="SubElements" t="Hashtable" />
                 <v n="VisualElementId">25</v>
@@ -2332,7 +2334,7 @@
                       <l n="VisualElemMemberList" t="VisualElemMemberCollection" cet="VisualElemMember">
                         <o>
                           <v n="Id">1186196937L</v>
-                          <v n="Value">"GVL_XTS.StationCtrl[MAIN.nStationSelected].nMask.1"</v>
+                          <v n="Value">"GVL_XTS.StationCtrl[MAIN_XTS.nStationSelected].nMask.1"</v>
                         </o>
                       </l>
                     </o>
@@ -2495,7 +2497,7 @@
                 <n n="VisualElementFrameInformation" />
                 <d n="VisualElementInputActions" t="Hashtable" />
                 <v n="VisualElementIdentification">{ee48d5a8-3554-4f66-83cd-11d1123d90f3}</v>
-                <v n="VisualElementOwningObjectGuid">{d7e95df4-7db2-4b3d-aff9-4b9f2e1fdad6}</v>
+                <v n="VisualElementOwningObjectGuid">{60f47e98-75b0-44ae-aa71-a1fad1d97216}</v>
                 <a n="LMGuids" et="Guid" />
                 <d n="SubElements" t="Hashtable" />
                 <v n="VisualElementId">27</v>
@@ -2513,7 +2515,7 @@
                       <l n="VisualElemMemberList" t="VisualElemMemberCollection" cet="VisualElemMember">
                         <o>
                           <v n="Id">1186196937L</v>
-                          <v n="Value">"GVL_XTS.StationCtrl[MAIN.nStationSelected].nMask.2"</v>
+                          <v n="Value">"GVL_XTS.StationCtrl[MAIN_XTS.nStationSelected].nMask.2"</v>
                         </o>
                       </l>
                     </o>
@@ -2676,7 +2678,7 @@
                 <n n="VisualElementFrameInformation" />
                 <d n="VisualElementInputActions" t="Hashtable" />
                 <v n="VisualElementIdentification">{89055165-29ae-481a-a13d-080faf991489}</v>
-                <v n="VisualElementOwningObjectGuid">{d7e95df4-7db2-4b3d-aff9-4b9f2e1fdad6}</v>
+                <v n="VisualElementOwningObjectGuid">{60f47e98-75b0-44ae-aa71-a1fad1d97216}</v>
                 <a n="LMGuids" et="Guid" />
                 <d n="SubElements" t="Hashtable" />
                 <v n="VisualElementId">29</v>
@@ -2694,7 +2696,7 @@
                       <l n="VisualElemMemberList" t="VisualElemMemberCollection" cet="VisualElemMember">
                         <o>
                           <v n="Id">1186196937L</v>
-                          <v n="Value">"GVL_XTS.StationCtrl[MAIN.nStationSelected].nMask.3"</v>
+                          <v n="Value">"GVL_XTS.StationCtrl[MAIN_XTS.nStationSelected].nMask.3"</v>
                         </o>
                       </l>
                     </o>
@@ -2857,7 +2859,7 @@
                 <n n="VisualElementFrameInformation" />
                 <d n="VisualElementInputActions" t="Hashtable" />
                 <v n="VisualElementIdentification">{7a7ca01f-5b35-4235-9f8c-11fb1f5a1673}</v>
-                <v n="VisualElementOwningObjectGuid">{d7e95df4-7db2-4b3d-aff9-4b9f2e1fdad6}</v>
+                <v n="VisualElementOwningObjectGuid">{60f47e98-75b0-44ae-aa71-a1fad1d97216}</v>
                 <a n="LMGuids" et="Guid" />
                 <d n="SubElements" t="Hashtable" />
                 <v n="VisualElementId">31</v>
@@ -2875,7 +2877,7 @@
                       <l n="VisualElemMemberList" t="VisualElemMemberCollection" cet="VisualElemMember">
                         <o>
                           <v n="Id">1186196937L</v>
-                          <v n="Value">"GVL_XTS.StationCtrl[MAIN.nStationSelected].nMask.4"</v>
+                          <v n="Value">"GVL_XTS.StationCtrl[MAIN_XTS.nStationSelected].nMask.4"</v>
                         </o>
                       </l>
                     </o>
@@ -3038,7 +3040,7 @@
                 <n n="VisualElementFrameInformation" />
                 <d n="VisualElementInputActions" t="Hashtable" />
                 <v n="VisualElementIdentification">{7dd567b7-c728-4524-a98e-ce7f25524f7b}</v>
-                <v n="VisualElementOwningObjectGuid">{d7e95df4-7db2-4b3d-aff9-4b9f2e1fdad6}</v>
+                <v n="VisualElementOwningObjectGuid">{60f47e98-75b0-44ae-aa71-a1fad1d97216}</v>
                 <a n="LMGuids" et="Guid" />
                 <d n="SubElements" t="Hashtable" />
                 <v n="VisualElementId">33</v>
@@ -3056,7 +3058,7 @@
                       <l n="VisualElemMemberList" t="VisualElemMemberCollection" cet="VisualElemMember">
                         <o>
                           <v n="Id">1186196937L</v>
-                          <v n="Value">"GVL_XTS.StationCtrl[MAIN.nStationSelected].nMask.5"</v>
+                          <v n="Value">"GVL_XTS.StationCtrl[MAIN_XTS.nStationSelected].nMask.5"</v>
                         </o>
                       </l>
                     </o>
@@ -3219,7 +3221,7 @@
                 <n n="VisualElementFrameInformation" />
                 <d n="VisualElementInputActions" t="Hashtable" />
                 <v n="VisualElementIdentification">{f8efbb20-7d3e-4a66-8ea8-3acec21a7057}</v>
-                <v n="VisualElementOwningObjectGuid">{d7e95df4-7db2-4b3d-aff9-4b9f2e1fdad6}</v>
+                <v n="VisualElementOwningObjectGuid">{60f47e98-75b0-44ae-aa71-a1fad1d97216}</v>
                 <a n="LMGuids" et="Guid" />
                 <d n="SubElements" t="Hashtable" />
                 <v n="VisualElementId">35</v>
@@ -3237,7 +3239,7 @@
                       <l n="VisualElemMemberList" t="VisualElemMemberCollection" cet="VisualElemMember">
                         <o>
                           <v n="Id">1186196937L</v>
-                          <v n="Value">"GVL_XTS.StationCtrl[MAIN.nStationSelected].nMask.6"</v>
+                          <v n="Value">"GVL_XTS.StationCtrl[MAIN_XTS.nStationSelected].nMask.6"</v>
                         </o>
                       </l>
                     </o>
@@ -3400,7 +3402,7 @@
                 <n n="VisualElementFrameInformation" />
                 <d n="VisualElementInputActions" t="Hashtable" />
                 <v n="VisualElementIdentification">{035fe654-cd12-4c4e-9d59-4762cf7269d7}</v>
-                <v n="VisualElementOwningObjectGuid">{d7e95df4-7db2-4b3d-aff9-4b9f2e1fdad6}</v>
+                <v n="VisualElementOwningObjectGuid">{60f47e98-75b0-44ae-aa71-a1fad1d97216}</v>
                 <a n="LMGuids" et="Guid" />
                 <d n="SubElements" t="Hashtable" />
                 <v n="VisualElementId">37</v>
@@ -3418,7 +3420,7 @@
                       <l n="VisualElemMemberList" t="VisualElemMemberCollection" cet="VisualElemMember">
                         <o>
                           <v n="Id">1186196937L</v>
-                          <v n="Value">"GVL_XTS.StationCtrl[MAIN.nStationSelected].nMask.7"</v>
+                          <v n="Value">"GVL_XTS.StationCtrl[MAIN_XTS.nStationSelected].nMask.7"</v>
                         </o>
                       </l>
                     </o>
@@ -3581,7 +3583,7 @@
                 <n n="VisualElementFrameInformation" />
                 <d n="VisualElementInputActions" t="Hashtable" />
                 <v n="VisualElementIdentification">{d19d0f08-64a5-49f1-9dfe-93584353a4e5}</v>
-                <v n="VisualElementOwningObjectGuid">{d7e95df4-7db2-4b3d-aff9-4b9f2e1fdad6}</v>
+                <v n="VisualElementOwningObjectGuid">{60f47e98-75b0-44ae-aa71-a1fad1d97216}</v>
                 <a n="LMGuids" et="Guid" />
                 <d n="SubElements" t="Hashtable" />
                 <v n="VisualElementId">39</v>
@@ -3671,7 +3673,7 @@
                     </o>
                     <o>
                       <v n="Id">1999528970L</v>
-                      <v n="Value">"MAIN.bStationEnable"</v>
+                      <v n="Value">"MAIN_XTS.bStationEnable"</v>
                     </o>
                     <o>
                       <v n="Id">3719097617L</v>
@@ -3756,13 +3758,13 @@
                   <v>OnMouseClick</v>
                   <a cet="STSnippetInputAction">
                     <o>
-                      <v n="STSnippet">"GVL_XTS.StationCtrl[MAIN.nStationSelected].eCmd := E_STATION_CTRL.STATION_ENABLE;
+                      <v n="STSnippet">"GVL_XTS.StationCtrl[MAIN_XTS.nStationSelected].Cmd := E_STATION_CTRL.STATION_ENABLE;
 "</v>
                     </o>
                   </a>
                 </d>
                 <v n="VisualElementIdentification">{f2c513de-e16d-4a48-b9e8-23762af8b212}</v>
-                <v n="VisualElementOwningObjectGuid">{d7e95df4-7db2-4b3d-aff9-4b9f2e1fdad6}</v>
+                <v n="VisualElementOwningObjectGuid">{60f47e98-75b0-44ae-aa71-a1fad1d97216}</v>
                 <a n="LMGuids" et="Guid" />
                 <d n="SubElements" t="Hashtable" />
                 <v n="VisualElementId">42</v>
@@ -3852,7 +3854,7 @@
                     </o>
                     <o>
                       <v n="Id">1999528970L</v>
-                      <v n="Value">"MAIN.bStationEnter"</v>
+                      <v n="Value">"MAIN_XTS.bStationEnter"</v>
                     </o>
                     <o>
                       <v n="Id">3719097617L</v>
@@ -3937,13 +3939,13 @@
                   <v>OnMouseClick</v>
                   <a cet="STSnippetInputAction">
                     <o>
-                      <v n="STSnippet">"GVL_XTS.StationCtrl[MAIN.nStationSelected].eCmd := E_STATION_CTRL.STATION_MOVER_ENTER;
+                      <v n="STSnippet">"GVL_XTS.StationCtrl[MAIN_XTS.nStationSelected].Cmd := E_STATION_CTRL.STATION_MOVER_ENTER;
 "</v>
                     </o>
                   </a>
                 </d>
                 <v n="VisualElementIdentification">{99cbadd6-a603-42cf-9f0a-d1004b2f424a}</v>
-                <v n="VisualElementOwningObjectGuid">{d7e95df4-7db2-4b3d-aff9-4b9f2e1fdad6}</v>
+                <v n="VisualElementOwningObjectGuid">{60f47e98-75b0-44ae-aa71-a1fad1d97216}</v>
                 <a n="LMGuids" et="Guid" />
                 <d n="SubElements" t="Hashtable" />
                 <v n="VisualElementId">44</v>
@@ -4033,7 +4035,7 @@
                     </o>
                     <o>
                       <v n="Id">1999528970L</v>
-                      <v n="Value">"MAIN.bStationStart"</v>
+                      <v n="Value">"MAIN_XTS.bStationStart"</v>
                     </o>
                     <o>
                       <v n="Id">3719097617L</v>
@@ -4118,13 +4120,13 @@
                   <v>OnMouseClick</v>
                   <a cet="STSnippetInputAction">
                     <o>
-                      <v n="STSnippet">"GVL_XTS.StationCtrl[MAIN.nStationSelected].eCmd := E_STATION_CTRL.STATION_PROCESS_START;
+                      <v n="STSnippet">"GVL_XTS.StationCtrl[MAIN_XTS.nStationSelected].Cmd := E_STATION_CTRL.STATION_PROCESS_START;
 "</v>
                     </o>
                   </a>
                 </d>
                 <v n="VisualElementIdentification">{cf4419d8-aff5-4ee9-9e71-0458a313c38d}</v>
-                <v n="VisualElementOwningObjectGuid">{d7e95df4-7db2-4b3d-aff9-4b9f2e1fdad6}</v>
+                <v n="VisualElementOwningObjectGuid">{60f47e98-75b0-44ae-aa71-a1fad1d97216}</v>
                 <a n="LMGuids" et="Guid" />
                 <d n="SubElements" t="Hashtable" />
                 <v n="VisualElementId">46</v>
@@ -4214,7 +4216,7 @@
                     </o>
                     <o>
                       <v n="Id">1999528970L</v>
-                      <v n="Value">"MAIN.bStationDone"</v>
+                      <v n="Value">"MAIN_XTS.bStationDone"</v>
                     </o>
                     <o>
                       <v n="Id">3719097617L</v>
@@ -4299,13 +4301,13 @@
                   <v>OnMouseClick</v>
                   <a cet="STSnippetInputAction">
                     <o>
-                      <v n="STSnippet">"GVL_XTS.StationCtrl[MAIN.nStationSelected].eCmd := E_STATION_CTRL.STATION_PROCESS_DONE;
+                      <v n="STSnippet">"GVL_XTS.StationCtrl[MAIN_XTS.nStationSelected].Cmd := E_STATION_CTRL.STATION_PROCESS_DONE;
 "</v>
                     </o>
                   </a>
                 </d>
                 <v n="VisualElementIdentification">{5d3caa8f-ba01-42e1-aaa1-566f75fe2bed}</v>
-                <v n="VisualElementOwningObjectGuid">{d7e95df4-7db2-4b3d-aff9-4b9f2e1fdad6}</v>
+                <v n="VisualElementOwningObjectGuid">{60f47e98-75b0-44ae-aa71-a1fad1d97216}</v>
                 <a n="LMGuids" et="Guid" />
                 <d n="SubElements" t="Hashtable" />
                 <v n="VisualElementId">48</v>
@@ -4395,7 +4397,7 @@
                     </o>
                     <o>
                       <v n="Id">1999528970L</v>
-                      <v n="Value">"MAIN.bStationOut"</v>
+                      <v n="Value">"MAIN_XTS.bStationOut"</v>
                     </o>
                     <o>
                       <v n="Id">3719097617L</v>
@@ -4480,13 +4482,13 @@
                   <v>OnMouseClick</v>
                   <a cet="STSnippetInputAction">
                     <o>
-                      <v n="STSnippet">"GVL_XTS.StationCtrl[MAIN.nStationSelected].eCmd := E_STATION_CTRL.STATION_MOVER_OUT;
+                      <v n="STSnippet">"GVL_XTS.StationCtrl[MAIN_XTS.nStationSelected].Cmd := E_STATION_CTRL.STATION_MOVER_OUT;
 "</v>
                     </o>
                   </a>
                 </d>
                 <v n="VisualElementIdentification">{60da53b1-a4e7-413e-8a9b-6d64fc8d68f0}</v>
-                <v n="VisualElementOwningObjectGuid">{d7e95df4-7db2-4b3d-aff9-4b9f2e1fdad6}</v>
+                <v n="VisualElementOwningObjectGuid">{60f47e98-75b0-44ae-aa71-a1fad1d97216}</v>
                 <a n="LMGuids" et="Guid" />
                 <d n="SubElements" t="Hashtable" />
                 <v n="VisualElementId">50</v>
@@ -4576,7 +4578,7 @@
                     </o>
                     <o>
                       <v n="Id">1999528970L</v>
-                      <v n="Value">"MAIN.bStationGone"</v>
+                      <v n="Value">"MAIN_XTS.bStationGone"</v>
                     </o>
                     <o>
                       <v n="Id">3719097617L</v>
@@ -4661,13 +4663,13 @@
                   <v>OnMouseClick</v>
                   <a cet="STSnippetInputAction">
                     <o>
-                      <v n="STSnippet">"GVL_XTS.StationCtrl[MAIN.nStationSelected].eCmd := E_STATION_CTRL.STATION_MOVER_GONE;
+                      <v n="STSnippet">"GVL_XTS.StationCtrl[MAIN_XTS.nStationSelected].Cmd := E_STATION_CTRL.STATION_MOVER_GONE;
 "</v>
                     </o>
                   </a>
                 </d>
                 <v n="VisualElementIdentification">{4778cb94-5a2d-4068-8500-54b3228d2d09}</v>
-                <v n="VisualElementOwningObjectGuid">{d7e95df4-7db2-4b3d-aff9-4b9f2e1fdad6}</v>
+                <v n="VisualElementOwningObjectGuid">{60f47e98-75b0-44ae-aa71-a1fad1d97216}</v>
                 <a n="LMGuids" et="Guid" />
                 <d n="SubElements" t="Hashtable" />
                 <v n="VisualElementId">52</v>
@@ -4875,7 +4877,7 @@
                               </o>
                               <v n="TypeNodeId" t="Int16">3</v>
                               <v n="TypeNodeIdLong">1217457711L</v>
-                              <v n="LibraryId">"visuelemswincontrols, 4.8.0.0 (system)"</v>
+                              <v n="LibraryId">"visuelemswincontrols, 4.10.0.0 (system)"</v>
                               <n n="ElementId" />
                               <n n="DisplayTextId" />
                               <n n="DescriptionTextID" />
@@ -4906,7 +4908,7 @@
                             </o>
                             <v n="TypeNodeId" t="Int16">2</v>
                             <v n="TypeNodeIdLong">2702530833L</v>
-                            <v n="LibraryId">"visuelemswincontrols, 4.8.0.0 (system)"</v>
+                            <v n="LibraryId">"visuelemswincontrols, 4.10.0.0 (system)"</v>
                             <n n="ElementId" />
                             <v n="DisplayTextId">"TL_ElementProperties.Column"</v>
                             <n n="DescriptionTextID" />
@@ -4942,7 +4944,7 @@
                             </o>
                             <v n="TypeNodeId" t="Int16">3</v>
                             <v n="TypeNodeIdLong">1217457711L</v>
-                            <v n="LibraryId">"visuelemswincontrols, 4.8.0.0 (system)"</v>
+                            <v n="LibraryId">"visuelemswincontrols, 4.10.0.0 (system)"</v>
                             <n n="ElementId" />
                             <n n="DisplayTextId" />
                             <n n="DescriptionTextID" />
@@ -4968,14 +4970,13 @@
                             <v>TL_ElementProperties.Columns</v>
                             <v>DisplayValue</v>
                             <v></v>
-                            <v>''DOCU__COMMENT</v>
-                            <v> This structure contains the definition of the table columns.</v>
                             <v>DynamicArray</v>
                             <v></v>
                             <v>Editable</v>
                             <v>False</v>
                             <v>''NORMAL__COMMENT</v>
-                            <v> the node for this element in the property view should have no value, i.e. ''</v>
+                            <v> This structure contains the definition of the table columns.
+ the node for this element in the property view should have no value, i.e. ''</v>
                             <v>PreventBlobInitRec</v>
                             <v>VisuStructRectangle</v>
                             <v>SortFlag</v>
@@ -4989,7 +4990,7 @@
                         </o>
                         <v n="TypeNodeId" t="Int16">1</v>
                         <v n="TypeNodeIdLong">1668544811L</v>
-                        <v n="LibraryId">"visuelemswincontrols, 4.8.0.0 (system)"</v>
+                        <v n="LibraryId">"visuelemswincontrols, 4.10.0.0 (system)"</v>
                         <n n="ElementId" />
                         <v n="DisplayTextId">"TL_ElementProperties.Columns"</v>
                         <v n="DescriptionTextID">"TL_ElementProperties.Desc_Columns"</v>
@@ -5068,7 +5069,7 @@
                     </o>
                     <o>
                       <v n="Id">72808681L</v>
-                      <v n="Value">"MAIN.tStationSelectedQueue"</v>
+                      <v n="Value">"MAIN_XTS.tStationSelectedQueue"</v>
                     </o>
                     <o>
                       <v n="Id">1128707560L</v>
@@ -5083,7 +5084,7 @@
                       <o n="Value" t="DataVariableInformation">
                         <v n="DataArrayType">"ARRAY [1..MAX_LIST_NODES] OF ST_STATION_MOVER_DATA"</v>
                         <v n="ColumnCount">4</v>
-                        <v n="RowCount">6</v>
+                        <v n="RowCount">200</v>
                         <v n="FirstColumnIndex">0</v>
                         <v n="FirstRowIndex">1</v>
                         <a n="ColumnTypes" cet="TypeClass">
@@ -5093,17 +5094,17 @@
                           <v>Real</v>
                         </a>
                         <a n="ColumnNames" cet="String">
-                          <v>MAIN.tStationSelectedQueue[INDEX].nMoverId</v>
-                          <v>MAIN.tStationSelectedQueue[INDEX].nTargetStation</v>
-                          <v>MAIN.tStationSelectedQueue[INDEX].nMask</v>
-                          <v>MAIN.tStationSelectedQueue[INDEX].rOffset</v>
+                          <v>MAIN_XTS.tStationSelectedQueue[INDEX].nMoverId</v>
+                          <v>MAIN_XTS.tStationSelectedQueue[INDEX].nTargetStation</v>
+                          <v>MAIN_XTS.tStationSelectedQueue[INDEX].nMask</v>
+                          <v>MAIN_XTS.tStationSelectedQueue[INDEX].rOffset</v>
                         </a>
                         <v n="BaseType">false</v>
                         <a n="Bounds" cet="ArrayBound">
                           <o>
-                            <v n="IsVariableBound">false</v>
-                            <v n="Identifier">"XTS_Parameter.MAX_LIST_NODES"</v>
-                            <v n="Value">6</v>
+                            <v n="IsVariableBound">true</v>
+                            <v n="Identifier">"GVL_XTS_CONSTANTS.MAX_LIST_NODES"</v>
+                            <v n="Value">200</v>
                           </o>
                         </a>
                         <v n="ArrayType" t="EArrayType">Invalid</v>
@@ -5131,51 +5132,51 @@
                     </o>
                     <o>
                       <v n="Id">3854506369L</v>
-                      <v n="Value">"MAIN.tStationSelectedQueue[INDEX].nMoverId"</v>
+                      <v n="Value">"MAIN_XTS.tStationSelectedQueue[INDEX].nMoverId"</v>
                     </o>
                     <o>
                       <v n="Id">1892666644L</v>
-                      <v n="Value">"MAIN.tStationSelectedQueue[INDEX].nTargetStation"</v>
+                      <v n="Value">"MAIN_XTS.tStationSelectedQueue[INDEX].nTargetStation"</v>
                     </o>
                     <o>
                       <v n="Id">338671338L</v>
-                      <v n="Value">"MAIN.tStationSelectedQueue[INDEX].nMask"</v>
+                      <v n="Value">"MAIN_XTS.tStationSelectedQueue[INDEX].nMask"</v>
                     </o>
                     <o>
                       <v n="Id">2170511999L</v>
-                      <v n="Value">"MAIN.tStationSelectedQueue[INDEX].rOffset"</v>
+                      <v n="Value">"MAIN_XTS.tStationSelectedQueue[INDEX].rOffset"</v>
                     </o>
                     <o>
                       <v n="Id">2232123230L</v>
-                      <v n="Value">".nMoverId"</v>
+                      <v n="Value">"nMoverId"</v>
                     </o>
                     <o>
                       <v n="Id">511219082L</v>
-                      <v n="Value">".nTargetStation"</v>
+                      <v n="Value">"nTargetStation"</v>
                     </o>
                     <o>
                       <v n="Id">1755163831L</v>
-                      <v n="Value">".nMask"</v>
+                      <v n="Value">"nMask"</v>
                     </o>
                     <o>
                       <v n="Id">4092479075L</v>
-                      <v n="Value">".rOffset"</v>
+                      <v n="Value">"rOffset"</v>
                     </o>
                     <o>
                       <v n="Id">2685023577L</v>
-                      <v n="Value">"MAIN.tStationSelectedQueue[INDEX].nMoverId"</v>
+                      <v n="Value">"MAIN_XTS.tStationSelectedQueue[INDEX].nMoverId"</v>
                     </o>
                     <o>
                       <v n="Id">3312258591L</v>
-                      <v n="Value">"MAIN.tStationSelectedQueue[INDEX].nTargetStation"</v>
+                      <v n="Value">"MAIN_XTS.tStationSelectedQueue[INDEX].nTargetStation"</v>
                     </o>
                     <o>
                       <v n="Id">1791247317L</v>
-                      <v n="Value">"MAIN.tStationSelectedQueue[INDEX].nMask"</v>
+                      <v n="Value">"MAIN_XTS.tStationSelectedQueue[INDEX].nMask"</v>
                     </o>
                     <o>
                       <v n="Id">262371475L</v>
-                      <v n="Value">"MAIN.tStationSelectedQueue[INDEX].rOffset"</v>
+                      <v n="Value">"MAIN_XTS.tStationSelectedQueue[INDEX].rOffset"</v>
                     </o>
                     <o>
                       <v n="Id">4036189354L</v>
@@ -5187,11 +5188,11 @@
                     </o>
                     <o>
                       <v n="Id">2998295511L</v>
-                      <v n="Value" t="Int16">120</v>
+                      <v n="Value" t="Int16">80</v>
                     </o>
                     <o>
                       <v n="Id">2115787593L</v>
-                      <v n="Value" t="Int16">120</v>
+                      <v n="Value" t="Int16">80</v>
                     </o>
                     <o>
                       <v n="Id">3669839856L</v>
@@ -5211,19 +5212,19 @@
                     </o>
                     <o>
                       <v n="Id">2318311169L</v>
-                      <v n="Value">6</v>
+                      <v n="Value">200</v>
                     </o>
                     <o>
                       <v n="Id">1268793537L</v>
-                      <v n="Value">6</v>
+                      <v n="Value">200</v>
                     </o>
                     <o>
                       <v n="Id">3527550656L</v>
-                      <v n="Value">6</v>
+                      <v n="Value">200</v>
                     </o>
                     <o>
                       <v n="Id">332200192L</v>
-                      <v n="Value">6</v>
+                      <v n="Value">200</v>
                     </o>
                     <o>
                       <v n="Id">3146216842L</v>
@@ -5273,6 +5274,38 @@
                       <v n="Id">1981426263L</v>
                       <v n="Value">false</v>
                     </o>
+                    <o>
+                      <v n="Id">4172187234L</v>
+                      <v n="Value">"1"</v>
+                    </o>
+                    <o>
+                      <v n="Id">1014161805L</v>
+                      <v n="Value">"GVL_XTS_CONSTANTS.MAX_LIST_NODES - 1 + INT#1"</v>
+                    </o>
+                    <o>
+                      <v n="Id">3701533217L</v>
+                      <v n="Value">"0"</v>
+                    </o>
+                    <o>
+                      <v n="Id">1098849879L</v>
+                      <v n="Value">"4"</v>
+                    </o>
+                    <o>
+                      <v n="Id">3736079596L</v>
+                      <v n="Value">"267"</v>
+                    </o>
+                    <o>
+                      <v n="Id">1893244285L</v>
+                      <v n="Value">"270"</v>
+                    </o>
+                    <o>
+                      <v n="Id">1494231439L</v>
+                      <v n="Value">"272"</v>
+                    </o>
+                    <o>
+                      <v n="Id">4151883806L</v>
+                      <v n="Value">"275"</v>
+                    </o>
                   </l>
                 </o>
                 <v n="VisualElementName">"Table"</v>
@@ -5283,10 +5316,10 @@
                 <n n="VisualElementFrameInformation" />
                 <d n="VisualElementInputActions" t="Hashtable" />
                 <v n="VisualElementIdentification">{c65bf729-83a5-4a7e-81f9-d10f1e672c01}</v>
-                <v n="VisualElementOwningObjectGuid">{d7e95df4-7db2-4b3d-aff9-4b9f2e1fdad6}</v>
+                <v n="VisualElementOwningObjectGuid">{60f47e98-75b0-44ae-aa71-a1fad1d97216}</v>
                 <a n="LMGuids" cet="Guid">
-                  <v>2c077d60-6fb5-4ca9-a2a9-636a8d445286</v>
-                  <v>c27cb5f3-8710-4ad5-a2a1-37777b2cb9a7</v>
+                  <v>2749f1de-5414-4446-a36c-d521633440f3</v>
+                  <v>ac5bf9e9-1cda-4c68-8633-9e8461365fc6</v>
                 </a>
                 <d n="SubElements" t="Hashtable" />
                 <v n="VisualElementId">54</v>
@@ -5314,157 +5347,157 @@
             <o n="GeneratedVisuFbDescription" t="GenericFbDescription">
               <d n="FbMethods" t="CaseInsensitiveHashtable_1" ckt="String" cvt="Guid">
                 <v>AreAllElementsHidden</v>
-                <v>71307d0b-8afe-4726-b040-16f84dbbb5e5</v>
+                <v>826b7ef2-8cf2-4d56-8fc1-9200e57553e7</v>
                 <v>ContainsPoint</v>
-                <v>4e31c18f-1b21-449e-9f94-95fb66aadd47</v>
+                <v>faa51dcc-b963-49ae-aa0c-10f3141763ca</v>
                 <v>Destruct</v>
-                <v>b06eca75-8804-4337-96b9-5aca5290008b</v>
+                <v>b8195c9f-4065-4fe0-aff4-f112120521ed</v>
                 <v>ElementInfo</v>
-                <v>6406becd-24b5-4292-ac05-167ad2c12ace</v>
+                <v>66b05357-6e1a-4ae5-8e9b-48a063fba833</v>
                 <v>FB_Exit</v>
-                <v>892d2f86-e85b-4127-8b1c-38392e4a56e8</v>
+                <v>202389aa-1bcf-457d-8c8f-7e1d505fa671</v>
                 <v>FB_Reinit</v>
-                <v>a7f4dc05-dde5-4406-ab06-6a85be0e1a8f</v>
+                <v>66aa05af-25d5-483e-8f14-b50b65d58838</v>
                 <v>GetCallerNamespace</v>
-                <v>c0ce5338-a489-422c-b3be-91e8ca62ecc9</v>
+                <v>d7ed8bd9-4ea0-476f-8342-13792ea6d915</v>
                 <v>GetClientData</v>
-                <v>fe5be3e1-ac6e-44f6-bcfd-4eb7d6771800</v>
+                <v>8bc6d150-e8a8-4b11-9b2a-6568977af1e6</v>
                 <v>GetDialogInterface</v>
-                <v>a76c2d49-7bb3-4f4f-93e4-56c7df76aa33</v>
+                <v>e99256cf-f642-497c-b25d-17332d3c8a5e</v>
                 <v>GetDialogInterfaceSize</v>
-                <v>e0032fde-a8e2-4091-9066-cff5c22afff3</v>
+                <v>65a4afb3-03c8-4dae-9b8e-7f1d14c31c69</v>
                 <v>GetElementArray</v>
-                <v>073767bb-5966-4c72-87b2-2edb59129487</v>
+                <v>7878f886-af91-495d-ab3e-71d34e7461f3</v>
                 <v>GetElementIdArray</v>
-                <v>7b6207c9-7c71-4c10-aba1-4212499b7808</v>
+                <v>8c3f5eaf-e18a-47f7-984a-c394c3ababc0</v>
                 <v>GetElementName</v>
-                <v>7b4a5c19-0f26-4ed7-b7b5-4490ae7181ca</v>
+                <v>cc58681a-be91-4dc9-ae66-6266248b27e1</v>
                 <v>GetInitializeVersion</v>
-                <v>3b2c5cbb-4627-4a5c-94b8-2745fe7d7c5c</v>
+                <v>b944407a-580e-428b-bf91-4d3464f7c665</v>
                 <v>GetInstance</v>
-                <v>2e0ec996-7b82-4243-9bd5-ca5c81081d91</v>
+                <v>fc8d0f17-ad43-4873-8da6-bff068dd144a</v>
                 <v>GetLocalUsergroup</v>
-                <v>dfa0a347-7b1f-4b0a-bb50-11ffc2bb3404</v>
+                <v>fdff6e16-a42b-4476-a286-6743a179ac6a</v>
                 <v>GetName</v>
-                <v>e85876af-23a2-4a11-8024-3a9558d15ab2</v>
+                <v>aa648c0a-074a-43c4-9821-c087f7c5dbd8</v>
                 <v>GetNamespace</v>
-                <v>6e9f0bd7-7c8a-4440-9c0c-77a11efc65c7</v>
+                <v>8e8fb47a-f132-44b6-9843-51f20adadcc3</v>
                 <v>GetResult</v>
-                <v>6257aeb0-690c-40b4-ad11-5fc9cf4850fa</v>
+                <v>5c51b6ab-5926-42cc-98bf-20787d45e090</v>
                 <v>GetSize</v>
-                <v>6343f0ce-205e-4b8a-94c4-c96da1db5cb2</v>
+                <v>97bcebfb-ea7e-46d8-8c0f-2a0ced0822ae</v>
                 <v>GetSurroundingRect</v>
-                <v>f7aeb613-420e-4b6b-a0e9-3349f1bfedf4</v>
+                <v>59b8a526-dbe8-4ae2-8318-15cb964c4687</v>
                 <v>GetTabOrderIdArray</v>
-                <v>9b7e2f9c-99bf-49e3-8c0d-c41ce9345b09</v>
+                <v>7f6fdea1-9869-4ec5-8ccd-3d7753f37824</v>
                 <v>GetText</v>
-                <v>55232f80-87a9-4461-84c3-fb1945efe3bf</v>
+                <v>74f07ff2-083a-4c77-85ff-1d34484d019d</v>
                 <v>GetTextProperties</v>
-                <v>8606d343-a4a4-435e-b65f-d12673c44556</v>
+                <v>97f8ff76-0e63-44a7-85d2-87d996b52465</v>
                 <v>GetTooltip</v>
-                <v>f90f7100-9140-4602-846c-89d2b7b68420</v>
+                <v>816a70d6-6c69-4e40-9549-dbe3b2380417</v>
                 <v>GetTranslator</v>
-                <v>12309eec-c2ed-4054-9a4b-ff7ad754c937</v>
+                <v>231f18b4-094f-4908-b592-6762b167575c</v>
                 <v>GetUpdateRects</v>
-                <v>bcc229b8-888e-4e4b-a85e-d532e2a3df35</v>
+                <v>4f07c808-7aa0-4732-a214-c08d7d65c13d</v>
                 <v>HandleInput</v>
-                <v>5b8c5fc5-03b0-4d31-800b-ae463173a8db</v>
+                <v>0be69cc0-5c61-4234-ae9a-abdf24b88c52</v>
                 <v>HasInputAccess</v>
-                <v>f0c7fcbf-0245-4b6c-99b0-df7457646a5a</v>
+                <v>97f8fa45-8a12-42c0-a635-734067563f4d</v>
                 <v>HasInputAccessIntern</v>
-                <v>7602f466-6fd1-4fb3-9f5c-fea3c563bcef</v>
+                <v>333fa410-7a42-488d-b609-63138876e6ca</v>
                 <v>HasVisibilityAccess</v>
-                <v>5c930422-9df2-4885-84d8-100bae195702</v>
+                <v>7e3bbe1b-213a-4d79-9432-1837bfe0d4b7</v>
                 <v>HasVisibilityAccessIntern</v>
-                <v>b98e5305-dfae-461e-a413-df445addbb72</v>
+                <v>92efc341-4a16-4b02-b4d0-f237fa13793c</v>
                 <v>Initialize</v>
-                <v>6f27ba03-b99a-4db2-9672-53e847e766c5</v>
+                <v>99075d53-e363-48c6-9613-08a4bfa7387b</v>
                 <v>IsAntialiasingInactive</v>
-                <v>3af161ac-09d9-4be4-8f67-03ab87b3103d</v>
+                <v>356b0ac2-0c2a-48cb-902a-6de778719f9d</v>
                 <v>Paint</v>
-                <v>296a3284-5b61-4b59-ac57-24bdfc674a39</v>
+                <v>6ed8dceb-56a1-47d0-bcb5-01904f5113da</v>
                 <v>SetClientData</v>
-                <v>47487eb3-42e5-4550-9c3b-2bf621fcbfd6</v>
+                <v>90845add-3f56-4743-bbc3-eb5e5feafa86</v>
                 <v>SetContainerSize</v>
-                <v>1c8d489c-68fe-4bbc-951a-b6210aff860c</v>
+                <v>6389c7fb-734e-4cf7-8579-0b2357ca66c1</v>
                 <v>SetDialogInterface</v>
-                <v>7466e192-c504-477c-8755-60316c83e2a0</v>
+                <v>69811be3-5048-4281-8a3e-9a24a08e19ad</v>
                 <v>SetResult</v>
-                <v>5a255701-6794-47e5-83cf-351e677bc7a9</v>
+                <v>0d96a995-9b62-4eff-b955-6a5ca721bf52</v>
                 <v>SetStaticState</v>
-                <v>ee53ccab-1840-4ff7-bc16-a0524778740b</v>
+                <v>96340b08-2a15-4fee-95ac-fa0006cad26a</v>
                 <v>SetVisuFlagsInternal</v>
-                <v>fbb39717-32a7-49cb-8c48-217f5f128c4a</v>
+                <v>42cfa33e-751c-45a3-bc96-8121dbfe92b5</v>
                 <v>Update</v>
-                <v>47981c49-e9f0-4f7e-8326-cdc800fba2c3</v>
+                <v>c4ecf407-22a2-42f2-8efb-8b297e4c367e</v>
               </d>
               <d n="FbProperties" t="CaseInsensitiveHashtable_1" ckt="String" cvt="Guid">
                 <v>__getContainer</v>
-                <v>91f02979-e7ae-4d22-9043-3b9b65dbd17a</v>
+                <v>7f49926e-6582-4c7e-b7bc-e6f6fd3ca839</v>
                 <v>__getVisu</v>
-                <v>9c02b574-d374-4173-8e22-e11b15fb1c3d</v>
+                <v>661dbab6-622e-49de-9a07-1b7174d9e9ed</v>
               </d>
               <v n="FbName">"NotImportant"</v>
-              <v n="FbGuid">{d7e95df4-7db2-4b3d-aff9-4b9f2e1fdad6}</v>
+              <v n="FbGuid">{60f47e98-75b0-44ae-aa71-a1fad1d97216}</v>
             </o>
-            <v n="GeneratedGlobalVisuVarsGuid">{259162cc-2770-405d-9796-7757aa6c03d3}</v>
-            <v n="GeneratedGlobalTheVisuVarlistGuid">{9224dfca-5210-45db-8af1-607761d4ec7e}</v>
-            <v n="GeneratedGlobalVisuConstants">{134eee00-68c7-452a-bad9-c8e6dfdc530f}</v>
+            <v n="GeneratedGlobalVisuVarsGuid">{a38091bd-421f-498b-9e3c-952464a1272f}</v>
+            <v n="GeneratedGlobalTheVisuVarlistGuid">{8a7cb65e-3149-4a67-8316-4e8866a06a91}</v>
+            <v n="GeneratedGlobalVisuConstants">{52468663-4066-404a-8ce9-840032c10808}</v>
             <d n="GeneratedAllElementsEntries" t="Hashtable" />
             <o n="VisuRegDesc" t="GenericFbDescription">
               <d n="FbMethods" t="CaseInsensitiveHashtable_1" ckt="String" cvt="Guid">
                 <v>FB_Exit</v>
-                <v>f2d0dbee-5f47-46ce-b66e-66a68500b095</v>
+                <v>c9e0160d-3999-4c01-830a-3f5628ec5be8</v>
                 <v>FB_Init</v>
-                <v>6487bd78-2553-4e3d-b59a-fd3f957e9653</v>
+                <v>754c4415-0c98-40a4-94a7-8572090026b1</v>
                 <v>FB_Reinit</v>
-                <v>26a04693-c412-4a7d-8506-d0185ba44c0c</v>
+                <v>e4362144-4e9b-48d3-8b92-bd8ba47c5db5</v>
               </d>
               <d n="FbProperties" t="CaseInsensitiveHashtable_1" />
               <v n="FbName">"NotImportant"</v>
-              <v n="FbGuid">{187fecf3-8178-4980-a0f8-a9be5c698bf8}</v>
+              <v n="FbGuid">{04d439dd-9845-4a2b-a321-5a586c7dc38b}</v>
             </o>
-            <v n="VisuRegisterGvl">{d518084b-d7f5-4e7b-bbb5-108c77a87ddc}</v>
+            <v n="VisuRegisterGvl">{07e21b99-d96f-4264-b826-c2703b557ec8}</v>
             <n n="SettingsPou" />
             <n n="MemManPou" />
             <o n="InputsPou" t="GenericFbDescription">
               <d n="FbMethods" t="CaseInsensitiveHashtable_1" ckt="String" cvt="Guid">
                 <v>abstrGetDefaultCursor</v>
-                <v>f2e0b1ea-7fdb-4558-91d5-3ef81a149e84</v>
+                <v>f241e9de-32f2-42ac-bc54-e917656ee76a</v>
                 <v>ExecuteDialogClosed</v>
-                <v>a7eb9533-8c30-454b-847d-afbfbf856b22</v>
+                <v>2e57bf6b-ac1b-400e-89fc-661afce36b26</v>
                 <v>ExecuteKeyDown</v>
-                <v>5afe6d66-eb1f-4bcd-aad4-c6276584c50a</v>
+                <v>d82b6861-3f53-4655-87c8-c5fae4431748</v>
                 <v>ExecuteKeyUp</v>
-                <v>ce54267d-1253-4d0b-9379-b6662d308523</v>
+                <v>f7b9345b-7fc3-42fb-b0a1-42e154c45e18</v>
                 <v>ExecuteLooseCapture</v>
-                <v>520748da-a496-45e0-b09f-d21ab68b9c40</v>
+                <v>6eca7f81-4d3a-4c7e-bf18-ec3ce07d3bdc</v>
                 <v>ExecuteMouseClick</v>
-                <v>26c20dd6-c3e3-4990-b57e-15e751bbfa1d</v>
+                <v>8b29609d-3b1a-4c26-b2b3-08e31de089c6</v>
                 <v>ExecuteMouseDblClick</v>
-                <v>66d20804-c6e0-4878-aa02-87ef7f0332dd</v>
+                <v>ba2381fb-f29b-48e3-bb66-b3342dd4352b</v>
                 <v>ExecuteMouseDown</v>
-                <v>628a46c7-0c87-49c5-8615-68c29184f407</v>
+                <v>592b9033-4ff0-486a-99b8-45fd41e42165</v>
                 <v>ExecuteMouseEnter</v>
-                <v>97869065-c4cd-427a-aa11-bc3380199141</v>
+                <v>e353d2d7-0e45-4d33-b945-fa9c9f5f8bff</v>
                 <v>ExecuteMouseLeave</v>
-                <v>336e0234-3b27-49d5-b028-f02fc41dd8fc</v>
+                <v>70a7521a-a9ae-4aeb-8a70-2cd559eaf957</v>
                 <v>ExecuteMouseMove</v>
-                <v>477c67db-4cfa-4dca-a02f-d402c18dae84</v>
+                <v>2a5f0dc8-7c23-471e-b629-0ebd09cf65e8</v>
                 <v>ExecuteMouseUp</v>
-                <v>60f3e92b-f027-498d-9d0d-a04f9967e218</v>
+                <v>0959a35b-facb-434f-a13c-e0caaf577647</v>
                 <v>ExecuteValueChanged</v>
-                <v>9f392308-c2e4-42b6-b71d-49a33608c3b2</v>
+                <v>e26db23e-3a72-43f9-bba9-1adfd801346d</v>
                 <v>GetElementInfo</v>
-                <v>c4c058b3-9ce3-4b45-b21a-56a1ac3ee37c</v>
+                <v>484a7e43-7c72-46b5-9c6e-d23f652565c6</v>
                 <v>Initialize</v>
-                <v>bc00c7f0-a9a1-4727-9dc8-d43c32980ce0</v>
+                <v>64e142f5-0970-48c3-be8f-153345919959</v>
               </d>
               <d n="FbProperties" t="CaseInsensitiveHashtable_1" />
               <v n="FbName">"NotImportant"</v>
-              <v n="FbGuid">{e9b23112-aa08-43f8-bc50-028e7987a7e3}</v>
+              <v n="FbGuid">{96ff6964-7272-45db-a9be-4f97eb844a59}</v>
             </o>
-            <v n="DialogDut">{b9f4aaec-3b82-422c-9eeb-b983c8dafe73}</v>
+            <v n="DialogDut">{c7984f7d-3aa2-4057-9995-a2a108f5621a}</v>
           </o>
           <v n="LastUsedIdForIdentifier">54</v>
           <o n="TextDocument" t="TextDocument">
@@ -5532,7 +5565,7 @@ END_VAR"</v>
         <Type n="Hashtable">System.Collections.Hashtable</Type>
         <Type n="HotkeyConfiguration">{6b108d46-58af-4e41-a3f4-174d8f160cc4}</Type>
         <Type n="InputBoxInputAction">{e8e7e747-f76f-4dee-ab1c-b9637e41ac26}</Type>
-        <Type n="InputBoxInputAction[]">_3S.CoDeSys.VisualElem.InputBoxInputAction[], VisualElem.plugin, Version=4.8.0.0, Culture=neutral, PublicKeyToken=null</Type>
+        <Type n="InputBoxInputAction[]">_3S.CoDeSys.VisualElem.InputBoxInputAction[], VisualElem.plugin, Version=4.10.0.0, Culture=neutral, PublicKeyToken=null</Type>
         <Type n="Int16">System.Int16</Type>
         <Type n="Int32">System.Int32</Type>
         <Type n="Int64">System.Int64</Type>
@@ -5541,7 +5574,7 @@ END_VAR"</v>
         <Type n="String">System.String</Type>
         <Type n="StructuredTypeNode">{503c5b2e-e80e-4ee7-ae00-c5b93a62b1aa}</Type>
         <Type n="STSnippetInputAction">{6302d3fe-6ea5-4c42-819a-a9734a133b3d}</Type>
-        <Type n="STSnippetInputAction[]">_3S.CoDeSys.VisualElem.STSnippetInputAction[], VisualElem.plugin, Version=4.8.0.0, Culture=neutral, PublicKeyToken=null</Type>
+        <Type n="STSnippetInputAction[]">_3S.CoDeSys.VisualElem.STSnippetInputAction[], VisualElem.plugin, Version=4.10.0.0, Culture=neutral, PublicKeyToken=null</Type>
         <Type n="TextDocument">{f3878285-8e4f-490b-bb1b-9acbb7eb04db}</Type>
         <Type n="TypeClass">{16f7aa24-038f-444e-9d81-b001bc091d35}</Type>
         <Type n="TypeNodeAttributes2">{c1464dbe-c10d-4717-be8f-63efe8638434}</Type>

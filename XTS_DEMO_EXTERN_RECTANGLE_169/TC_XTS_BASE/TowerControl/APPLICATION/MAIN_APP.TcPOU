@@ -212,63 +212,63 @@ CASE nState OF
     // why two tickets? --> Master of Puppets (you) can only pull for movers (wActivateStation) in a process,
     //                       if he commands a distributor to send them to him
     //-------------------------------------------------------------------------------------------------------------
-    stProcessData.nProcessId                        := E_INSTANCE.DISTRIBUTOR_INFEED;
-    stProcessData.nTargetId                         := E_INSTANCE.PROCESS_INFEED;
-    stProcessData.wTarget                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_INFEED];
+    stProcessData.ProcessId                        := E_INSTANCE.DISTRIBUTOR_INFEED;
+    stProcessData.TargetId                         := E_INSTANCE.PROCESS_INFEED;
+    stProcessData.Target                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_INFEED];
 
     stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
 
-    stProcessData.nProcessId                        := E_INSTANCE.PROCESS_INFEED;
-    stProcessData.nTargetId                         := E_INSTANCE.CONTINUOUS_CLEAN;
-    stProcessData.wTarget                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_INFEED];
-
-    stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
-    //-------------------------------------------------------------------------------------------------------------
-    stProcessData.nProcessId                        := E_INSTANCE.DISTRIBUTOR_ASSEMBLY_01;
-    stProcessData.nTargetId                         := E_INSTANCE.PROCESS_ASSEMBLY_01;
-    stProcessData.wTarget                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_ASSEMBLY_01];
-
-    stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
-
-    stProcessData.nProcessId                        := E_INSTANCE.PROCESS_ASSEMBLY_01;
-    stProcessData.nTargetId                         := E_INSTANCE.DISTRIBUTOR_ASSEMBLY_02;
-    stProcessData.wTarget                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_ASSEMBLY_01];
+    stProcessData.ProcessId                        := E_INSTANCE.PROCESS_INFEED;
+    stProcessData.TargetId                         := E_INSTANCE.CONTINUOUS_CLEAN;
+    stProcessData.Target                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_INFEED];
 
     stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
     //-------------------------------------------------------------------------------------------------------------
-    stProcessData.nProcessId                        := E_INSTANCE.DISTRIBUTOR_ASSEMBLY_02;
-    stProcessData.nTargetId                         := E_INSTANCE.PROCESS_ASSEMBLY_02;
-    stProcessData.wTarget                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_ASSEMBLY_02];
+    stProcessData.ProcessId                        := E_INSTANCE.DISTRIBUTOR_ASSEMBLY_01;
+    stProcessData.TargetId                         := E_INSTANCE.PROCESS_ASSEMBLY_01;
+    stProcessData.Target                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_ASSEMBLY_01];
 
     stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
 
-    stProcessData.nProcessId                        := E_INSTANCE.PROCESS_ASSEMBLY_02;
-    stProcessData.nTargetId                         := E_INSTANCE.DISTRIBUTOR_ASSEMBLY_TEST;
-    stProcessData.wTarget                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_ASSEMBLY_02];
-
-    stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
-    //-------------------------------------------------------------------------------------------------------------
-    stProcessData.nProcessId                        := E_INSTANCE.DISTRIBUTOR_ASSEMBLY_TEST;
-    stProcessData.nTargetId                         := E_INSTANCE.PROCESS_ASSEMBLY_TEST;
-    stProcessData.wTarget                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_ASSEMBLY_TEST];
-
-    stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
-
-    stProcessData.nProcessId                        := E_INSTANCE.PROCESS_ASSEMBLY_TEST;
-    stProcessData.nTargetId                         := E_INSTANCE.DISTRIBUTOR_CAMERA;
-    stProcessData.wTarget                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_ASSEMBLY_TEST];
+    stProcessData.ProcessId                        := E_INSTANCE.PROCESS_ASSEMBLY_01;
+    stProcessData.TargetId                         := E_INSTANCE.DISTRIBUTOR_ASSEMBLY_02;
+    stProcessData.Target                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_ASSEMBLY_01];
 
     stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
     //-------------------------------------------------------------------------------------------------------------
-    stProcessData.nProcessId                        := E_INSTANCE.DISTRIBUTOR_OUTFEED;
-    stProcessData.nTargetId                         := E_INSTANCE.PROCESS_OUTFEED;
-    stProcessData.wTarget                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_OUTFEED];
+    stProcessData.ProcessId                        := E_INSTANCE.DISTRIBUTOR_ASSEMBLY_02;
+    stProcessData.TargetId                         := E_INSTANCE.PROCESS_ASSEMBLY_02;
+    stProcessData.Target                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_ASSEMBLY_02];
 
     stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
 
-    stProcessData.nProcessId                        := E_INSTANCE.PROCESS_OUTFEED;
-    stProcessData.nTargetId                         := E_INSTANCE.DISTRIBUTOR_WPC_CLEAN;
-    stProcessData.wTarget                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_OUTFEED];
+    stProcessData.ProcessId                        := E_INSTANCE.PROCESS_ASSEMBLY_02;
+    stProcessData.TargetId                         := E_INSTANCE.DISTRIBUTOR_ASSEMBLY_TEST;
+    stProcessData.Target                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_ASSEMBLY_02];
+
+    stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
+    //-------------------------------------------------------------------------------------------------------------
+    stProcessData.ProcessId                        := E_INSTANCE.DISTRIBUTOR_ASSEMBLY_TEST;
+    stProcessData.TargetId                         := E_INSTANCE.PROCESS_ASSEMBLY_TEST;
+    stProcessData.Target                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_ASSEMBLY_TEST];
+
+    stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
+
+    stProcessData.ProcessId                        := E_INSTANCE.PROCESS_ASSEMBLY_TEST;
+    stProcessData.TargetId                         := E_INSTANCE.DISTRIBUTOR_CAMERA;
+    stProcessData.Target                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_ASSEMBLY_TEST];
+
+    stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
+    //-------------------------------------------------------------------------------------------------------------
+    stProcessData.ProcessId                        := E_INSTANCE.DISTRIBUTOR_OUTFEED;
+    stProcessData.TargetId                         := E_INSTANCE.PROCESS_OUTFEED;
+    stProcessData.Target                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_OUTFEED];
+
+    stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
+
+    stProcessData.ProcessId                        := E_INSTANCE.PROCESS_OUTFEED;
+    stProcessData.TargetId                         := E_INSTANCE.DISTRIBUTOR_WPC_CLEAN;
+    stProcessData.Target                           := wActivateStation[E_INSTANCE.DISTRIBUTOR_OUTFEED];
 
     stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
 

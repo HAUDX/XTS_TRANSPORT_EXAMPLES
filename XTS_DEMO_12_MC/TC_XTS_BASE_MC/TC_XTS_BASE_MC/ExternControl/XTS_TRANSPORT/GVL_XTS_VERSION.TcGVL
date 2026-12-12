@@ -1,17 +1,17 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1">
-  <GVL Name="GVL_XTS_VERSION" Id="{98cf904e-3830-4445-931b-d4ed77960295}">
+  <GVL Name="GVL_XTS_VERSION" Id="{14efa951-f652-4eda-ad36-935daaa8bd59}">
     <Declaration><![CDATA[{attribute 'qualified_only'}
 VAR_GLOBAL CONSTANT
 //-----------------------------------------------------------------------------------
 //-----------------------------------------------------------------------------------
-// HAUD 2026 07 26
+// HAUD 2026 12 12
 //
 //    XTS_TRANSPORT_LAYER project
 //    
 //    MIT License
 //    
-//    Copyright (c) 2025 HAUD
+//    Copyright (c) 2026 HAUD
 //    
 //    Permission is hereby granted, free of charge, to any person obtaining a copy
 //    of this software and associated documentation files (the "Software"), to deal
@@ -31,7 +31,7 @@ VAR_GLOBAL CONSTANT
 //    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 //    SOFTWARE.
 //-----------------------------------------------------------------------------------
-  Version             : STRING  := '4.02.18';
+  Version             : STRING  := '4.02.24';
 //-----------------------------------------------------------------------------------
 END_VAR]]></Declaration>
   </GVL>

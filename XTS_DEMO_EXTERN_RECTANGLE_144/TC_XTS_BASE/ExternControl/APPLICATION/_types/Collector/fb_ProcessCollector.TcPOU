@@ -1,15 +1,19 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1">
-  <POU Name="fb_ProcessCollector" Id="{cad10424-1774-4055-80f2-327940a751b4}" SpecialFunc="None">
+  <POU Name="fb_ProcessCollector" Id="{df5ed984-36e9-4346-8b23-e233e7de9b60}" SpecialFunc="None">
     <Declaration><![CDATA[//---------------------------------------------------------------------------------------------------------------
 //
-//  HAUD 2024.10.13
+//  HAUD 2026.12.09
 //
 //
 //  fb_ProcessCollector
 //  - wraps range of XtsStations for parallel processes
 //  - sets process states for extern control (Ctrl/State)
 //  - conveys command onto XtsStations
+//  - sets a single mover NestMask for all stations in range (avoid geometric deadlock)
+//    - moving all movers in unison when processing is highly recommended 
+//    - writing a single mask for all movers in all stations prevents 
+//      CA blocked movements (no error, no warning, nothing moves) 
 //  
 //
 //---------------------------------------------------------------------------------------------------------------//
@@ -27,19 +31,20 @@ VAR
   _stControl      : REFERENCE TO ST_PROCESS_CTRL;  // ctrl via property
   _stState        : REFERENCE TO ST_PROCESS_STATE; // state via property
 
-  _eCmd,                              // command for controlling the XtsStations
-  _eCmdOld        : E_PROCESS_CTRL;   // logging of command on change
-  _eStateProgress : E_PROGRESS;       // progress sub state for process
-  _eResult        : E_PROGRESS;       // progress result for methods
+  _eCmd,                                    // command for controlling the XtsStations
+  _eCmdOld              : E_PROCESS_CTRL;   // logging of command on change
+  _eStateProgress       : E_PROGRESS;       // progress sub state for process
+  _eResult              : E_PROGRESS;       // progress result for methods
+  _eCollectorState      : E_PROGRESS;       // Working hard, or hardly working?
 
   // ctrl words for XtsStations
   {attribute 'displaymode':='bin'}
-  _wActivateStation     : T_PROCESS;  // bits enable XtsStations in this process, that's what drives me
+  _wActivateStation     : T_PROCESS;  // bits enable XtsStations in this process
 
   // ctrl data for used target XtsStations in target process
   {attribute 'displaymode':='bin'}
-  _wTargetMask          : ARRAY[1..SIZEOF(T_PROCESS)*8] OF BYTE;    // mask for multiple PosStop in target
-  _rTargetOffset        : ARRAY[1..SIZEOF(T_PROCESS)*8] OF LREAL;   // dyn offset for mulriple PosStop in target
+  _wTargetMask          : BYTE;                                     // one mask for multiple PosStop[i] in target
+  _rTargetOffset        : ARRAY[1..SIZEOF(T_PROCESS)*8] OF LREAL;   // dyn offset for multiple PosStop in target
 
   _nTargetIndex         : ARRAY[1..SIZEOF(T_PROCESS)*8] OF USINT;   // index of XtsStation in target process
 
@@ -64,10 +69,10 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Folder Name="properties" Id="{86023160-a694-4a3b-9ae8-ca2d88842e4d}" />
-    <Property Name="ActivateStation" Id="{01bc96c9-cf5c-4b5b-949d-235e4f32433f}" FolderPath="properties\">
+    <Folder Name="properties" Id="{cb94974a-ddeb-4885-a6d8-38d6e220f9ca}" />
+    <Property Name="ActivateStation" Id="{66c7f4e8-2404-4ea4-aff3-8e6938d609f4}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY ActivateStation : DWORD // bit mask for enabling XtsStations in Process]]></Declaration>
-      <Get Name="Get" Id="{1be58a04-2b23-496b-b3ee-33707ce98ccc}">
+      <Get Name="Get" Id="{4877ac40-7e73-489c-8f5e-077a34dd74bd}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -77,7 +82,7 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Method Name="Controls" Id="{e84ec5ab-2816-4587-b688-6709bdcaec6f}">
+    <Method Name="Controls" Id="{1abc69b8-73e4-448f-81eb-66a090ef2126}">
       <Declaration><![CDATA[METHOD PRIVATE Controls // called in Cycle(), conveys single process command to range of XtsStations
 VAR_INPUT
   Cmd       : E_PROCESS_CTRL;
@@ -172,7 +177,7 @@ DO
 
     //-------------------------------------------------------------------------
     E_STATION_STATE.STATION_PROCESS_DONE:
-      _stStationCtrl[_idx].nMask          :=          _wTargetMask  [1+_idx - _nStationFirst];
+      _stStationCtrl[_idx].nMask          :=          _wTargetMask;
       _stStationCtrl[_idx].rOffset        := TO_REAL( _rTargetOffset[1+_idx - _nStationFirst]);
       _stStationCtrl[_idx].nTargetStation :=          _nTargetIndex [1+_idx - _nStationFirst];
 
@@ -199,7 +204,7 @@ DO
 
     //-------------------------------------------------------------------------
     E_STATION_STATE.STATION_MOVER_OUT:
-      _stStationCtrl[_idx].nMask          :=          _wTargetMask  [1+_idx - _nStationFirst];
+      _stStationCtrl[_idx].nMask          :=          _wTargetMask;
       _stStationCtrl[_idx].rOffset        := TO_REAL( _rTargetOffset[1+_idx - _nStationFirst]);
       _stStationCtrl[_idx].nTargetStation :=          _nTargetIndex [1+_idx - _nStationFirst];
 
@@ -226,7 +231,7 @@ END_FOR
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Cycle" Id="{1f91f2c8-a4d0-4474-95f5-33ce3fb1766c}">
+    <Method Name="Cycle" Id="{cbc66931-828c-4f38-98d8-4e114122d308}">
       <Declaration><![CDATA[METHOD PUBLIC Cycle : e_progress 
 // cyclic call for checking XtsStation state masks 
 // and command input from process instance
@@ -239,26 +244,27 @@ END_FOR
 //
 //-------------------------------------------------------------------------------------------------
 //-------------------------------------------------------------------------------------------------
+// Message device identification
+//-------------------------------------------------------------------------------------------------
+_stMsg.eDevice                      := e_Device.Process + TO_UINT(_nProcessId);
+//-------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------
 // reference checks
 //-------------------------------------------------------------------------------------------------
-IF NOT __ISVALIDREF(_stControl)
-THEN
-  _eCheck                           := E_PROCESS_CHECK.REFERENCE_CTRL_INVALID;
-  Cycle                             := E_PROGRESS.PROGRESS_ERROR;
-  RETURN;
-END_IF
-
 IF NOT __ISVALIDREF(_stState)
 THEN
   _eCheck                           := E_PROCESS_CHECK.REFERENCE_STATE_INVALID;
   Cycle                             := E_PROGRESS.PROGRESS_ERROR;
   RETURN;
 END_IF
-//-------------------------------------------------------------------------------------------------
-//-------------------------------------------------------------------------------------------------
-// Message device identification
-//-------------------------------------------------------------------------------------------------
-_stMsg.eDevice                      := e_Device.Process + TO_UINT(_nProcessId);
+
+IF NOT __ISVALIDREF(_stControl)
+THEN
+  _eCheck                           := E_PROCESS_CHECK.REFERENCE_CTRL_INVALID;
+  _stState.Check                    := _eCheck;
+  Cycle                             := E_PROGRESS.PROGRESS_ERROR;
+  RETURN;
+END_IF
 //-------------------------------------------------------------------------------------------------
 //-------------------------------------------------------------------------------------------------
 // plausibility checks
@@ -266,6 +272,7 @@ _stMsg.eDevice                      := e_Device.Process + TO_UINT(_nProcessId);
 IF NOT Check()
 THEN
   // you shall not pass!!
+  _stState.Check                    := _eCheck;
   Cycle                             := E_PROGRESS.PROGRESS_ERROR;
   RETURN;
 END_IF
@@ -278,7 +285,15 @@ END_IF
 //  - sets bit for every XtsStation
 //-------------------------------------------------------------------------------------------------
 //
-States();                           // not just mental, literal
+_eCollectorState                    := States();    // not just mental, literal
+CASE _eCollectorState
+OF
+  E_PROGRESS.PROGRESS_ERROR:
+    _stState.Check                  := _eCheck;
+    Cycle                           := E_PROGRESS.PROGRESS_ERROR;
+    RETURN;
+    
+END_CASE
 //-------------------------------------------------------------------------------------------------
 //-------------------------------------------------------------------------------------------------
 // process states
@@ -293,7 +308,7 @@ OF
       E_PROGRESS.PROGRESS_INIT:
         IF (_wStateDisable = EXPT(2,_nStationCount)-1)                  // all stations in process range must be disabled at this point
         THEN
-          // on a sunny afternoon, nothing to do, just sit and wait
+          // ALL stations in range must be disabled in order to proceed to the next state
           _eStateProgress           := E_PROGRESS.PROGRESS_BUSY;
 
           IF (_MessageLevel > E_MessageType.eMessageInfo)
@@ -314,9 +329,8 @@ OF
       E_PROGRESS.PROGRESS_BUSY:
       CASE _stControl.Cmd                                               // check process command
       OF
-        E_PROCESS_CTRL.PROCESS_ENABLE:                                  // only one thing to say here..
+        E_PROCESS_CTRL.PROCESS_ENABLE:
           _eCmd                     := _stControl.Cmd;                  // copy command from interface to local switch
-          // you do what I say, when I say it
           _wActivateStation         := _stControl.ActivateStation;      // on enabling of process, copy my active stations from interface
 
           LogControl(_eCmd);
@@ -613,6 +627,19 @@ OF
             _stMsg.sText            := concat(_stMsg.sText, TO_STRING(_eStateProgress));
             f_MessageSet(_stMsg);
           END_IF
+        ELSIF (_wStateNest = _wActivateStation)
+        THEN
+          _eStateProgress           := E_PROGRESS.PROGRESS_BUSY;
+          IF (_MessageLevel > E_MessageType.eMessageInfo)
+          THEN
+            _stMsg.eType            := E_MessageType.eMessageVerbose;
+            _stMsg.eSubdevice       := e_Subdevice.Process_ProcessCollector_Cycle;
+            _stMsg.iErrorNumber     := _wStateDone;
+            _stMsg.sText            := concat('_wStateNest: ', BitsToString(_wStateNest));
+            _stMsg.sText            := concat(_stMsg.sText, ': ');
+            _stMsg.sText            := concat(_stMsg.sText, TO_STRING(_eStateProgress));
+            f_MessageSet(_stMsg);
+          END_IF
         END_IF
     END_CASE
     //-------------------------------------------------------------------------
@@ -746,6 +773,10 @@ _stState.Result                     := _eStateProgress;
 //-------------------------------------------------------------------------------------------------
 _stState.Check                      := _eCheck;
 //-------------------------------------------------------------------------------------------------
+// _wError from StationCollector
+//-------------------------------------------------------------------------------------------------
+_stState.Error                      := _wError;
+//-------------------------------------------------------------------------------------------------
 //-------------------------------------------------------------------------------------------------
 // _eCmd - command switch
 //-------------------------------------------------------------------------------------------------
@@ -761,7 +792,7 @@ Cycle                               := E_PROGRESS.PROGRESS_WORKING;
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Init" Id="{33e09d14-6aaf-425f-a5d4-4552236ce810}">
+    <Method Name="Init" Id="{5ff722ef-61cc-44ac-9266-4c83318084e7}">
       <Declaration><![CDATA[METHOD PUBLIC Init  : E_PROGRESS // clears all XtsSubstations, then disables all
 VAR_INPUT
   Execute           : BOOL;
@@ -779,9 +810,25 @@ THEN
 	_eState                       := E_PROGRESS.PROGRESS_INIT; 
 END_IF 
 //-----------------------------------------------------------------------------
+IF NOT __ISVALIDREF(_stState)
+THEN
+  _eCheck                       := E_PROCESS_CHECK.REFERENCE_STATE_INVALID;
+  Init                          := E_PROGRESS.PROGRESS_ERROR;
+  RETURN;
+END_IF
+
+IF NOT __ISVALIDREF(_stControl)
+THEN
+  _eCheck                       := E_PROCESS_CHECK.REFERENCE_CTRL_INVALID;
+  _stState.Check                := _eCheck;
+  Init                          := E_PROGRESS.PROGRESS_ERROR;
+  RETURN;
+END_IF
+
 IF NOT Check() 
 THEN 
-	Init                          := E_PROGRESS.PROGRESS_ERROR; 
+	Init                          := E_PROGRESS.PROGRESS_ERROR;
+  _stState.Check                := _eCheck; 
 	RETURN; 
 END_IF
 //-----------------------------------------------------------------------------
@@ -817,95 +864,99 @@ CASE _eState
 OF
   E_PROGRESS.PROGRESS_BUSY:
     // clean up one at a time
-    _stStationCtrl[_nIndexStation].Cmd  := E_STATION_CTRL.STATION_INIT;
-    _eState                             := E_PROGRESS.PROGRESS_PREPARE;
+    _stStationCtrl[_nIndexStation].Cmd      := E_STATION_CTRL.STATION_INIT; // force the station to clear
+    _eState                                 := E_PROGRESS.PROGRESS_PREPARE;
 
     IF (_MessageLevel > E_MessageType.eMessageInfo)
     THEN
-      _stMsg.eType              := E_MessageType.eMessageVerbose;
-      _stMsg.eSubdevice         := e_Subdevice.Process_ProcessCollector_Init;
-      _stMsg.iErrorNumber       := _nIndexStation;
-      _stMsg.sText              := concat(TO_STRING(_stStationCtrl[_nIndexStation].Cmd), ': ');
-      _stMsg.sText              := concat(_stMsg.sText, TO_STRING(_eState));
+      _stMsg.eType                          := E_MessageType.eMessageVerbose;
+      _stMsg.eSubdevice                     := e_Subdevice.Process_ProcessCollector_Init;
+      _stMsg.iErrorNumber                   := _nIndexStation;
+      _stMsg.sText                          := concat(TO_STRING(_stStationCtrl[_nIndexStation].Cmd), ': ');
+      _stMsg.sText                          := concat(_stMsg.sText, TO_STRING(_eState));
       f_MessageSet(_stMsg);
     END_IF
 
   E_PROGRESS.PROGRESS_PREPARE:
-    IF (_nIndexStation < _nStationFirst+1)
-    THEN
-      // everyone is clean
-      _eCmdOld                  :=
-      _eCmd                     := E_PROCESS_CTRL.PROCESS_DISABLE;
-      _nIndexStation            := _nStationFirst;
-      _eState                   := E_PROGRESS.PROGRESS_STARTUP;
-    ELSE
-      // check one at a time for completion
-      // the stations are forced to init, this is not a request
-      // so feedback must arrive
-      // if feedback does NOT arrive, check if that station is configured correctly
-      IF (_stStationState[_nIndexStation].State = E_STATION_STATE.STATION_INIT)
-      THEN
-        _nIndexStation          := _nIndexStation - 1;
-        _eState                 := E_PROGRESS.PROGRESS_BUSY;
-      ELSE
-        _eState                 := E_PROGRESS.PROGRESS_BUSY;
-      END_IF
-    END_IF
+    // check one at a time for completion
+    // the stations are forced to init, this is not a request
+    // so feedback must arrive
+    // if feedback does NOT arrive, check if that station is configured correctly
+    CASE _stStationState[_nIndexStation].State
+    OF
+      E_STATION_STATE.STATION_INIT:
+        IF (_nIndexStation < _nStationFirst+1)
+        THEN
+          // everyone is clean
+          _eCmdOld                          :=
+          _eCmd                             := E_PROCESS_CTRL.PROCESS_DISABLE;
+          _nIndexStation                    := _nStationFirst;
+          _eState                           := E_PROGRESS.PROGRESS_STARTUP;
+        ELSE
+          _nIndexStation                    := _nIndexStation - 1;
+          _eState                           := E_PROGRESS.PROGRESS_BUSY;
+        END_IF
+
+      E_STATION_STATE.STATION_ERROR_FATAL:
+        _stStationCtrl[_nIndexStation].Cmd  := E_STATION_CTRL.STATION_CTRL_NULL;
+        _eState                             := E_PROGRESS.PROGRESS_ERROR;
+    END_CASE
+
 
   E_PROGRESS.PROGRESS_STARTUP:
     // switch off one at a time
-    _stStationCtrl[_nIndexStation].Cmd  := E_STATION_CTRL.STATION_DISABLE;
-    _eState                             := E_PROGRESS.PROGRESS_CHECK;
+    _stStationCtrl[_nIndexStation].Cmd      := E_STATION_CTRL.STATION_DISABLE;
+    _eState                                 := E_PROGRESS.PROGRESS_CHECK;
 
     IF (_MessageLevel > E_MessageType.eMessageInfo)
     THEN
-      _stMsg.eType              := E_MessageType.eMessageVerbose;
-      _stMsg.eSubdevice         := e_Subdevice.Process_ProcessCollector_Init;
-      _stMsg.iErrorNumber       := _nIndexStation;
-      _stMsg.sText              := concat(TO_STRING(_stStationCtrl[_nIndexStation].Cmd), ': ');
-      _stMsg.sText              := concat(_stMsg.sText, TO_STRING(_eState));
+      _stMsg.eType                          := E_MessageType.eMessageVerbose;
+      _stMsg.eSubdevice                     := e_Subdevice.Process_ProcessCollector_Init;
+      _stMsg.iErrorNumber                   := _nIndexStation;
+      _stMsg.sText                          := concat(TO_STRING(_stStationCtrl[_nIndexStation].Cmd), ': ');
+      _stMsg.sText                          := concat(_stMsg.sText, TO_STRING(_eState));
       f_MessageSet(_stMsg);
     END_IF
 
   E_PROGRESS.PROGRESS_CHECK:
-    IF NOT (_nIndexStation > _nStationLast-1)
+    IF (_stStationState[_nIndexStation].State = E_STATION_STATE.STATION_DISABLE)
     THEN
-      IF (_stStationState[_nIndexStation].State = E_STATION_STATE.STATION_DISABLE)
+      IF NOT (_nIndexStation > _nStationLast-1)
       THEN
-        // now count up to last again to get a guarantee that no-one is left behind
-        _nIndexStation          := _nIndexStation + 1;
-        _eState                 := E_PROGRESS.PROGRESS_STARTUP;
-      END_IF
-    ELSE
-      // all stations are switched off now
-      // signal completion
-      _eState                   := E_PROGRESS.PROGRESS_DONE;
+        _nIndexStation                      := _nIndexStation + 1;
+        _eState                             := E_PROGRESS.PROGRESS_STARTUP;
 
-      // where were I?
-      // record some history before writing on my process state
-      IF (_MessageLevel > E_MessageType.eMessageInfo)
-      THEN
-        _stMsg.eType            := E_MessageType.eMessageVerbose;
-        _stMsg.eSubdevice       := e_Subdevice.Process_ProcessCollector_Init;
-        _stMsg.iErrorNumber     := _nProcessId;
-        _stMsg.sText            := concat('.Clear: ', TO_STRING(_stState.State));
-        f_MessageSet(_stMsg);
-      END_IF
+      ELSE
+        // all stations are switched off now
+        // signal completion
+        _eState                             := E_PROGRESS.PROGRESS_DONE;
 
-      // clear Cycle() state machine
-      // all init done
-      // switch to default state
-      _stState.State            := E_PROCESS_STATE.PROCESS_DISABLE;
-      _eStateProgress           := E_PROGRESS.PROGRESS_INIT;
-
-      IF (_MessageLevel > E_MessageType.eMessageError)
-      THEN
-        // log init done
-        _stMsg.eType            := E_MessageType.eMessageInfo;
-        _stMsg.eSubdevice       := e_Subdevice.Process_ProcessCollector_Init;
-        _stMsg.iErrorNumber     := _nProcessId;
-        _stMsg.sText            := concat('.Init: ', TO_STRING(_eState));
-        f_MessageSet(_stMsg);
+        // where were I?
+        // record some history before writing on my process state
+        IF (_MessageLevel > E_MessageType.eMessageInfo)
+        THEN
+          _stMsg.eType                      := E_MessageType.eMessageVerbose;
+          _stMsg.eSubdevice                 := e_Subdevice.Process_ProcessCollector_Init;
+          _stMsg.iErrorNumber               := _nProcessId;
+          _stMsg.sText                      := concat('.Clear: ', TO_STRING(_stState.State));
+          f_MessageSet(_stMsg);
+        END_IF
+  
+        // clear Cycle() state machine
+        // all init done
+        // switch to default state
+        _stState.State                      := E_PROCESS_STATE.PROCESS_DISABLE;
+        _eStateProgress                     := E_PROGRESS.PROGRESS_INIT;
+  
+        IF (_MessageLevel > E_MessageType.eMessageError)
+        THEN
+          // log init done
+          _stMsg.eType                      := E_MessageType.eMessageInfo;
+          _stMsg.eSubdevice                 := e_Subdevice.Process_ProcessCollector_Init;
+          _stMsg.iErrorNumber               := _nProcessId;
+          _stMsg.sText                      := concat('.Init: ', TO_STRING(_eState));
+          f_MessageSet(_stMsg);
+        END_IF
       END_IF
     END_IF
 END_CASE
@@ -917,7 +968,7 @@ Init                            := _eState;
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="LogControl" Id="{7d8978a8-fee2-4b13-9199-05e4edc471a3}">
+    <Method Name="LogControl" Id="{a15d28bf-1145-43b1-ab1b-2aff1e55e71b}">
       <Declaration><![CDATA[METHOD PRIVATE LogControl
 VAR_INPUT
   Cmd         : E_PROCESS_CTRL;
@@ -953,9 +1004,9 @@ END_IF
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="MessageLevel" Id="{a7210b50-665e-42a8-9b38-95ca0852801e}" FolderPath="properties\">
+    <Property Name="MessageLevel" Id="{0c155a9b-4afc-4463-ab59-1c1b8a0f76ed}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY MessageLevel : e_MessageType]]></Declaration>
-      <Get Name="Get" Id="{ba658b2b-beb8-4019-9976-5764235021f0}">
+      <Get Name="Get" Id="{385c3ed2-165f-46f7-9f80-951134ab4030}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -964,30 +1015,19 @@ END_VAR
 ]]></ST>
         </Implementation>
       </Get>
-      <Set Name="Set" Id="{13979178-3915-4051-bcc0-84b6698c2c57}">
+      <Set Name="Set" Id="{3e472731-c03e-4b6d-9712-5f147533c205}">
         <Declaration><![CDATA[VAR
-  _ix : uint;
 END_VAR
 ]]></Declaration>
         <Implementation>
           <ST><![CDATA[_MessageLevel := MessageLevel;
-
-IF NOT (_eCheck = E_PROCESS_CHECK.CHECK_DONE)
-THEN
-  RETURN;
-ELSE
-  FOR _ix := _nStationFirst TO _nStationLast
-  DO
-    GVL_MSG_XTS.MessageLevelStations[_ix]   := _MessageLevel;
-  END_FOR
-END_IF
 ]]></ST>
         </Implementation>
       </Set>
     </Property>
-    <Property Name="MoverCountTotal" Id="{7436dd8f-bf86-4d4e-b179-f5ee3f8b27fc}" FolderPath="properties\">
+    <Property Name="MoverCountTotal" Id="{9362ac7f-5d5a-4ca2-afb0-be791c3483d7}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY MoverCountTotal : udint]]></Declaration>
-      <Get Name="Get" Id="{a0341992-2b1f-4125-8c22-43a60f50e9d7}">
+      <Get Name="Get" Id="{176a350c-cd37-4794-93a0-7bcb21e48d22}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -997,9 +1037,9 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Property Name="MoverPerMinute" Id="{24f4dbb7-2663-42f2-a0ed-0ca24b552761}" FolderPath="properties\">
+    <Property Name="MoverPerMinute" Id="{edf6c93d-d569-40cd-aa88-930b19a219ab}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY MoverPerMinute : udint]]></Declaration>
-      <Get Name="Get" Id="{351ada6a-f703-46ad-aaa2-e6df4670f67b}">
+      <Get Name="Get" Id="{c860fe6f-db3a-43d7-8e8c-7a4c979b3d91}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -1009,9 +1049,9 @@ END_VAR
         </Implementation>
       </Get>
     </Property>
-    <Property Name="ProcessCtrl" Id="{4a447db3-d530-4519-9d1b-0902a9adb1ae}" FolderPath="properties\">
+    <Property Name="ProcessCtrl" Id="{1a4ac58e-78e5-4c87-9d26-8f08bf2ce94f}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY ProcessCtrl : reference to st_process_ctrl]]></Declaration>
-      <Get Name="Get" Id="{dccf311c-38b8-4671-a4ec-55bdb952ceba}">
+      <Get Name="Get" Id="{bca63ae5-a217-4927-8a7b-8c60294c495d}">
         <Declaration><![CDATA[
 VAR
 END_VAR
@@ -1021,7 +1061,7 @@ END_VAR
 ]]></ST>
         </Implementation>
       </Get>
-      <Set Name="Set" Id="{f55c8fe4-fb2b-4286-85d1-fdb9f5b1be91}">
+      <Set Name="Set" Id="{3eeeee6e-2aa5-4b12-8af1-34e0a8aa9741}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -1031,9 +1071,9 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="ProcessId" Id="{2cfd877f-24c5-4831-beca-407f256e92f4}" FolderPath="properties\">
+    <Property Name="ProcessId" Id="{1244e6f6-0540-4e9f-8e2f-abd7ed11a22c}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY ProcessId : E_INSTANCE]]></Declaration>
-      <Get Name="Get" Id="{81c3db8d-ef8d-4890-adc7-eb44e929cfa1}">
+      <Get Name="Get" Id="{ed3ec89d-b60b-434b-bab5-ecd94d21a63b}">
         <Declaration><![CDATA[
 VAR
 END_VAR
@@ -1043,7 +1083,7 @@ END_VAR
 ]]></ST>
         </Implementation>
       </Get>
-      <Set Name="Set" Id="{c4bba672-290f-4207-8532-dce907fbf692}">
+      <Set Name="Set" Id="{e166a70c-0944-4d75-9888-fcb10bf286fe}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -1053,9 +1093,9 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="ProcessState" Id="{7aac80d7-9f29-4e6e-a815-8d9e276fa237}" FolderPath="properties\">
+    <Property Name="ProcessState" Id="{5ee784fd-c6f5-4a94-9a05-b2a355c68239}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY ProcessState : reference to st_process_state]]></Declaration>
-      <Get Name="Get" Id="{4433eca9-1364-4d22-9037-f65bf6eee2e2}">
+      <Get Name="Get" Id="{a8b0780c-4a49-4cb7-87da-3860395e5627}">
         <Declaration><![CDATA[
 VAR
 END_VAR
@@ -1065,7 +1105,7 @@ END_VAR
 ]]></ST>
         </Implementation>
       </Get>
-      <Set Name="Set" Id="{abff3e91-47db-4a01-8c8c-9c571ce04c89}">
+      <Set Name="Set" Id="{e77105da-5075-4eb0-a93f-e88e87a9d51c}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -1075,9 +1115,9 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="TargetIndex" Id="{95e174de-9217-44fb-81c6-b62991cb7dd4}" FolderPath="properties\">
+    <Property Name="TargetIndex" Id="{5040e6a2-43d3-4097-86e4-416bf1b74de7}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY TargetIndex : ARRAY[1..SIZEOF(T_PROCESS)*8] OF USINT]]></Declaration>
-      <Get Name="Get" Id="{7ba988cd-950f-45f2-b8f1-af5e9b74349d}">
+      <Get Name="Get" Id="{6c07c55e-2238-45f8-b129-142475686f11}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -1086,7 +1126,7 @@ END_VAR
 ]]></ST>
         </Implementation>
       </Get>
-      <Set Name="Set" Id="{2d12dde7-b7d6-4edb-93b4-30caaa306868}">
+      <Set Name="Set" Id="{3fa31b88-9afc-445d-9785-1052962bdb20}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -1096,9 +1136,9 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="TargetMask" Id="{7f672a90-dcd6-4eda-a33e-01106b60440a}" FolderPath="properties\">
-      <Declaration><![CDATA[PROPERTY TargetMask : ARRAY[1..SIZEOF(T_PROCESS)*8] OF BYTE]]></Declaration>
-      <Get Name="Get" Id="{89f13012-c0f2-4a38-94b6-a6ff72643648}">
+    <Property Name="TargetMask" Id="{768e4f2f-23b9-4ba5-b4bc-852e43ce8123}" FolderPath="properties\">
+      <Declaration><![CDATA[PROPERTY TargetMask : BYTE]]></Declaration>
+      <Get Name="Get" Id="{5c9d5077-3daa-4a39-bdf7-8b1aeefe1263}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -1107,7 +1147,7 @@ END_VAR
 ]]></ST>
         </Implementation>
       </Get>
-      <Set Name="Set" Id="{d8eb75f6-a9ff-45bf-a35a-2122985194ca}">
+      <Set Name="Set" Id="{7108f155-e27d-4997-9fc4-e7937a26bf56}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -1124,57 +1164,13 @@ END_VAR
       <LineId Id="1" Count="1" />
     </LineIds>
     <LineIds Name="fb_ProcessCollector.Controls">
-      <LineId Id="1" Count="135" />
-      <LineId Id="138" Count="0" />
+      <LineId Id="1" Count="136" />
     </LineIds>
     <LineIds Name="fb_ProcessCollector.Cycle">
-      <LineId Id="1" Count="11" />
-      <LineId Id="525" Count="0" />
-      <LineId Id="13" Count="5" />
-      <LineId Id="526" Count="0" />
-      <LineId Id="19" Count="1" />
-      <LineId Id="528" Count="4" />
-      <LineId Id="21" Count="6" />
-      <LineId Id="527" Count="0" />
-      <LineId Id="28" Count="1" />
-      <LineId Id="35" Count="481" />
-      <LineId Id="522" Count="2" />
-      <LineId Id="517" Count="1" />
-      <LineId Id="520" Count="1" />
-      <LineId Id="519" Count="0" />
+      <LineId Id="1" Count="552" />
     </LineIds>
     <LineIds Name="fb_ProcessCollector.Init">
-      <LineId Id="1" Count="17" />
-      <LineId Id="133" Count="0" />
-      <LineId Id="19" Count="8" />
-      <LineId Id="31" Count="1" />
-      <LineId Id="132" Count="0" />
-      <LineId Id="33" Count="11" />
-      <LineId Id="134" Count="0" />
-      <LineId Id="45" Count="4" />
-      <LineId Id="128" Count="0" />
-      <LineId Id="50" Count="9" />
-      <LineId Id="136" Count="0" />
-      <LineId Id="60" Count="4" />
-      <LineId Id="137" Count="0" />
-      <LineId Id="140" Count="2" />
-      <LineId Id="65" Count="9" />
-      <LineId Id="143" Count="0" />
-      <LineId Id="75" Count="4" />
-      <LineId Id="129" Count="0" />
-      <LineId Id="80" Count="11" />
-      <LineId Id="148" Count="0" />
-      <LineId Id="92" Count="3" />
-      <LineId Id="144" Count="0" />
-      <LineId Id="96" Count="3" />
-      <LineId Id="145" Count="0" />
-      <LineId Id="100" Count="1" />
-      <LineId Id="130" Count="0" />
-      <LineId Id="102" Count="6" />
-      <LineId Id="146" Count="1" />
-      <LineId Id="109" Count="5" />
-      <LineId Id="131" Count="0" />
-      <LineId Id="115" Count="12" />
+      <LineId Id="1" Count="161" />
     </LineIds>
     <LineIds Name="fb_ProcessCollector.LogControl">
       <LineId Id="1" Count="26" />
@@ -1183,7 +1179,7 @@ END_VAR
       <LineId Id="1" Count="1" />
     </LineIds>
     <LineIds Name="fb_ProcessCollector.MessageLevel.Set">
-      <LineId Id="1" Count="11" />
+      <LineId Id="1" Count="1" />
     </LineIds>
     <LineIds Name="fb_ProcessCollector.MoverCountTotal.Get">
       <LineId Id="1" Count="1" />
