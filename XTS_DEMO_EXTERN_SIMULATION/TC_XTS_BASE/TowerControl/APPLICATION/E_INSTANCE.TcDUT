@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1">
-  <DUT Name="E_INSTANCE" Id="{92ddd8a8-330e-48b3-ad66-59d0e0284b5e}">
+  <DUT Name="E_INSTANCE" Id="{859b948c-44fe-4053-821b-0d069305c01a}">
     <Declaration><![CDATA[//{attribute 'qualified_only'}
 {attribute 'strict'}
 {attribute 'to_string'}
@@ -13,13 +13,13 @@ TYPE E_INSTANCE : // placeholder for process identification
   DISTRIBUTOR_INFEED,         // (1 to m) - incomming ticket data ST_PROCESS_DATA.wTarget sets target for mover
   PROCESS_INFEED,             // (m to 1) - place workpiece
   DISTRIBUTOR_FREE,           // (1 to m) - distributor to next
-  PROCESS_FREE,               // (m to 1) - standstill process
+  PROCESS_FREE,               // (m to 1) - standstill process, writes ticket to next distributor
   DISTRIBUTOR_HOUSING,        // (1 to m) - distributor to next
-  PROCESS_HOUSING,            // (m to 1) - standstill process
+  PROCESS_HOUSING,            // (m to 1) - standstill process, writes ticket to next distributor
   DISTRIBUTOR_ROCKER,         // (1 to m) - distributor to next
-  PROCESS_ROCKER,             // (m to 1) - standstill process
+  PROCESS_ROCKER,             // (m to 1) - standstill process, writes ticket to next distributor
   DISTRIBUTOR_ASSEMBLY_CHECK, // (1 to m) - distributor to next
-  PROCESS_ASSEMBLY_CHECK,     // (m to 1) - check workpiece
+  PROCESS_ASSEMBLY_CHECK,     // (m to 1) - unload workpiece
   // ROCKER example processes.
   //-----------------------------------
   INSTANCE_MAX,

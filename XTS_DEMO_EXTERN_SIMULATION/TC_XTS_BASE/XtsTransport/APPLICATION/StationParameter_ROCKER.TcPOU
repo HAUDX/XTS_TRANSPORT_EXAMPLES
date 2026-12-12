@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.20">
-  <POU Name="StationParameter_ROCKER" Id="{2bed8116-3275-4792-bc24-003b408095fe}" SpecialFunc="None">
+  <POU Name="StationParameter_ROCKER" Id="{e9e350e3-a30a-42ef-bcbe-71474606f1a0}" SpecialFunc="None">
     <Declaration><![CDATA[FUNCTION StationParameter_ROCKER  : BOOL
 VAR
   nStationParameter                 : UINT; // THIS IS ONLY FOR EXAMPLE USE, CHECK MAX_STATION MANUALLY
@@ -174,8 +174,7 @@ GVL_XTS.StationParameter[nStationParameter].rReleaseDistance      :=      50.0; 
 //-----------------------------------------------------------------------------------------------------------------------------------------]]></ST>
     </Implementation>
     <LineIds Name="StationParameter_ROCKER">
-      <LineId Id="166" Count="0" />
-      <LineId Id="2" Count="163" />
+      <LineId Id="1" Count="164" />
     </LineIds>
   </POU>
 </TcPlcObject>

@@ -456,6 +456,11 @@ OF
       _nBit                   := SEL((_nBit>_nExp), _nBit+1, 0);
       _ProcessData.Target    := f_BitDel(_ProcessData.Target, _nBit);
     END_IF
+    IF (_nTicketCount MOD (7) = 0)
+    THEN
+      _nBit                   := 0;
+      _ProcessData.Target    := f_BitDel(_ProcessData.Target, _nBit);
+    END_IF
     IF (_nTicketCount MOD (4) = 0)
     THEN
       _nBit                   := 1;
@@ -525,6 +530,11 @@ OF
     IF (_nTicketCount MOD (16) = 0)
     THEN
       _nBit                   := 14;
+      _ProcessData.Target    := f_BitDel(_ProcessData.Target, _nBit);
+    END_IF
+    IF (_nTicketCount MOD (14) = 0)
+    THEN
+      _nBit                   := 15;
       _ProcessData.Target    := f_BitDel(_ProcessData.Target, _nBit);
     END_IF
 
@@ -801,7 +811,11 @@ END_IF
     </LineIds>
     <LineIds Name="fb_DisposableHeros.ListData">
       <LineId Id="1" Count="98" />
-      <LineId Id="267" Count="81" />
+      <LineId Id="267" Count="9" />
+      <LineId Id="356" Count="4" />
+      <LineId Id="277" Count="70" />
+      <LineId Id="350" Count="4" />
+      <LineId Id="348" Count="0" />
       <LineId Id="164" Count="60" />
       <LineId Id="263" Count="1" />
       <LineId Id="225" Count="10" />

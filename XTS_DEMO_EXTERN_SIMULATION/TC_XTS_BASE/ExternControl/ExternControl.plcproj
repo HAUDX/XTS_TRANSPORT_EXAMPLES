@@ -19,6 +19,9 @@
     <CompilerDefines />
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="APPLICATION\E_INSTANCE.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Include="APPLICATION\GVL_APPLICATION.TcGVL">
       <SubType>Code</SubType>
       <LinkAlways>true</LinkAlways>
@@ -29,6 +32,9 @@
     <Compile Include="APPLICATION\MAIN_APPLICATION.TcVIS">
       <SubType>Code</SubType>
       <DependentUpon>Visualization Manager.TcVMO</DependentUpon>
+    </Compile>
+    <Compile Include="APPLICATION\StationParameter_ROCKER.TcPOU">
+      <SubType>Code</SubType>
     </Compile>
     <Compile Include="APPLICATION\VISU_POOL.TcPOU">
       <SubType>Code</SubType>
@@ -61,9 +67,6 @@
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="APPLICATION\_types\Conductors\fb_TicketConductor.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="APPLICATION\_types\Instance\E_INSTANCE.TcDUT">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="APPLICATION\_types\Instance\E_INSTANCE_CHECK.TcDUT">
@@ -520,14 +523,14 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="APPLICATION" />
+    <Folder Include="APPLICATION\_types\Collector" />
     <Folder Include="APPLICATION\_types\Conductors" />
+    <Folder Include="APPLICATION\_types\Instance" />
+    <Folder Include="APPLICATION\_types\LinkedList" />
     <Folder Include="APPLICATION\_types\TransportPrimitives" />
     <Folder Include="APPLICATION\_types\YardMaster" />
     <Folder Include="APPLICATION\_Visualization" />
     <Folder Include="APPLICATION\_types" />
-    <Folder Include="APPLICATION\_types\Collector" />
-    <Folder Include="APPLICATION\_types\Instance" />
-    <Folder Include="APPLICATION\_types\LinkedList" />
     <Folder Include="APPLICATION\_Visualization\_types" />
     <Folder Include="MAPPING" />
     <Folder Include="MAPPING\_types" />
@@ -565,8 +568,8 @@
   <ProjectExtensions>
     <PlcProjectOptions>
       <XmlArchive>
-  <Data>
-    <o xml:space="preserve" t="OptionKey">
+        <Data>
+          <o xml:space="preserve" t="OptionKey">
       <v n="Name">"&lt;ProjectRoot&gt;"</v>
       <d n="SubKeys" t="Hashtable" ckt="String" cvt="OptionKey">
         <v>{192FAD59-8248-4824-A8DE-9177C94C195A}</v>
@@ -650,15 +653,15 @@
       </d>
       <d n="Values" t="Hashtable" />
     </o>
-  </Data>
-  <TypeList>
-    <Type n="Boolean">System.Boolean</Type>
-    <Type n="Hashtable">System.Collections.Hashtable</Type>
-    <Type n="Int32">System.Int32</Type>
-    <Type n="OptionKey">{54dd0eac-a6d8-46f2-8c27-2f43c7e49861}</Type>
-    <Type n="String">System.String</Type>
-  </TypeList>
-</XmlArchive>
+        </Data>
+        <TypeList>
+          <Type n="Boolean">System.Boolean</Type>
+          <Type n="Hashtable">System.Collections.Hashtable</Type>
+          <Type n="Int32">System.Int32</Type>
+          <Type n="OptionKey">{54dd0eac-a6d8-46f2-8c27-2f43c7e49861}</Type>
+          <Type n="String">System.String</Type>
+        </TypeList>
+      </XmlArchive>
     </PlcProjectOptions>
   </ProjectExtensions>
 </Project>

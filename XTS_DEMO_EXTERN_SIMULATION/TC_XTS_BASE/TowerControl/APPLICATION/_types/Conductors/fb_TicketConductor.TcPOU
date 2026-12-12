@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1">
-  <POU Name="fb_TicketConductor" Id="{b4ea3fff-0d8e-414b-bdea-710d654cae6e}" SpecialFunc="None">
+  <POU Name="fb_TicketConductor" Id="{bf327a15-bc63-4b45-94cf-733bb4c32d85}" SpecialFunc="None">
     <Declaration><![CDATA[//---------------------------------------------------------------------------------------------------------------
 //
 //  HAUD 2026.11.07
@@ -52,6 +52,11 @@ END_VAR
 ]]></Declaration>
     <Implementation>
       <ST><![CDATA[//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+// set message device
+//-----------------------------------------------------------------------------
+_stMsg.eDevice            := e_Device.Conductor + TO_UINT(_nConductor);
+//-----------------------------------------------------------------------------
 //-----------------------------------------------------------------------------
 // check pointer and interface
 // set message device identification
@@ -275,6 +280,9 @@ OF
             f_MessageSet(_stMsg);
 
             _eStateProgress                   := E_PROGRESS.PROGRESS_ERROR;
+            _stState.ProcessState             := _eStateInstance;
+            _stState.ProcessProgress          := _eStateProgress;
+            RETURN;
           END_IF
 
           _stMsg.eType                        := E_MessageType.eMessageError;
@@ -284,6 +292,8 @@ OF
           _stMsg.sText                        := concat(_stMsg.sText, '_ResultTicketList.stData.nProcessId: ');
           _stMsg.sText                        := concat(_stMsg.sText, TO_STRING(_ResultTicketList.stData.ProcessId));
           f_MessageSet(_stMsg);
+
+          _eStateProgress                     := E_PROGRESS.PROGRESS_BUSY;
   
         ELSE
           IF (_MessageLevel > E_MessageType.eMessageError)
@@ -340,7 +350,7 @@ OF
           IF (_MessageLevel > E_MessageType.eMessageError)
           THEN
             _stMsg.eType                      := E_MessageType.eMessageInfo;
-            _stMsg.eSubdevice                 := e_Subdevice.Instance_ProcessConductor;
+            _stMsg.eSubdevice                 := e_Subdevice.Instance_TicketConductor;
             _stMsg.iErrorNumber               := _ResultTicketList.stData.ProcessId;
             _stMsg.sText                      := concat(TO_STRING(_eStateInstance), ': _ResultTicketList.stData.nProcessId: ');
             _stMsg.sText                      := concat(_stMsg.sText, TO_STRING(_ResultTicketList.stData.ProcessId));
@@ -384,7 +394,7 @@ _stState.QueueProcessCount                    := TO_UINT(_ItfTicketList.Count);
 //-----------------------------------------------------------------------------
 ]]></ST>
     </Implementation>
-    <Method Name="BitGet" Id="{f3108965-4eeb-45a8-8098-222ce7cc0528}">
+    <Method Name="BitGet" Id="{67f46f7d-a794-45ce-971b-b908f6a47347}">
       <Declaration><![CDATA[METHOD PUBLIC BitGet : BOOL
 VAR_INPUT
   inVal   : T_PROCESS;
@@ -403,7 +413,7 @@ ELSE
 END_IF]]></ST>
       </Implementation>
     </Method>
-    <Method Name="BitsToString" Id="{fe78ca74-e9ad-42cb-9e39-43d4e67d9846}">
+    <Method Name="BitsToString" Id="{7e19c7c8-72ae-42c9-baed-ab34881cde0d}">
       <Declaration><![CDATA[METHOD BitsToString : STRING(SIZEOF(T_PROCESS)*8) // T_PROCESS to string
 VAR_INPUT
   inVal       : T_PROCESS;
@@ -428,7 +438,7 @@ BitsToString := _str;
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Check" Id="{7b0ecc42-0307-4205-bf2a-942619bdde33}">
+    <Method Name="Check" Id="{4c8fe79a-dec3-4317-9491-e1d6d783e47c}">
       <Declaration><![CDATA[METHOD Check  : BOOL // call this method in the extending/inheriting class
 VAR_INST
   _idx        : UINT;
@@ -438,64 +448,63 @@ END_VAR]]></Declaration>
 //-----------------------------------------------------------------------------
 // pointer checks
 //-----------------------------------------------------------------------------
-IF NOT __ISVALIDREF(_stCtrl)
-THEN
-  _eCheck                 := E_INSTANCE_CHECK.INVALID_INSTANCE_CONTROL_REFERENCE;
-  RETURN;
-END_IF
-
 IF NOT __ISVALIDREF(_stState)
 THEN
   _eCheck                 := E_INSTANCE_CHECK.INVALID_INSTANCE_STATE_REFERENCE;
   RETURN;
 END_IF
 
+IF NOT __ISVALIDREF(_stCtrl)
+THEN
+  _eCheck                 := E_INSTANCE_CHECK.INVALID_INSTANCE_CONTROL_REFERENCE;
+  _stState.ProcessCheck   := _eCheck;
+  RETURN;
+END_IF
+
 IF NOT __ISVALIDREF(_stListCtrl)
 THEN
   _eCheck                 := E_INSTANCE_CHECK.CTRL_CYCLIC_LIST_REFERENCE_INVALID;
+  _stState.ProcessCheck   := _eCheck;
   RETURN;
 END_IF
 
 IF NOT __ISVALIDREF(_stListState)
 THEN
   _eCheck                 := E_INSTANCE_CHECK.STATE_CYCLIC_LIST_REFERENCE_INVALID;
+  _stState.ProcessCheck   := _eCheck;
   RETURN;
 END_IF
 
 IF NOT __ISVALIDREF(_stListDataInput)
 THEN
   _eCheck                 := E_INSTANCE_CHECK.DATA_CYCLIC_LIST_REFERENCE_INVALID;
+  _stState.ProcessCheck   := _eCheck;
   RETURN;
 END_IF
 
 IF NOT (_ItfTicketList <> 0)
 THEN
   _eCheck                 := E_INSTANCE_CHECK.TICKET_LIST_ITF_INVALID;
+  _stState.ProcessCheck   := _eCheck;
   RETURN;
 END_IF
 
-//-----------------------------------------------------------------------------
-//-----------------------------------------------------------------------------
-// set message device
-//-----------------------------------------------------------------------------
-_stMsg.eDevice            := e_Device.Conductor + TO_UINT(_nConductor);
-//-----------------------------------------------------------------------------
-//-----------------------------------------------------------------------------
 _eCheck                   := E_INSTANCE_CHECK.CHECK_DONE;
+_stState.ProcessCheck     := _eCheck;
 Check                     := TRUE;
 
 
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="CmdLog" Id="{e6ea3a12-872b-41e2-856b-0a45d1a34e44}">
+    <Method Name="CmdLog" Id="{85fef2e7-d3ff-4eb4-8314-564146195fc5}">
       <Declaration><![CDATA[METHOD CmdLog
 ]]></Declaration>
       <Implementation>
         <ST><![CDATA[
 IF (_MessageLevel > E_MessageType.eMessageError)
 THEN
-  _stMsg.eSubdevice       := e_Subdevice.Instance_ProcessConductor;
+  _stMsg.eSubdevice       := e_Subdevice.Instance_TicketConductor;
   _stMsg.iErrorNumber     := 0;
   _stMsg.sText            := concat('E_INSTANCE_CMD', '.');
   _stMsg.sText            := concat(_stMsg.sText, TO_STRING(_eCmd));
@@ -504,9 +513,9 @@ END_IF
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="Ctrl" Id="{e422c4db-d6fc-4099-ae41-832c97e515ec}">
+    <Property Name="Ctrl" Id="{47b870c9-dda5-43be-8902-d465596b7a3f}">
       <Declaration><![CDATA[PROPERTY Ctrl : REFERENCE TO ST_INSTANCE_CTRL]]></Declaration>
-      <Set Name="Set" Id="{ae9877f0-7e08-4135-bb9f-cb8bb215e212}">
+      <Set Name="Set" Id="{fa9d3e8f-68be-40f9-a3b4-4f530a0c4cc5}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -516,9 +525,9 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="CyclicListCtrl" Id="{c42cba8a-f728-4eab-8a2f-1cd302696831}">
+    <Property Name="CyclicListCtrl" Id="{2f83ef83-3dc9-4247-9186-df4f33e7cce1}">
       <Declaration><![CDATA[PROPERTY CyclicListCtrl : REFERENCE TO ST_LIST_CTRL]]></Declaration>
-      <Set Name="Set" Id="{1c157f26-5b86-4457-a6a8-37d376b8fca0}">
+      <Set Name="Set" Id="{a8e28da2-39e2-4797-83e1-c2502a8c47a2}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -528,9 +537,9 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="CyclicListData" Id="{fd7f8617-bb04-45fd-a077-353da99447b5}">
+    <Property Name="CyclicListData" Id="{71965152-a70c-44e2-a28a-05048a5395ab}">
       <Declaration><![CDATA[PROPERTY CyclicListData : REFERENCE TO ST_LIST_NODE_DATA]]></Declaration>
-      <Set Name="Set" Id="{c55d55f1-8401-4e89-9018-213abcd0e621}">
+      <Set Name="Set" Id="{4276360e-ab3f-4535-9b3d-777c0d0589ef}">
         <Declaration><![CDATA[
 VAR
 END_VAR
@@ -540,9 +549,9 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="CyclicListState" Id="{b5f10219-eb01-4712-96cc-0007bcf65d9e}">
+    <Property Name="CyclicListState" Id="{fa903427-5e01-45b2-ba2c-2b571c5594fb}">
       <Declaration><![CDATA[PROPERTY CyclicListState : REFERENCE TO ST_LIST_STATE]]></Declaration>
-      <Set Name="Set" Id="{2c0cc660-6d4b-44b1-a693-49b6e2804b5c}">
+      <Set Name="Set" Id="{6ca35154-0a25-4755-8c7f-e82754562872}">
         <Declaration><![CDATA[
 VAR
 END_VAR
@@ -552,9 +561,9 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="MessageLevel" Id="{9b080e8e-8bb6-400f-8c7b-96e91527b574}">
+    <Property Name="MessageLevel" Id="{0a1e19d5-1d21-402c-8ebe-f8ef1ba41672}">
       <Declaration><![CDATA[PROPERTY MessageLevel : e_MessageType]]></Declaration>
-      <Get Name="Get" Id="{e76b6ccb-b155-4f19-827c-4d4af3ce0a60}">
+      <Get Name="Get" Id="{5326e1f5-f44c-4f91-836d-4bd6df6facec}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -563,7 +572,7 @@ END_VAR
 ]]></ST>
         </Implementation>
       </Get>
-      <Set Name="Set" Id="{dd9d18e8-6ff4-4bf7-a74c-41fcd9354240}">
+      <Set Name="Set" Id="{0024b003-e7c4-4baf-b60f-d8d97d096fe3}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -573,9 +582,9 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="State" Id="{68018bb4-8252-4e86-ab7f-42b107bc4f32}">
+    <Property Name="State" Id="{760ff051-247b-4187-b033-fb6a16a2b1d7}">
       <Declaration><![CDATA[PROPERTY State : REFERENCE TO ST_INSTANCE_STATE]]></Declaration>
-      <Set Name="Set" Id="{9b48ce67-d191-4039-9e35-ec84dce89d70}">
+      <Set Name="Set" Id="{ca480f21-da83-4ca0-b403-cfee2a54b232}">
         <Declaration><![CDATA[
 VAR
 END_VAR
@@ -585,9 +594,9 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="TicketLinkedList" Id="{371fc4b9-e26d-4cbb-8ebf-a6dcd672975b}">
+    <Property Name="TicketLinkedList" Id="{ec2a7943-d60e-460f-94cb-f9966c94e12e}">
       <Declaration><![CDATA[PROPERTY TicketLinkedList : I_Process_LinkedList]]></Declaration>
-      <Set Name="Set" Id="{8f9b9415-358e-4588-893a-556fd92f6bb7}">
+      <Set Name="Set" Id="{90b5b8da-d15a-4e0a-a98c-c3c053b2ec01}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -598,7 +607,7 @@ END_VAR
       </Set>
     </Property>
     <LineIds Name="fb_TicketConductor">
-      <LineId Id="1" Count="331" />
+      <LineId Id="1" Count="341" />
     </LineIds>
     <LineIds Name="fb_TicketConductor.BitGet">
       <LineId Id="1" Count="5" />
@@ -607,7 +616,7 @@ END_VAR
       <LineId Id="1" Count="11" />
     </LineIds>
     <LineIds Name="fb_TicketConductor.Check">
-      <LineId Id="1" Count="51" />
+      <LineId Id="1" Count="50" />
     </LineIds>
     <LineIds Name="fb_TicketConductor.CmdLog">
       <LineId Id="1" Count="9" />
