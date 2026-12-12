@@ -389321,7 +389321,7 @@ and will return to Group State Standby when the situation permits.
 		</Motion>
 		<Plc>
 			<Project GUID="{C3B5B646-B91E-4061-A1AD-6B8809F76D51}" Name="TowerControl" PrjFilePath="TowerControl\TowerControl.plcproj" TmcFilePath="TowerControl\TowerControl.tmc" CompilerDefines="WIN" ReloadTmc="true" AmsPort="851" FileArchiveSettings="#x000e" SymbolicMapping="true">
-				<Instance Id="#x08502000" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{F606C656-641C-90CB-827D-DBC77BE1269F}" TmcPath="TowerControl\TowerControl.tmc">
+				<Instance Id="#x08502000" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{6BA3EF63-A47C-ABE4-C902-C54533B9E72F}" TmcPath="TowerControl\TowerControl.tmc">
 					<Name>TowerControl Instance</Name>
 					<CLSID ClassFactory="TcPlc30">{08500001-0000-0000-F000-000000000064}</CLSID>
 					<Vars VarGrpType="2" AreaNo="1">
@@ -389405,7 +389405,7 @@ and will return to Group State Standby when the situation permits.
 				</Instance>
 			</Project>
 			<Project GUID="{00BE0468-0531-4D3C-A850-75BC3062D9F6}" Name="ExternControl" PrjFilePath="ExternControl\ExternControl.plcproj" TmcFilePath="ExternControl\ExternControl.tmc" CompilerDefines="WIN" ReloadTmc="true" AmsPort="852" FileArchiveSettings="#x000e" SymbolicMapping="true">
-				<Instance Id="#x08502040" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{EF6EE711-2984-0EBB-7A94-F07A8CA4D3DF}" TmcPath="ExternControl\ExternControl.tmc">
+				<Instance Id="#x08502040" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{910D4B9A-3A44-C604-6613-EB7F5BD9E3B8}" TmcPath="ExternControl\ExternControl.tmc">
 					<Name>ExternControl Instance</Name>
 					<CLSID ClassFactory="TcPlc30">{08500001-0000-0000-F000-000000000064}</CLSID>
 					<Vars VarGrpType="2" AreaNo="1">
@@ -389484,14 +389484,6 @@ and will return to Group State Standby when the situation permits.
 							</OwnerB>
 						</OwnerA>
 					</UnrestoredVarLinks>
-					<UnrestoredVarLinks ImportTime="2026-12-12T07:54:27">
-						<OwnerA Name="OutputSrc" Prefix="TIPC^ExternControl^ExternControl Instance" Type="2">
-							<OwnerB Name="TIPC^TowerControl^TowerControl Instance">
-								<Link VarA="MAPPING_XTS_out.InstanceState.byState" TypeA="ARRAY [1..19] OF ARRAY [1..18] OF BYTE" InOutA="1" GuidA="{C3ACD8EC-9E53-C9CF-090D-513E09BC11E4}" VarB="PlcTask_2 Inputs^MAPPING_in.InstanceState.byState" RestoreInfo="TypeMismatch" OldTypeA="ARRAY [1..19] OF ARRAY [1..18] OF BYTE" OldGuidA="{C3ACD8EC-9E53-C9CF-090D-513E09BC11E4}" NewTypeA="ARRAY [1..19] OF ARRAY [1..20] OF BYTE" NewGuidA="{ECE0EC3C-5BDD-FA6C-E1B2-BA9703388EEF}"/>
-								<Link VarA="MAPPING_XTS_out.YardState.byState" TypeA="ARRAY [1..62] OF BYTE" InOutA="1" GuidA="{A0B29C4D-7358-B0DF-483E-29F5CB7C34F1}" VarB="PlcTask_2 Inputs^MAPPING_in.YardState.byState" RestoreInfo="TypeMismatch" OldTypeA="ARRAY [1..62] OF BYTE" OldGuidA="{A0B29C4D-7358-B0DF-483E-29F5CB7C34F1}" NewTypeA="ARRAY [1..64] OF BYTE" NewGuidA="{EF0D6FD8-5280-B90B-93DF-5780A2638D4C}"/>
-							</OwnerB>
-						</OwnerA>
-					</UnrestoredVarLinks>
 					<Contexts>
 						<Context>
 							<Id>0</Id>
@@ -389510,7 +389502,7 @@ and will return to Group State Standby when the situation permits.
 				</Instance>
 			</Project>
 			<Project GUID="{6D569018-A503-40F6-AB32-DE4D6AD91487}" Name="XtsTransport" PrjFilePath="XtsTransport\XtsTransport.plcproj" TmcFilePath="XtsTransport\XtsTransport.tmc" CompilerDefines="STATION_MAP, MOVER_SELECTOR, WIN" ReloadTmc="true" AmsPort="853" FileArchiveSettings="#x000e" SymbolicMapping="true">
-				<Instance Id="#x08502080" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{5CCAB7A0-A90D-0833-0AC6-6891F040EC31}" TmcPath="XtsTransport\XtsTransport.tmc">
+				<Instance Id="#x08502080" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{CC5B0C2D-FE3A-AA82-6670-48D16B673BDC}" TmcPath="XtsTransport\XtsTransport.tmc">
 					<Name>XtsTransport Instance</Name>
 					<CLSID ClassFactory="TcPlc30">{08500001-0000-0000-F000-000000000064}</CLSID>
 					<Vars VarGrpType="2" AreaNo="1">

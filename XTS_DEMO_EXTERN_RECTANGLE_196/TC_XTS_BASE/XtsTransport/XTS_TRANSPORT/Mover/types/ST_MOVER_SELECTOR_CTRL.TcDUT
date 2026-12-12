@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.20">
-  <DUT Name="ST_MOVER_SELECTOR_CTRL" Id="{e808be42-9e36-4cff-a348-9dde8f8d7ca3}">
+  <DUT Name="ST_MOVER_SELECTOR_CTRL" Id="{56ad9902-7296-438e-84db-3df6b25d59f2}">
     <Declaration><![CDATA[TYPE ST_MOVER_SELECTOR_CTRL :
 STRUCT
   Selector      : E_MOVER_SELECTOR; // select by array Index OR AXIS_REF.NcToPlc.AxisId 
