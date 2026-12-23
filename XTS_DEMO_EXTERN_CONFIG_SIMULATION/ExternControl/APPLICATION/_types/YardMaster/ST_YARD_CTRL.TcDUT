@@ -1,0 +1,11 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="ST_YARD_CTRL" Id="{b48d1e75-e0db-4208-b2e5-78b611895ff9}">
+    <Declaration><![CDATA[TYPE ST_YARD_CTRL :
+STRUCT
+  Cmd                     : E_INSTANCE_CMD;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

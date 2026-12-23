@@ -1,0 +1,56 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="E_INSTANCE" Id="{7238a21b-87f6-4a5c-be75-17fdc9e87ff9}">
+    <Declaration><![CDATA[//{attribute 'qualified_only'}
+//{attribute 'strict'}
+{attribute 'to_string'}
+{info 'E_INSTANCE placeholder for process identification; add new members here'}
+TYPE E_INSTANCE : // placeholder for process identification; add new members here
+(
+	INSTANCE_NULL,
+  //-----------------------------------
+  // instances in closed consecutive order
+  INSERT_FLANGE           := 1,
+  INSERT_EXT_CONTACT,
+  PRESS_CONTACT_FLANGE,
+  MEAS_FLANGE,
+  INSERT_INSULATOR,
+  INSERT_INT_CONTACT,
+  MEAS_INSULATOR,
+  GYRO_DISTRIBUTOR,
+  GYRO_INT_CONTACT,
+  FLIP_DISTRIBUTOR,       // 10
+  FLIP_AND_SET,
+  INSERT_O_RING,
+  PRESS_O_RING,
+  INSERT_CASE,
+  PRESS_DISTRIBUTOR,
+  PRESS_CASE,
+  CLEAN_ASM,
+  TEST_DISTRIBUTOR,
+  TEST_LEAK,
+  MEAS_EXT_DISTRIBUTOR, // 20
+  MEAS_EXT_CASE,
+  TEST_HV,
+  CAMERA_CHECK,
+  LASER_DISTRIBUTOR,
+  LASER_DMC,            // 25
+  READ_DMC,
+  CLEAN_ASM_ITF,
+  OUTFEED_DISTRIBUTOR,
+  OUTFEED,
+  CHECK_EMPTY,          // 30
+  CLEAN_WPC             := 31,
+  // end of consecutive instances
+  //  update GVL_APPLICATION.MAX_PROCESS when adding/removing entries!
+  //-----------------------------------
+  INSTANCE_MAX,
+  //-----------------------------------
+  //  off sequence but in the book
+  //-----------------------------------
+  INSTANCE_CONDUCTOR          := 707
+)UINT;
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

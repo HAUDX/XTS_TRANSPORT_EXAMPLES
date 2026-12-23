@@ -1,0 +1,24 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="ST_INSTANCE_STATE" Id="{31333102-1594-4384-b506-48623197abaf}">
+    <Declaration><![CDATA[{attribute 'pack_mode' := '2'}
+TYPE ST_INSTANCE_STATE :
+STRUCT
+  ProcessIdentity   : E_INSTANCE;
+
+  ProcessState      : E_INSTANCE_STATE;
+  ProcessProgress   : E_PROGRESS;
+  ProcessCheck      : E_INSTANCE_CHECK;
+
+  CollectorState    : E_PROCESS_STATE;
+  CollectorProgress : E_PROGRESS;
+  CollectorCheck    : E_PROCESS_CHECK;
+
+  QueueProcessCount : UINT; // sum of all queues in process
+  StationCount      : INT;
+  ListCount         : UINT; // number of tickets in ProcessList
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

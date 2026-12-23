@@ -1,0 +1,916 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="MAIN_APP" Id="{aed82ec5-7c0f-4ed8-9d95-00008ab7747f}" SpecialFunc="None">
+    <Declaration><![CDATA[//---------------------------------------------------------------------------------------------------------------
+//
+//---------------------------------------------------------------------------------------------------------------
+//
+//  HAUD 2026.12.23
+//
+//  - ExternControl (MAIN_APP)
+//    - central switchboard connecting XtsTransport, ProcessCollectors, Instances, and TowerControl
+//
+//  - Data-driven switchboard:
+//    - configure each active slot in GVL_APPLICATION.InstanceParameter[1..MAX_PROCESS]
+//    - the cyclic FOR loop binds ProcessCollector[n] and dispatches ItfInstances[n] by InstanceType
+//    - slots set to INSTANCE_TYPE_NULL are skipped during eInit and cyclic execution
+//
+//  - Startup sequence (eInit):
+//    1. Wait for XtsTransport (eInitXtsTransport = PROGRESS_DONE)
+//    2. Populate InstanceParameter[] (or load from Visu / Recipe)
+//    3. INIT ProcessConductor, then step through all active Instances until DISABLED / PROGRESS_BUSY
+//    4. ENABLE ProcessConductor and report PROGRESS_DONE to TowerControl
+//
+//  - Two-Ticket Rule (for *ByTicket pairs):
+//    - external control (TowerControl) pushes separate tickets for BOTH the Distributor and the Process
+//      into GVL_APPLICATION.TicketList; ProcessConductor routes each ticket to ProcessList[ProcessId]
+//    - primitives only consume their own inbox ticket — they never write downstream tickets
+//    - *ByQueue primitives do not use tickets at all (static ProcessTarget + optional TargetNestMask)
+//
+//---------------------------------------------------------------------------------------------------------------
+//
+//    - Transport abstractions are called here:
+//    --------------------------------------------
+//    - top level transport abstractions
+//      - Instances contain the required transport logic
+//      - Instances control their assigned ProcessCollector
+//      - Instances are controlled in timer based application
+//
+//    - mid level transport abstractions
+//      - StationCollectors and by extension ProcessCollectors
+//      - Collectors are for gathering states and routing commands to ST_STATION_CTRL/STATE
+//      - Collectors are configured during startup
+//
+//---------------------------------------------------------------------------------------------------------------
+PROGRAM MAIN_APP
+VAR
+  eInitXtsTransport   AT %I*    : E_PROGRESS;   // initialization from XtsTransport PLC
+  eInit               AT %Q*    : E_PROGRESS;   // local startup transmitted to TowerControl
+
+  idx                           : UINT;
+  nProcess                      : E_INSTANCE;
+
+  // message pipeline(s) handling
+  eMtrState,
+  eMsgState                     : E_MESSAGE_STATE;
+  eMtrProgress,
+  eMsgProgress                  : E_PROGRESS;
+  stMsg                         : ST_Message;
+  //-------------------------------------------------------------------------------------------------------------
+  tIdleWriteMotion              : TIME := T#5S;
+  tIdleWriteApplication         : TIME := T#5S;
+  tIdleWriteMetric              : TIME := T#5S;
+  tonIdleWriteMotion            : Tc2_Standard.TON;
+  tonIdleWriteApplication       : Tc2_Standard.TON;
+  tonIdleWriteMetric            : Tc2_Standard.TON;
+  //-------------------------------------------------------------------------------------------------------------
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[//#################################################################################################################
+// Local time; used for timestamps
+//#################################################################################################################
+GVL_MSG_XTS.fbLocalTime();
+GVL_MSG_XTS.sLocalTime                                            := GVL_MSG_XTS.fbLocalTime.LocalTimeString;
+GVL_MSG_XTS.dtLocalTime                                           := GVL_MSG_XTS.fbLocalTime.LocalTime;
+//-----------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------
+// check for Initialisation from XtsTransport first
+//  - wait for XtsTransport to be fully started up
+//-----------------------------------------------------------------------------------------------------------------
+IF NOT (eInitXtsTransport = E_PROGRESS.PROGRESS_DONE) THEN eInit  := E_PROGRESS.PROGRESS_INVALID; RETURN; END_IF
+//-----------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------
+// initialization for:
+//  - configuring processes
+//  - starting up of processes
+//  - cross checking with the rest of your application
+//-----------------------------------------------------------------------------------------------------------------
+CASE eInit
+OF
+  E_PROGRESS.PROGRESS_INVALID:
+    eInit                                         := E_PROGRESS.PROGRESS_INIT;
+
+  E_PROGRESS.PROGRESS_INIT:
+    // init processes
+    //-----------------------------------------------------------------------------
+    //#############################################################################
+    //-----------------------------------------------------------------------------
+    GVL_APPLICATION.InstanceParameter[INSERT_FLANGE].InstanceType            := E_INSTANCE_TYPE.PROCESS_BY_QUEUE;
+    GVL_APPLICATION.InstanceParameter[INSERT_FLANGE].ProcessTarget           := E_INSTANCE.INSERT_EXT_CONTACT;
+    GVL_APPLICATION.InstanceParameter[INSERT_FLANGE].CheckRangeStart         :=  9400.0;
+    GVL_APPLICATION.InstanceParameter[INSERT_FLANGE].CheckRangeEnd           :=  100.0;
+    GVL_APPLICATION.InstanceParameter[INSERT_FLANGE].StationFirst            :=   1;
+    GVL_APPLICATION.InstanceParameter[INSERT_FLANGE].StationLast             :=   1;
+    //-----------------------------------------------------------------------------
+    //#############################################################################
+    //-----------------------------------------------------------------------------
+    GVL_APPLICATION.InstanceParameter[INSERT_EXT_CONTACT].InstanceType       := E_INSTANCE_TYPE.PROCESS_BY_QUEUE;
+    GVL_APPLICATION.InstanceParameter[INSERT_EXT_CONTACT].ProcessTarget      := E_INSTANCE.PRESS_CONTACT_FLANGE;
+    GVL_APPLICATION.InstanceParameter[INSERT_EXT_CONTACT].CheckRangeStart    :=  300.0;
+    GVL_APPLICATION.InstanceParameter[INSERT_EXT_CONTACT].CheckRangeEnd      :=  500.0;
+    GVL_APPLICATION.InstanceParameter[INSERT_EXT_CONTACT].StationFirst       :=   2;
+    GVL_APPLICATION.InstanceParameter[INSERT_EXT_CONTACT].StationLast        :=   2;
+    //-----------------------------------------------------------------------------
+    //#############################################################################
+    //-----------------------------------------------------------------------------
+    GVL_APPLICATION.InstanceParameter[PRESS_CONTACT_FLANGE].InstanceType     := E_INSTANCE_TYPE.PROCESS_BY_QUEUE;
+    GVL_APPLICATION.InstanceParameter[PRESS_CONTACT_FLANGE].ProcessTarget    := E_INSTANCE.MEAS_FLANGE;
+    GVL_APPLICATION.InstanceParameter[PRESS_CONTACT_FLANGE].CheckRangeStart  :=  700.0;
+    GVL_APPLICATION.InstanceParameter[PRESS_CONTACT_FLANGE].CheckRangeEnd    :=  900.0;
+    GVL_APPLICATION.InstanceParameter[PRESS_CONTACT_FLANGE].StationFirst     :=   3;
+    GVL_APPLICATION.InstanceParameter[PRESS_CONTACT_FLANGE].StationLast      :=   3;
+    //-----------------------------------------------------------------------------
+    //#############################################################################
+    //-----------------------------------------------------------------------------
+    GVL_APPLICATION.InstanceParameter[MEAS_FLANGE].InstanceType              := E_INSTANCE_TYPE.PROCESS_BY_QUEUE;
+    GVL_APPLICATION.InstanceParameter[MEAS_FLANGE].ProcessTarget             := E_INSTANCE.INSERT_INSULATOR;
+    GVL_APPLICATION.InstanceParameter[MEAS_FLANGE].CheckRangeStart           := 1000.0;
+    GVL_APPLICATION.InstanceParameter[MEAS_FLANGE].CheckRangeEnd             := 1200.0;
+    GVL_APPLICATION.InstanceParameter[MEAS_FLANGE].StationFirst              :=   4;
+    GVL_APPLICATION.InstanceParameter[MEAS_FLANGE].StationLast               :=   4;
+    //-----------------------------------------------------------------------------
+    //#############################################################################
+    //-----------------------------------------------------------------------------
+    GVL_APPLICATION.InstanceParameter[INSERT_INSULATOR].InstanceType         := E_INSTANCE_TYPE.PROCESS_BY_QUEUE;
+    GVL_APPLICATION.InstanceParameter[INSERT_INSULATOR].ProcessTarget        := E_INSTANCE.INSERT_INT_CONTACT;
+    GVL_APPLICATION.InstanceParameter[INSERT_INSULATOR].CheckRangeStart      := 1500.0;
+    GVL_APPLICATION.InstanceParameter[INSERT_INSULATOR].CheckRangeEnd        := 1700.0;
+    GVL_APPLICATION.InstanceParameter[INSERT_INSULATOR].StationFirst         :=   5;
+    GVL_APPLICATION.InstanceParameter[INSERT_INSULATOR].StationLast          :=   5;
+    //-----------------------------------------------------------------------------
+    //#############################################################################
+    //-----------------------------------------------------------------------------
+    GVL_APPLICATION.InstanceParameter[INSERT_INT_CONTACT].InstanceType       := E_INSTANCE_TYPE.PROCESS_BY_QUEUE;
+    GVL_APPLICATION.InstanceParameter[INSERT_INT_CONTACT].ProcessTarget      := E_INSTANCE.MEAS_INSULATOR;
+    GVL_APPLICATION.InstanceParameter[INSERT_INT_CONTACT].CheckRangeStart    := 2100.0;
+    GVL_APPLICATION.InstanceParameter[INSERT_INT_CONTACT].CheckRangeEnd      := 2300.0;
+    GVL_APPLICATION.InstanceParameter[INSERT_INT_CONTACT].StationFirst       :=   6;
+    GVL_APPLICATION.InstanceParameter[INSERT_INT_CONTACT].StationLast        :=   6;
+    //-----------------------------------------------------------------------------
+    //#############################################################################
+    //-----------------------------------------------------------------------------
+    GVL_APPLICATION.InstanceParameter[MEAS_INSULATOR].InstanceType           := E_INSTANCE_TYPE.PROCESS_BY_QUEUE;
+    GVL_APPLICATION.InstanceParameter[MEAS_INSULATOR].ProcessTarget          := E_INSTANCE.GYRO_DISTRIBUTOR;
+    GVL_APPLICATION.InstanceParameter[MEAS_INSULATOR].CheckRangeStart        := 2600.0;
+    GVL_APPLICATION.InstanceParameter[MEAS_INSULATOR].CheckRangeEnd          := 2750.0;
+    GVL_APPLICATION.InstanceParameter[MEAS_INSULATOR].StationFirst           :=   7;
+    GVL_APPLICATION.InstanceParameter[MEAS_INSULATOR].StationLast            :=   7;
+    //-----------------------------------------------------------------------------
+    //#############################################################################
+    //-----------------------------------------------------------------------------
+    GVL_APPLICATION.InstanceParameter[GYRO_DISTRIBUTOR].InstanceType         := E_INSTANCE_TYPE.DISTRIBUTOR_BY_TICKET;
+    GVL_APPLICATION.InstanceParameter[GYRO_DISTRIBUTOR].ProcessTarget        := E_INSTANCE.GYRO_INT_CONTACT;
+    GVL_APPLICATION.InstanceParameter[GYRO_DISTRIBUTOR].CheckRangeStart      := 2700.0;
+    GVL_APPLICATION.InstanceParameter[GYRO_DISTRIBUTOR].CheckRangeEnd        := 2850.0;
+    GVL_APPLICATION.InstanceParameter[GYRO_DISTRIBUTOR].StationFirst         :=  10;
+    GVL_APPLICATION.InstanceParameter[GYRO_DISTRIBUTOR].StationLast          :=  10;
+    //-----------------------------------------------------------------------------
+    GVL_APPLICATION.InstanceParameter[GYRO_INT_CONTACT].InstanceType         := E_INSTANCE_TYPE.PROCESS_BY_TICKET;
+    GVL_APPLICATION.InstanceParameter[GYRO_INT_CONTACT].ProcessTarget        := E_INSTANCE.FLIP_DISTRIBUTOR;
+    GVL_APPLICATION.InstanceParameter[GYRO_INT_CONTACT].CheckRangeStart      := 2800.0;
+    GVL_APPLICATION.InstanceParameter[GYRO_INT_CONTACT].CheckRangeEnd        := 3050.0;
+    GVL_APPLICATION.InstanceParameter[GYRO_INT_CONTACT].StationFirst         :=  11;
+    GVL_APPLICATION.InstanceParameter[GYRO_INT_CONTACT].StationLast          :=  12;
+    //-----------------------------------------------------------------------------
+    //#############################################################################
+    //-----------------------------------------------------------------------------
+    GVL_APPLICATION.InstanceParameter[FLIP_DISTRIBUTOR].InstanceType         := E_INSTANCE_TYPE.DISTRIBUTOR_BY_TICKET;
+    GVL_APPLICATION.InstanceParameter[FLIP_DISTRIBUTOR].ProcessTarget        := E_INSTANCE.FLIP_AND_SET;
+    GVL_APPLICATION.InstanceParameter[FLIP_DISTRIBUTOR].CheckRangeStart      := 3050.0;
+    GVL_APPLICATION.InstanceParameter[FLIP_DISTRIBUTOR].CheckRangeEnd        := 3150.0;
+    GVL_APPLICATION.InstanceParameter[FLIP_DISTRIBUTOR].StationFirst         :=  15;
+    GVL_APPLICATION.InstanceParameter[FLIP_DISTRIBUTOR].StationLast          :=  15;
+    //-----------------------------------------------------------------------------
+    GVL_APPLICATION.InstanceParameter[FLIP_AND_SET].InstanceType             := E_INSTANCE_TYPE.PROCESS_BY_TICKET;
+    GVL_APPLICATION.InstanceParameter[FLIP_AND_SET].ProcessTarget            := E_INSTANCE.INSERT_O_RING;
+    GVL_APPLICATION.InstanceParameter[FLIP_AND_SET].CheckRangeStart          := 3100.0;
+    GVL_APPLICATION.InstanceParameter[FLIP_AND_SET].CheckRangeEnd            := 3450.0;
+    GVL_APPLICATION.InstanceParameter[FLIP_AND_SET].StationFirst             :=  16;
+    GVL_APPLICATION.InstanceParameter[FLIP_AND_SET].StationLast              :=  17;
+    //-----------------------------------------------------------------------------
+    //#############################################################################
+    //-----------------------------------------------------------------------------
+    GVL_APPLICATION.InstanceParameter[INSERT_O_RING].InstanceType            := E_INSTANCE_TYPE.PROCESS_BY_QUEUE;
+    GVL_APPLICATION.InstanceParameter[INSERT_O_RING].ProcessTarget           := E_INSTANCE.PRESS_O_RING;
+    GVL_APPLICATION.InstanceParameter[INSERT_O_RING].CheckRangeStart         := 3500.0;
+    GVL_APPLICATION.InstanceParameter[INSERT_O_RING].CheckRangeEnd           := 3700.0;
+    GVL_APPLICATION.InstanceParameter[INSERT_O_RING].StationFirst            :=  21;
+    GVL_APPLICATION.InstanceParameter[INSERT_O_RING].StationLast             :=  21;
+    //-----------------------------------------------------------------------------
+    //#############################################################################
+    //-----------------------------------------------------------------------------
+    GVL_APPLICATION.InstanceParameter[PRESS_O_RING].InstanceType             := E_INSTANCE_TYPE.PROCESS_BY_QUEUE;
+    GVL_APPLICATION.InstanceParameter[PRESS_O_RING].ProcessTarget            := E_INSTANCE.INSERT_CASE;
+    GVL_APPLICATION.InstanceParameter[PRESS_O_RING].CheckRangeStart          := 3800.0;
+    GVL_APPLICATION.InstanceParameter[PRESS_O_RING].CheckRangeEnd            := 4000.0;
+    GVL_APPLICATION.InstanceParameter[PRESS_O_RING].StationFirst             :=  22;
+    GVL_APPLICATION.InstanceParameter[PRESS_O_RING].StationLast              :=  22;
+    //-----------------------------------------------------------------------------
+    //#############################################################################
+    //-----------------------------------------------------------------------------
+    GVL_APPLICATION.InstanceParameter[INSERT_CASE].InstanceType              := E_INSTANCE_TYPE.PROCESS_BY_QUEUE;
+    GVL_APPLICATION.InstanceParameter[INSERT_CASE].ProcessTarget             := E_INSTANCE.PRESS_DISTRIBUTOR;
+    GVL_APPLICATION.InstanceParameter[INSERT_CASE].CheckRangeStart           := 4100.0;
+    GVL_APPLICATION.InstanceParameter[INSERT_CASE].CheckRangeEnd             := 4250.0;
+    GVL_APPLICATION.InstanceParameter[INSERT_CASE].StationFirst              :=  23;
+    GVL_APPLICATION.InstanceParameter[INSERT_CASE].StationLast               :=  23;
+    //-----------------------------------------------------------------------------
+    //#############################################################################
+    //-----------------------------------------------------------------------------
+    GVL_APPLICATION.InstanceParameter[PRESS_DISTRIBUTOR].InstanceType        := E_INSTANCE_TYPE.DISTRIBUTOR_BY_TICKET;
+    GVL_APPLICATION.InstanceParameter[PRESS_DISTRIBUTOR].ProcessTarget       := E_INSTANCE.PRESS_CASE;
+    GVL_APPLICATION.InstanceParameter[PRESS_DISTRIBUTOR].CheckRangeStart     := 4700.0;
+    GVL_APPLICATION.InstanceParameter[PRESS_DISTRIBUTOR].CheckRangeEnd       := 4850.0;
+    GVL_APPLICATION.InstanceParameter[PRESS_DISTRIBUTOR].StationFirst        :=  25;
+    GVL_APPLICATION.InstanceParameter[PRESS_DISTRIBUTOR].StationLast         :=  25;
+    //-----------------------------------------------------------------------------
+    GVL_APPLICATION.InstanceParameter[PRESS_CASE].InstanceType               := E_INSTANCE_TYPE.PROCESS_BY_TICKET;
+    GVL_APPLICATION.InstanceParameter[PRESS_CASE].ProcessTarget              := E_INSTANCE.CLEAN_ASM;
+    GVL_APPLICATION.InstanceParameter[PRESS_CASE].CheckRangeStart            := 4800.0;
+    GVL_APPLICATION.InstanceParameter[PRESS_CASE].CheckRangeEnd              := 5200.0;
+    GVL_APPLICATION.InstanceParameter[PRESS_CASE].StationFirst               :=  26;
+    GVL_APPLICATION.InstanceParameter[PRESS_CASE].StationLast                :=  27;
+    //-----------------------------------------------------------------------------
+    //#############################################################################
+    //-----------------------------------------------------------------------------
+    GVL_APPLICATION.InstanceParameter[CLEAN_ASM].InstanceType                := E_INSTANCE_TYPE.PROCESS_BY_QUEUE;
+    GVL_APPLICATION.InstanceParameter[CLEAN_ASM].ProcessTarget               := E_INSTANCE.TEST_DISTRIBUTOR;
+    GVL_APPLICATION.InstanceParameter[CLEAN_ASM].CheckRangeStart             := 5500.0;
+    GVL_APPLICATION.InstanceParameter[CLEAN_ASM].CheckRangeEnd               := 5600.0;
+    GVL_APPLICATION.InstanceParameter[CLEAN_ASM].StationFirst                :=  28;
+    GVL_APPLICATION.InstanceParameter[CLEAN_ASM].StationLast                 :=  28;
+    //-----------------------------------------------------------------------------
+    //#############################################################################
+    //-----------------------------------------------------------------------------
+    GVL_APPLICATION.InstanceParameter[TEST_DISTRIBUTOR].InstanceType         := E_INSTANCE_TYPE.DISTRIBUTOR_BY_TICKET;
+    GVL_APPLICATION.InstanceParameter[TEST_DISTRIBUTOR].ProcessTarget        := E_INSTANCE.TEST_LEAK;
+    GVL_APPLICATION.InstanceParameter[TEST_DISTRIBUTOR].CheckRangeStart      := 5600.0;
+    GVL_APPLICATION.InstanceParameter[TEST_DISTRIBUTOR].CheckRangeEnd        := 5800.0;
+    GVL_APPLICATION.InstanceParameter[TEST_DISTRIBUTOR].StationFirst         :=  30;
+    GVL_APPLICATION.InstanceParameter[TEST_DISTRIBUTOR].StationLast          :=  30;
+    //-----------------------------------------------------------------------------
+    GVL_APPLICATION.InstanceParameter[TEST_LEAK].InstanceType                := E_INSTANCE_TYPE.PROCESS_BY_TICKET;
+    GVL_APPLICATION.InstanceParameter[TEST_LEAK].ProcessTarget               := E_INSTANCE.MEAS_EXT_DISTRIBUTOR;
+    GVL_APPLICATION.InstanceParameter[TEST_LEAK].CheckRangeStart             := 6000.0;
+    GVL_APPLICATION.InstanceParameter[TEST_LEAK].CheckRangeEnd               := 6600.0;
+    GVL_APPLICATION.InstanceParameter[TEST_LEAK].StationFirst                :=  31;
+    GVL_APPLICATION.InstanceParameter[TEST_LEAK].StationLast                 :=  35;
+    //-----------------------------------------------------------------------------
+    //#############################################################################
+    //-----------------------------------------------------------------------------
+    GVL_APPLICATION.InstanceParameter[MEAS_EXT_DISTRIBUTOR].InstanceType     := E_INSTANCE_TYPE.DISTRIBUTOR_BY_TICKET;
+    GVL_APPLICATION.InstanceParameter[MEAS_EXT_DISTRIBUTOR].ProcessTarget    := E_INSTANCE.MEAS_EXT_CASE;
+    GVL_APPLICATION.InstanceParameter[MEAS_EXT_DISTRIBUTOR].CheckRangeStart  := 6900.0;
+    GVL_APPLICATION.InstanceParameter[MEAS_EXT_DISTRIBUTOR].CheckRangeEnd    := 7050.0;
+    GVL_APPLICATION.InstanceParameter[MEAS_EXT_DISTRIBUTOR].StationFirst     :=  36;
+    GVL_APPLICATION.InstanceParameter[MEAS_EXT_DISTRIBUTOR].StationLast      :=  36;
+    //-----------------------------------------------------------------------------
+    GVL_APPLICATION.InstanceParameter[MEAS_EXT_CASE].InstanceType            := E_INSTANCE_TYPE.PROCESS_BY_TICKET;
+    GVL_APPLICATION.InstanceParameter[MEAS_EXT_CASE].ProcessTarget           := E_INSTANCE.TEST_HV;
+    GVL_APPLICATION.InstanceParameter[MEAS_EXT_CASE].CheckRangeStart         := 7050.0;
+    GVL_APPLICATION.InstanceParameter[MEAS_EXT_CASE].CheckRangeEnd           := 7300.0;
+    GVL_APPLICATION.InstanceParameter[MEAS_EXT_CASE].StationFirst            :=  37;
+    GVL_APPLICATION.InstanceParameter[MEAS_EXT_CASE].StationLast             :=  38;
+    //-----------------------------------------------------------------------------
+    //#############################################################################
+    //-----------------------------------------------------------------------------
+    GVL_APPLICATION.InstanceParameter[TEST_HV].InstanceType                  := E_INSTANCE_TYPE.PROCESS_BY_QUEUE;
+    GVL_APPLICATION.InstanceParameter[TEST_HV].ProcessTarget                 := E_INSTANCE.CAMERA_CHECK;
+    GVL_APPLICATION.InstanceParameter[TEST_HV].CheckRangeStart               := 7350.0;
+    GVL_APPLICATION.InstanceParameter[TEST_HV].CheckRangeEnd                 := 7450.0;
+    GVL_APPLICATION.InstanceParameter[TEST_HV].StationFirst                  :=  40;
+    GVL_APPLICATION.InstanceParameter[TEST_HV].StationLast                   :=  40;
+    //-----------------------------------------------------------------------------
+    //#############################################################################
+    //-----------------------------------------------------------------------------
+    GVL_APPLICATION.InstanceParameter[CAMERA_CHECK].InstanceType             := E_INSTANCE_TYPE.PROCESS_BY_QUEUE;
+    GVL_APPLICATION.InstanceParameter[CAMERA_CHECK].ProcessTarget            := E_INSTANCE.LASER_DISTRIBUTOR;
+    GVL_APPLICATION.InstanceParameter[CAMERA_CHECK].CheckRangeStart          := 7450.0;
+    GVL_APPLICATION.InstanceParameter[CAMERA_CHECK].CheckRangeEnd            := 7600.0;
+    GVL_APPLICATION.InstanceParameter[CAMERA_CHECK].StationFirst             :=  41;
+    GVL_APPLICATION.InstanceParameter[CAMERA_CHECK].StationLast              :=  41;
+    //-----------------------------------------------------------------------------
+    //#############################################################################
+    //-----------------------------------------------------------------------------
+    GVL_APPLICATION.InstanceParameter[LASER_DISTRIBUTOR].InstanceType        := E_INSTANCE_TYPE.DISTRIBUTOR_BY_TICKET;
+    GVL_APPLICATION.InstanceParameter[LASER_DISTRIBUTOR].ProcessTarget       := E_INSTANCE.LASER_DMC;
+    GVL_APPLICATION.InstanceParameter[LASER_DISTRIBUTOR].CheckRangeStart     := 7550.0;
+    GVL_APPLICATION.InstanceParameter[LASER_DISTRIBUTOR].CheckRangeEnd       := 7650.0;
+    GVL_APPLICATION.InstanceParameter[LASER_DISTRIBUTOR].StationFirst        :=  45;
+    GVL_APPLICATION.InstanceParameter[LASER_DISTRIBUTOR].StationLast         :=  45;
+    //-----------------------------------------------------------------------------
+    GVL_APPLICATION.InstanceParameter[LASER_DMC].InstanceType                := E_INSTANCE_TYPE.PROCESS_BY_TICKET;
+    GVL_APPLICATION.InstanceParameter[LASER_DMC].ProcessTarget               := E_INSTANCE.READ_DMC;
+    GVL_APPLICATION.InstanceParameter[LASER_DMC].CheckRangeStart             := 7550.0;
+    GVL_APPLICATION.InstanceParameter[LASER_DMC].CheckRangeEnd               := 7900.0;
+    GVL_APPLICATION.InstanceParameter[LASER_DMC].StationFirst                :=  46;
+    GVL_APPLICATION.InstanceParameter[LASER_DMC].StationLast                 :=  47;
+    //-----------------------------------------------------------------------------
+    //#############################################################################
+    //-----------------------------------------------------------------------------
+    GVL_APPLICATION.InstanceParameter[READ_DMC].InstanceType                 := E_INSTANCE_TYPE.PROCESS_BY_QUEUE;
+    GVL_APPLICATION.InstanceParameter[READ_DMC].ProcessTarget                := E_INSTANCE.CLEAN_ASM_ITF;
+    GVL_APPLICATION.InstanceParameter[READ_DMC].CheckRangeStart              := 7900.0;
+    GVL_APPLICATION.InstanceParameter[READ_DMC].CheckRangeEnd                := 8100.0;
+    GVL_APPLICATION.InstanceParameter[READ_DMC].StationFirst                 :=  50;
+    GVL_APPLICATION.InstanceParameter[READ_DMC].StationLast                  :=  50;
+    //-----------------------------------------------------------------------------
+    //#############################################################################
+    //-----------------------------------------------------------------------------
+    GVL_APPLICATION.InstanceParameter[CLEAN_ASM_ITF].InstanceType            := E_INSTANCE_TYPE.PROCESS_BY_QUEUE;
+    GVL_APPLICATION.InstanceParameter[CLEAN_ASM_ITF].ProcessTarget           := E_INSTANCE.OUTFEED_DISTRIBUTOR;
+    GVL_APPLICATION.InstanceParameter[CLEAN_ASM_ITF].CheckRangeStart         := 8200.0;
+    GVL_APPLICATION.InstanceParameter[CLEAN_ASM_ITF].CheckRangeEnd           := 8400.0;
+    GVL_APPLICATION.InstanceParameter[CLEAN_ASM_ITF].StationFirst            :=  51;
+    GVL_APPLICATION.InstanceParameter[CLEAN_ASM_ITF].StationLast             :=  51;
+    //-----------------------------------------------------------------------------
+    //#############################################################################
+    //-----------------------------------------------------------------------------
+    GVL_APPLICATION.InstanceParameter[OUTFEED_DISTRIBUTOR].InstanceType      := E_INSTANCE_TYPE.DISTRIBUTOR_BY_TICKET;
+    GVL_APPLICATION.InstanceParameter[OUTFEED_DISTRIBUTOR].ProcessTarget     := E_INSTANCE.OUTFEED;
+    GVL_APPLICATION.InstanceParameter[OUTFEED_DISTRIBUTOR].CheckRangeStart   := 8450.0;
+    GVL_APPLICATION.InstanceParameter[OUTFEED_DISTRIBUTOR].CheckRangeEnd     := 8550.0;
+    GVL_APPLICATION.InstanceParameter[OUTFEED_DISTRIBUTOR].StationFirst      :=  52;
+    GVL_APPLICATION.InstanceParameter[OUTFEED_DISTRIBUTOR].StationLast       :=  52;
+    //-----------------------------------------------------------------------------
+    GVL_APPLICATION.InstanceParameter[OUTFEED].InstanceType                  := E_INSTANCE_TYPE.PROCESS_BY_TICKET;
+    GVL_APPLICATION.InstanceParameter[OUTFEED].ProcessTarget                 := E_INSTANCE.CHECK_EMPTY;
+    GVL_APPLICATION.InstanceParameter[OUTFEED].CheckRangeStart               := 8500.0;
+    GVL_APPLICATION.InstanceParameter[OUTFEED].CheckRangeEnd                 := 8850.0;
+    GVL_APPLICATION.InstanceParameter[OUTFEED].StationFirst                  :=  53;
+    GVL_APPLICATION.InstanceParameter[OUTFEED].StationLast                   :=  54;
+    //-----------------------------------------------------------------------------
+    //#############################################################################
+    //-----------------------------------------------------------------------------
+    GVL_APPLICATION.InstanceParameter[CHECK_EMPTY].InstanceType              := E_INSTANCE_TYPE.PROCESS_BY_QUEUE;
+    GVL_APPLICATION.InstanceParameter[CHECK_EMPTY].ProcessTarget             := E_INSTANCE.CLEAN_WPC;
+    GVL_APPLICATION.InstanceParameter[CHECK_EMPTY].CheckRangeStart           := 8900.0;
+    GVL_APPLICATION.InstanceParameter[CHECK_EMPTY].CheckRangeEnd             := 9000.0;
+    GVL_APPLICATION.InstanceParameter[CHECK_EMPTY].StationFirst              :=  55;
+    GVL_APPLICATION.InstanceParameter[CHECK_EMPTY].StationLast               :=  55;
+    //-----------------------------------------------------------------------------
+    //#############################################################################
+    //-----------------------------------------------------------------------------
+    GVL_APPLICATION.InstanceParameter[CLEAN_WPC].InstanceType                := E_INSTANCE_TYPE.PROCESS_BY_QUEUE;
+    GVL_APPLICATION.InstanceParameter[CLEAN_WPC].ProcessTarget               := E_INSTANCE.INSERT_FLANGE;
+    GVL_APPLICATION.InstanceParameter[CLEAN_WPC].CheckRangeStart             := 9150.0;
+    GVL_APPLICATION.InstanceParameter[CLEAN_WPC].CheckRangeEnd               := 9350.0;
+    GVL_APPLICATION.InstanceParameter[CLEAN_WPC].StationFirst                :=  56;
+    GVL_APPLICATION.InstanceParameter[CLEAN_WPC].StationLast                 :=  56;
+
+    eInit                                         := E_PROGRESS.PROGRESS_BUSY;
+    //-----------------------------------------------------------------------------
+    //#############################################################################
+    //-----------------------------------------------------------------------------
+
+  E_PROGRESS.PROGRESS_BUSY:
+    // init the conductor
+    GVL_APPLICATION.ConductorCtrl.Cmd             := E_INSTANCE_CMD.INIT;
+    // init the instances
+    idx                                           := 1;
+    memset(ADR(GVL_APPLICATION.InstanceCtrl), 0, SIZEOF(GVL_APPLICATION.InstanceCtrl));
+
+    IF (GVL_APPLICATION.InstanceParameter[idx].InstanceType <> E_INSTANCE_TYPE.INSTANCE_TYPE_NULL)
+    THEN
+      eInit                                       := E_PROGRESS.PROGRESS_PREPARE;
+    ELSE
+      eInit                                       := E_PROGRESS.PROGRESS_STARTUP;
+    END_IF
+
+  E_PROGRESS.PROGRESS_PREPARE:
+    GVL_APPLICATION.InstanceCtrl[idx].Cmd         := E_INSTANCE_CMD.INIT;
+
+    IF (GVL_APPLICATION.InstanceState[idx].ProcessState   = E_INSTANCE_STATE.DISABLED)
+    THEN
+      IF (GVL_APPLICATION.InstanceState[idx].ProcessProgress = E_PROGRESS.PROGRESS_BUSY)
+      THEN
+        GVL_APPLICATION.InstanceCtrl[idx].Cmd     := E_INSTANCE_CMD.DISABLE;
+        eInit                                     := E_PROGRESS.PROGRESS_STARTUP;
+      END_IF
+    END_IF
+
+
+  E_PROGRESS.PROGRESS_STARTUP:
+    IF NOT (idx < GVL_APPLICATION.MAX_PROCESS)
+    THEN
+      eInit                                       := E_PROGRESS.PROGRESS_CHECK;
+    ELSE
+      idx                                         := idx + 1;
+
+      IF (GVL_APPLICATION.InstanceParameter[idx].InstanceType <> E_INSTANCE_TYPE.INSTANCE_TYPE_NULL)
+      THEN
+        eInit                                     := E_PROGRESS.PROGRESS_PREPARE;
+      END_IF
+    END_IF
+
+  E_PROGRESS.PROGRESS_CHECK:
+    GVL_APPLICATION.ConductorCtrl.Cmd             := E_INSTANCE_CMD.ENABLE;
+    eInit                                         := E_PROGRESS.PROGRESS_OCCUPIED;
+
+  E_PROGRESS.PROGRESS_OCCUPIED:
+    eInit                                         := E_PROGRESS.PROGRESS_WORKING;
+
+  E_PROGRESS.PROGRESS_WORKING:
+    eInit                                         := E_PROGRESS.PROGRESS_DONE;
+END_CASE
+//-----------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------
+// /assign dataflow
+//-----------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------
+//  - The YardMaster
+//-----------------------------------------------------------------------------------------------------------------
+GVL_APPLICATION.YardMaster.Ctrl                               REF= GVL_APPLICATION.YardControl;
+GVL_APPLICATION.YardMaster.State                              REF= GVL_APPLICATION.YardState;
+
+GVL_APPLICATION.YardMaster.XtsTransportCtrl                   REF= GVL_XTS.XtsTransportCtrl;
+GVL_APPLICATION.YardMaster.XtsTransportState                  REF= GVL_XTS.XtsTransportState;
+
+GVL_APPLICATION.YardMaster.CollectorInterfaces                :=   GVL_APPLICATION.ItfProcessCollector;
+GVL_APPLICATION.YardMaster.TicketList                         :=   GVL_APPLICATION.TicketList;
+GVL_APPLICATION.YardMaster();
+//-----------------------------------------------------------------------------------------------------------------
+//  - ProcessCollectors
+//-----------------------------------------------------------------------------------------------------------------
+FOR nProcess := 1 TO MAX_PROCESS
+DO
+  GVL_APPLICATION.ItfProcessList[nProcess]                              :=   GVL_APPLICATION.ProcessList[nProcess];
+  GVL_APPLICATION.ItfProcessCollector[nProcess]                         :=   GVL_APPLICATION.ProcessCollector[nProcess];
+
+  GVL_APPLICATION.ProcessCollector[nProcess].ProcessId                  :=   nProcess;
+  GVL_APPLICATION.ProcessCollector[nProcess].MessageLevel               :=   GVL_MSG_XTS.MessageLevelProcess[nProcess];
+  GVL_APPLICATION.ProcessCollector[nProcess].MoverInfo                  REF= GVL_XTS.MoverInfo;
+  GVL_APPLICATION.ProcessCollector[nProcess].StationCtrl                REF= GVL_XTS.StationCtrl;
+  GVL_APPLICATION.ProcessCollector[nProcess].StationState               REF= GVL_XTS.StationState;
+  GVL_APPLICATION.ProcessCollector[nProcess].StationFirst               :=   GVL_APPLICATION.InstanceParameter[nProcess].StationFirst;
+  GVL_APPLICATION.ProcessCollector[nProcess].StationLast                :=   GVL_APPLICATION.InstanceParameter[nProcess].StationLast;
+
+  GVL_APPLICATION.ProcessCollector[nProcess].Cycle();
+
+  CASE GVL_APPLICATION.InstanceParameter[nProcess].InstanceType
+  OF
+    E_INSTANCE_TYPE.DISTRIBUTOR_BY_QUEUE:
+      GVL_APPLICATION.ItfInstances[nProcess]                            :=   GVL_APPLICATION.DistributorByQueue[nProcess];
+      GVL_APPLICATION.DistributorByQueue[nProcess].ProcessId            :=   nProcess;
+      GVL_APPLICATION.DistributorByQueue[nProcess].ProcessTarget        :=   GVL_APPLICATION.InstanceParameter[nProcess].ProcessTarget;
+      GVL_APPLICATION.DistributorByQueue[nProcess].CheckPositionStart   :=   GVL_APPLICATION.InstanceParameter[nProcess].CheckRangeStart;
+      GVL_APPLICATION.DistributorByQueue[nProcess].CheckPositionEnd     :=   GVL_APPLICATION.InstanceParameter[nProcess].CheckRangeEnd;
+      GVL_APPLICATION.DistributorByQueue[nProcess].CollectorInterface   :=   GVL_APPLICATION.ItfProcessCollector;
+      GVL_APPLICATION.DistributorByQueue[nProcess].ProcessLinkedLists   :=   GVL_APPLICATION.ItfProcessList;
+      GVL_APPLICATION.DistributorByQueue[nProcess].InstanceCtrl         REF= GVL_APPLICATION.InstanceCtrl;
+      GVL_APPLICATION.DistributorByQueue[nProcess].InstanceState        REF= GVL_APPLICATION.InstanceState;
+      GVL_APPLICATION.DistributorByQueue[nProcess].MessageLevel         :=   GVL_MSG_XTS.MessageLevelProcess[nProcess];
+
+    E_INSTANCE_TYPE.PROCESS_BY_QUEUE:
+      GVL_APPLICATION.ItfInstances[nProcess]                            :=   GVL_APPLICATION.ProcessByQueue[nProcess];
+      GVL_APPLICATION.ProcessByQueue[nProcess].ProcessId                :=   nProcess;
+      GVL_APPLICATION.ProcessByQueue[nProcess].ProcessTarget            :=   GVL_APPLICATION.InstanceParameter[nProcess].ProcessTarget;
+      GVL_APPLICATION.ProcessByQueue[nProcess].CheckPositionStart       :=   GVL_APPLICATION.InstanceParameter[nProcess].CheckRangeStart;
+      GVL_APPLICATION.ProcessByQueue[nProcess].CheckPositionEnd         :=   GVL_APPLICATION.InstanceParameter[nProcess].CheckRangeEnd;
+      GVL_APPLICATION.ProcessByQueue[nProcess].TargetNestMask           :=   GVL_APPLICATION.InstanceParameter[nProcess].TargetNestMask;
+      GVL_APPLICATION.ProcessByQueue[nProcess].CollectorInterface       :=   GVL_APPLICATION.ItfProcessCollector;
+      GVL_APPLICATION.ProcessByQueue[nProcess].ProcessLinkedLists       :=   GVL_APPLICATION.ItfProcessList;
+      GVL_APPLICATION.ProcessByQueue[nProcess].InstanceCtrl             REF= GVL_APPLICATION.InstanceCtrl;
+      GVL_APPLICATION.ProcessByQueue[nProcess].InstanceState            REF= GVL_APPLICATION.InstanceState;
+      GVL_APPLICATION.ProcessByQueue[nProcess].MessageLevel             :=   GVL_MSG_XTS.MessageLevelProcess[nProcess];
+
+    E_INSTANCE_TYPE.DISTRIBUTOR_BY_TICKET:
+      GVL_APPLICATION.ItfInstances[nProcess]                            :=   GVL_APPLICATION.DistributorByTicket[nProcess];
+      GVL_APPLICATION.DistributorByTicket[nProcess].ProcessId           :=   nProcess;
+      GVL_APPLICATION.DistributorByTicket[nProcess].ProcessTarget       :=   GVL_APPLICATION.InstanceParameter[nProcess].ProcessTarget;
+      GVL_APPLICATION.DistributorByTicket[nProcess].CheckPositionStart  :=   GVL_APPLICATION.InstanceParameter[nProcess].CheckRangeStart;
+      GVL_APPLICATION.DistributorByTicket[nProcess].CheckPositionEnd    :=   GVL_APPLICATION.InstanceParameter[nProcess].CheckRangeEnd;
+      GVL_APPLICATION.DistributorByTicket[nProcess].CollectorInterface  :=   GVL_APPLICATION.ItfProcessCollector;
+      GVL_APPLICATION.DistributorByTicket[nProcess].ProcessLinkedLists  :=   GVL_APPLICATION.ItfProcessList;
+      GVL_APPLICATION.DistributorByTicket[nProcess].InstanceCtrl        REF= GVL_APPLICATION.InstanceCtrl;
+      GVL_APPLICATION.DistributorByTicket[nProcess].InstanceState       REF= GVL_APPLICATION.InstanceState;
+      GVL_APPLICATION.DistributorByTicket[nProcess].MessageLevel        :=   GVL_MSG_XTS.MessageLevelProcess[nProcess];
+
+    E_INSTANCE_TYPE.PROCESS_BY_TICKET:
+      GVL_APPLICATION.ItfInstances[nProcess]                            :=   GVL_APPLICATION.ProcessByTicket[nProcess];
+      GVL_APPLICATION.ProcessByTicket[nProcess].ProcessId               :=   nProcess;
+      GVL_APPLICATION.ProcessByTicket[nProcess].ProcessTarget           :=   GVL_APPLICATION.InstanceParameter[nProcess].ProcessTarget;
+      GVL_APPLICATION.ProcessByTicket[nProcess].CheckPositionStart      :=   GVL_APPLICATION.InstanceParameter[nProcess].CheckRangeStart;
+      GVL_APPLICATION.ProcessByTicket[nProcess].CheckPositionEnd        :=   GVL_APPLICATION.InstanceParameter[nProcess].CheckRangeEnd;
+      GVL_APPLICATION.ProcessByTicket[nProcess].CollectorInterface      :=   GVL_APPLICATION.ItfProcessCollector;
+      GVL_APPLICATION.ProcessByTicket[nProcess].ProcessLinkedLists      :=   GVL_APPLICATION.ItfProcessList;
+      GVL_APPLICATION.ProcessByTicket[nProcess].InstanceCtrl            REF= GVL_APPLICATION.InstanceCtrl;
+      GVL_APPLICATION.ProcessByTicket[nProcess].InstanceState           REF= GVL_APPLICATION.InstanceState;
+      GVL_APPLICATION.ProcessByTicket[nProcess].MessageLevel            :=   GVL_MSG_XTS.MessageLevelProcess[nProcess];
+
+
+    ELSE
+      GVL_APPLICATION.ItfInstances       [nProcess]                     := 0;
+      GVL_APPLICATION.DistributorByQueue [nProcess].ProcessId           := 0;
+      GVL_APPLICATION.ProcessByQueue     [nProcess].ProcessId           := 0;
+      GVL_APPLICATION.DistributorByTicket[nProcess].ProcessId           := 0;
+      GVL_APPLICATION.ProcessByTicket    [nProcess].ProcessId           := 0;
+  END_CASE
+
+  IF (GVL_APPLICATION.ItfInstances[nProcess] <> 0) THEN GVL_APPLICATION.ItfInstances[nProcess].Cycle(); END_IF
+END_FOR
+
+//-----------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------
+// cyclic TicketList as inbox
+//-----------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------
+GVL_APPLICATION.TicketControl.ItfList                         :=   GVL_APPLICATION.TicketList;
+GVL_APPLICATION.TicketControl.Ctrl                            REF= GVL_APPLICATION.TicketListControl;
+GVL_APPLICATION.TicketControl.State                           REF= GVL_APPLICATION.TicketListState;
+GVL_APPLICATION.TicketControl.NodeDataInput                   REF= GVL_APPLICATION.TicketListDataInput;
+GVL_APPLICATION.TicketControl.NodeDataOutput                  REF= GVL_APPLICATION.TicketListDataOutput;
+GVL_APPLICATION.TicketControl();
+//-----------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------
+// Conductor
+//-----------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------
+GVL_APPLICATION.ProcessConductor.ProcessLinkedLists           :=   GVL_APPLICATION.ItfProcessList;
+GVL_APPLICATION.ProcessConductor.TicketLinkedList             :=   GVL_APPLICATION.TicketList;
+GVL_APPLICATION.ProcessConductor.Ctrl                         REF= GVL_APPLICATION.ConductorCtrl;
+GVL_APPLICATION.ProcessConductor.State                        REF= GVL_APPLICATION.ConductorState;
+GVL_APPLICATION.ProcessConductor();
+//-----------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------
+//#################################################################################################################
+//  /logging
+//    - all life is problem solving
+//#################################################################################################################
+GVL_MSG_XTS.TransportMessageData.Ctrl               REF= GVL_MSG_XTS.TransportMessageCtrl;
+GVL_MSG_XTS.TransportMessageData.State              REF= GVL_MSG_XTS.TransportMessageState;
+GVL_MSG_XTS.TransportMessageData.MessageIndex       REF= GVL_MSG_XTS.MessageTransportIndex;
+GVL_MSG_XTS.TransportMessageData.ErrorIndex         REF= GVL_MSG_XTS.MessageTransportError;
+GVL_MSG_XTS.TransportMessageData.DirRoot            :=   ADR(GVL_MSG_XTS.LOG_DIR);
+GVL_MSG_XTS.TransportMessageData.FileRoot           :=   ADR(GVL_MSG_XTS.LOG_FILE);
+GVL_MSG_XTS.TransportMessageData.MsgList            :=   ADR(GVL_MSG_XTS.TransportMessages);
+GVL_MSG_XTS.TransportMessageData.LocalTime          :=   ADR(GVL_MSG_XTS.dtLocalTime);
+GVL_MSG_XTS.TransportMessageData();
+eMsgState                                           :=   f_GetState   (GVL_MSG_XTS.TransportMessageState.State);
+eMsgProgress                                        :=   f_GetProgress(GVL_MSG_XTS.TransportMessageState.State);
+
+CASE eMsgState
+OF
+  E_MESSAGE_STATE.MSG_STATE_NULL:
+    CASE eMsgProgress
+    OF
+      E_PROGRESS.PROGRESS_INVALID,
+      E_PROGRESS.PROGRESS_DONE:
+        IF (GVL_MSG_XTS.MessageTransportIndex > GVL_MSG_XTS.MAX_MESSAGE/101) OR
+           (GVL_MSG_XTS.MessageTransportError > 0)
+        THEN
+          GVL_MSG_XTS.TransportMessageCtrl.Cmd      := E_MESSAGE_CTRL.MSG_CTRL_WRITE;
+        ELSE
+          tonIdleWriteMotion(IN := TRUE, PT:= tIdleWriteMotion);
+          IF (tonIdleWriteMotion.Q)
+          THEN
+            GVL_MSG_XTS.TransportMessageCtrl.Cmd    := E_MESSAGE_CTRL.MSG_CTRL_WRITE;
+          END_IF
+        END_IF
+    END_CASE
+
+  E_MESSAGE_STATE.MSG_STATE_WRITE:
+    CASE eMsgProgress
+    OF
+      E_PROGRESS.PROGRESS_ERROR,
+      E_PROGRESS.PROGRESS_DONE:
+          tonIdleWriteMotion(IN := FALSE, PT:= tIdleWriteMotion);
+        GVL_MSG_XTS.TransportMessageCtrl.Cmd        := E_MESSAGE_CTRL.MSG_CTRL_NULL;
+    END_CASE
+
+ELSE
+    CASE eMsgProgress
+    OF
+      E_PROGRESS.PROGRESS_DONE:
+          tonIdleWriteMotion(IN := FALSE, PT:= tIdleWriteMotion);
+        GVL_MSG_XTS.TransportMessageCtrl.Cmd        := E_MESSAGE_CTRL.MSG_CTRL_NULL;
+    END_CASE
+END_CASE
+//#################################################################################################################
+// /application logging
+//#################################################################################################################
+GVL_MSG_XTS.ApplicationMessageData.Ctrl             REF= GVL_MSG_XTS.ApplicationMessageCtrl;
+GVL_MSG_XTS.ApplicationMessageData.State            REF= GVL_MSG_XTS.ApplicationMessageState;
+
+GVL_MSG_XTS.ApplicationMessageData.MessageIndex     REF= GVL_MSG_XTS.MessageApplicationIndex;
+GVL_MSG_XTS.ApplicationMessageData.ErrorIndex       REF= GVL_MSG_XTS.MessageApplicationError;
+
+GVL_MSG_XTS.ApplicationMessageData.DirRoot          :=   ADR(GVL_MSG_XTS.LOG_DIR);
+GVL_MSG_XTS.ApplicationMessageData.FileRoot         :=   ADR(GVL_MSG_XTS.LOG_FILE_APP);
+GVL_MSG_XTS.ApplicationMessageData.MsgList          :=   ADR(GVL_MSG_XTS.ApplicationMessages);
+GVL_MSG_XTS.ApplicationMessageData.LocalTime        :=   ADR(GVL_MSG_XTS.dtLocalTime);
+
+GVL_MSG_XTS.ApplicationMessageData();
+
+eMsgState                                           := f_GetState   (GVL_MSG_XTS.ApplicationMessageState.State);
+eMsgProgress                                        := f_GetProgress(GVL_MSG_XTS.ApplicationMessageState.State);
+
+
+CASE eMsgState
+OF
+  E_MESSAGE_STATE.MSG_STATE_NULL:
+    CASE eMsgProgress
+    OF
+      E_PROGRESS.PROGRESS_INVALID:
+        IF (GVL_MSG_XTS.MessageApplicationIndex > GVL_MSG_XTS.MAX_MESSAGE/13) OR
+           (GVL_MSG_XTS.MessageApplicationError > 0)
+        THEN
+          GVL_MSG_XTS.ApplicationMessageCtrl.Cmd    := E_MESSAGE_CTRL.MSG_CTRL_WRITE;
+        ELSE
+          tonIdleWriteApplication(IN := TRUE, PT:= tIdleWriteApplication);
+          IF (tonIdleWriteApplication.Q)
+          THEN
+            GVL_MSG_XTS.ApplicationMessageCtrl.Cmd  := E_MESSAGE_CTRL.MSG_CTRL_WRITE;
+          END_IF
+        END_IF
+    END_CASE
+
+  E_MESSAGE_STATE.MSG_STATE_WRITE:
+    CASE eMsgProgress
+    OF
+      E_PROGRESS.PROGRESS_ERROR,
+      E_PROGRESS.PROGRESS_DONE:
+        tonIdleWriteApplication(IN := FALSE, PT:= tIdleWriteApplication);
+        GVL_MSG_XTS.ApplicationMessageCtrl.Cmd      := E_MESSAGE_CTRL.MSG_CTRL_NULL;
+    END_CASE
+
+ELSE
+    CASE eMsgProgress
+    OF
+      E_PROGRESS.PROGRESS_DONE:
+        tonIdleWriteApplication(IN := FALSE, PT:= tIdleWriteApplication);
+        GVL_MSG_XTS.ApplicationMessageCtrl.Cmd      := E_MESSAGE_CTRL.MSG_CTRL_NULL;
+    END_CASE
+END_CASE
+//#################################################################################################################
+// logging/
+//#################################################################################################################
+//#################################################################################################################
+//  /Transport Metrics
+//#################################################################################################################
+GVL_MSG_XTS.MetricsMessageData.Ctrl                 REF= GVL_MSG_XTS.MetricsMessageCtrl;
+GVL_MSG_XTS.MetricsMessageData.State                REF= GVL_MSG_XTS.MetricsMessageState;
+
+GVL_MSG_XTS.MetricsMessageData.MessageIndex         REF= GVL_MSG_XTS.MessageMetricsIndex;
+GVL_MSG_XTS.MetricsMessageData.ErrorIndex           REF= GVL_MSG_XTS.MessageMetricsError;
+
+GVL_MSG_XTS.MetricsMessageData.DirRoot              :=   ADR(GVL_MSG_XTS.LOG_DIR);
+GVL_MSG_XTS.MetricsMessageData.FileRoot             :=   ADR(GVL_MSG_XTS.LOG_FILE_METRIC);
+GVL_MSG_XTS.MetricsMessageData.MsgList              :=   ADR(GVL_MSG_XTS.MetricsMessages);
+GVL_MSG_XTS.MetricsMessageData.LocalTime            :=   ADR(GVL_MSG_XTS.dtLocalTime);
+
+GVL_MSG_XTS.MetricsMessageData();
+
+eMtrState                                           := f_GetState   (GVL_MSG_XTS.MetricsMessageState.State);
+eMtrProgress                                        := f_GetProgress(GVL_MSG_XTS.MetricsMessageState.State);
+
+CASE eMtrState
+OF
+  E_MESSAGE_STATE.MSG_STATE_NULL:
+    CASE eMtrProgress
+    OF
+      E_PROGRESS.PROGRESS_INVALID:
+        IF (GVL_MSG_XTS.MessageMetricsIndex > GVL_MSG_XTS.MAX_MESSAGE/5) OR
+           (GVL_MSG_XTS.MessageMetricsError > 0)
+        THEN
+          GVL_MSG_XTS.MetricsMessageCtrl.Cmd        := E_MESSAGE_CTRL.MSG_CTRL_WRITE;
+        ELSE
+          tonIdleWriteMetric(IN := TRUE, PT:= tIdleWriteMetric);
+          IF (tonIdleWriteMetric.Q)
+          THEN
+            GVL_MSG_XTS.MetricsMessageCtrl.Cmd      := E_MESSAGE_CTRL.MSG_CTRL_WRITE;
+          END_IF
+        END_IF
+    END_CASE
+
+  E_MESSAGE_STATE.MSG_STATE_WRITE:
+    CASE eMtrProgress
+    OF
+      E_PROGRESS.PROGRESS_ERROR,
+      E_PROGRESS.PROGRESS_DONE:
+        tonIdleWriteMetric(IN := FALSE, PT:= tIdleWriteMetric);
+        GVL_MSG_XTS.MetricsMessageCtrl.Cmd          := E_MESSAGE_CTRL.MSG_CTRL_NULL;
+    END_CASE
+ELSE
+    CASE eMtrProgress
+    OF
+      E_PROGRESS.PROGRESS_DONE:
+        tonIdleWriteMetric(IN := FALSE, PT:= tIdleWriteMetric);
+        GVL_MSG_XTS.MetricsMessageCtrl.Cmd          := E_MESSAGE_CTRL.MSG_CTRL_NULL;
+    END_CASE
+END_CASE
+//#################################################################################################################
+//  Transport Metrics/
+//#################################################################################################################
+//#################################################################################################################
+//#################################################################################################################
+]]></ST>
+    </Implementation>
+    <LineIds Name="MAIN_APP">
+      <LineId Id="311" Count="5" />
+      <LineId Id="81" Count="6" />
+      <LineId Id="319" Count="2" />
+      <LineId Id="366" Count="0" />
+      <LineId Id="322" Count="5" />
+      <LineId Id="336" Count="2" />
+      <LineId Id="1242" Count="2" />
+      <LineId Id="1582" Count="3" />
+      <LineId Id="1246" Count="4" />
+      <LineId Id="1578" Count="3" />
+      <LineId Id="1251" Count="4" />
+      <LineId Id="1574" Count="3" />
+      <LineId Id="1256" Count="4" />
+      <LineId Id="1570" Count="3" />
+      <LineId Id="1261" Count="4" />
+      <LineId Id="1566" Count="3" />
+      <LineId Id="1266" Count="4" />
+      <LineId Id="1562" Count="3" />
+      <LineId Id="1271" Count="4" />
+      <LineId Id="1558" Count="3" />
+      <LineId Id="1276" Count="4" />
+      <LineId Id="1554" Count="3" />
+      <LineId Id="1281" Count="2" />
+      <LineId Id="1550" Count="3" />
+      <LineId Id="1286" Count="4" />
+      <LineId Id="1546" Count="3" />
+      <LineId Id="1291" Count="2" />
+      <LineId Id="1541" Count="3" />
+      <LineId Id="1296" Count="4" />
+      <LineId Id="1537" Count="3" />
+      <LineId Id="1301" Count="4" />
+      <LineId Id="1533" Count="3" />
+      <LineId Id="1306" Count="4" />
+      <LineId Id="1507" Count="3" />
+      <LineId Id="1311" Count="4" />
+      <LineId Id="1586" Count="3" />
+      <LineId Id="1316" Count="2" />
+      <LineId Id="1590" Count="3" />
+      <LineId Id="1321" Count="4" />
+      <LineId Id="1594" Count="3" />
+      <LineId Id="1326" Count="4" />
+      <LineId Id="1598" Count="3" />
+      <LineId Id="1331" Count="2" />
+      <LineId Id="1602" Count="3" />
+      <LineId Id="1336" Count="4" />
+      <LineId Id="1606" Count="3" />
+      <LineId Id="1341" Count="2" />
+      <LineId Id="1610" Count="3" />
+      <LineId Id="1346" Count="4" />
+      <LineId Id="1614" Count="3" />
+      <LineId Id="1351" Count="4" />
+      <LineId Id="1618" Count="3" />
+      <LineId Id="1356" Count="4" />
+      <LineId Id="1622" Count="3" />
+      <LineId Id="1361" Count="1" />
+      <LineId Id="1365" Count="0" />
+      <LineId Id="1626" Count="3" />
+      <LineId Id="1366" Count="4" />
+      <LineId Id="1630" Count="3" />
+      <LineId Id="1371" Count="4" />
+      <LineId Id="1634" Count="3" />
+      <LineId Id="1376" Count="4" />
+      <LineId Id="1638" Count="3" />
+      <LineId Id="1381" Count="2" />
+      <LineId Id="1642" Count="3" />
+      <LineId Id="1384" Count="4" />
+      <LineId Id="1646" Count="3" />
+      <LineId Id="1389" Count="4" />
+      <LineId Id="1650" Count="3" />
+      <LineId Id="1394" Count="1" />
+      <LineId Id="1240" Count="0" />
+      <LineId Id="339" Count="0" />
+      <LineId Id="383" Count="0" />
+      <LineId Id="456" Count="0" />
+      <LineId Id="455" Count="0" />
+      <LineId Id="340" Count="1" />
+      <LineId Id="895" Count="1" />
+      <LineId Id="342" Count="0" />
+      <LineId Id="854" Count="0" />
+      <LineId Id="857" Count="0" />
+      <LineId Id="1660" Count="0" />
+      <LineId Id="1655" Count="1" />
+      <LineId Id="343" Count="0" />
+      <LineId Id="1657" Count="0" />
+      <LineId Id="1659" Count="0" />
+      <LineId Id="1658" Count="0" />
+      <LineId Id="344" Count="1" />
+      <LineId Id="855" Count="0" />
+      <LineId Id="864" Count="0" />
+      <LineId Id="856" Count="0" />
+      <LineId Id="858" Count="0" />
+      <LineId Id="860" Count="1" />
+      <LineId Id="865" Count="0" />
+      <LineId Id="863" Count="0" />
+      <LineId Id="862" Count="0" />
+      <LineId Id="859" Count="0" />
+      <LineId Id="346" Count="2" />
+      <LineId Id="866" Count="4" />
+      <LineId Id="1664" Count="0" />
+      <LineId Id="1662" Count="1" />
+      <LineId Id="349" Count="0" />
+      <LineId Id="1665" Count="0" />
+      <LineId Id="350" Count="0" />
+      <LineId Id="871" Count="0" />
+      <LineId Id="351" Count="0" />
+      <LineId Id="894" Count="0" />
+      <LineId Id="352" Count="6" />
+      <LineId Id="361" Count="0" />
+      <LineId Id="364" Count="1" />
+      <LineId Id="88" Count="3" />
+      <LineId Id="898" Count="2" />
+      <LineId Id="897" Count="0" />
+      <LineId Id="901" Count="0" />
+      <LineId Id="908" Count="0" />
+      <LineId Id="905" Count="2" />
+      <LineId Id="902" Count="1" />
+      <LineId Id="909" Count="0" />
+      <LineId Id="369" Count="0" />
+      <LineId Id="371" Count="0" />
+      <LineId Id="370" Count="0" />
+      <LineId Id="92" Count="1" />
+      <LineId Id="514" Count="0" />
+      <LineId Id="517" Count="0" />
+      <LineId Id="1654" Count="0" />
+      <LineId Id="515" Count="0" />
+      <LineId Id="372" Count="3" />
+      <LineId Id="1492" Count="1" />
+      <LineId Id="1491" Count="0" />
+      <LineId Id="376" Count="0" />
+      <LineId Id="1460" Count="2" />
+      <LineId Id="1464" Count="0" />
+      <LineId Id="1466" Count="0" />
+      <LineId Id="1481" Count="0" />
+      <LineId Id="1467" Count="0" />
+      <LineId Id="1488" Count="0" />
+      <LineId Id="1487" Count="0" />
+      <LineId Id="1511" Count="0" />
+      <LineId Id="1515" Count="0" />
+      <LineId Id="1512" Count="2" />
+      <LineId Id="1489" Count="0" />
+      <LineId Id="1468" Count="1" />
+      <LineId Id="1465" Count="0" />
+      <LineId Id="1495" Count="3" />
+      <LineId Id="1517" Count="4" />
+      <LineId Id="1516" Count="0" />
+      <LineId Id="1470" Count="2" />
+      <LineId Id="1499" Count="2" />
+      <LineId Id="1522" Count="4" />
+      <LineId Id="1483" Count="0" />
+      <LineId Id="1473" Count="1" />
+      <LineId Id="1476" Count="0" />
+      <LineId Id="1502" Count="2" />
+      <LineId Id="1527" Count="4" />
+      <LineId Id="1485" Count="0" />
+      <LineId Id="1484" Count="0" />
+      <LineId Id="1475" Count="0" />
+      <LineId Id="1505" Count="0" />
+      <LineId Id="1477" Count="3" />
+      <LineId Id="1463" Count="0" />
+      <LineId Id="1486" Count="0" />
+      <LineId Id="1459" Count="0" />
+      <LineId Id="367" Count="0" />
+      <LineId Id="1003" Count="0" />
+      <LineId Id="881" Count="4" />
+      <LineId Id="888" Count="0" />
+      <LineId Id="886" Count="1" />
+      <LineId Id="889" Count="0" />
+      <LineId Id="891" Count="0" />
+      <LineId Id="893" Count="0" />
+      <LineId Id="890" Count="0" />
+      <LineId Id="873" Count="7" />
+      <LineId Id="892" Count="0" />
+      <LineId Id="852" Count="1" />
+      <LineId Id="912" Count="52" />
+      <LineId Id="150" Count="4" />
+      <LineId Id="309" Count="0" />
+      <LineId Id="156" Count="1" />
+      <LineId Id="310" Count="0" />
+      <LineId Id="159" Count="1" />
+      <LineId Id="162" Count="1" />
+      <LineId Id="306" Count="0" />
+      <LineId Id="165" Count="15" />
+      <LineId Id="969" Count="6" />
+      <LineId Id="182" Count="6" />
+      <LineId Id="976" Count="0" />
+      <LineId Id="189" Count="6" />
+      <LineId Id="977" Count="0" />
+      <LineId Id="196" Count="10" />
+      <LineId Id="307" Count="0" />
+      <LineId Id="208" Count="1" />
+      <LineId Id="308" Count="0" />
+      <LineId Id="211" Count="1" />
+      <LineId Id="214" Count="17" />
+      <LineId Id="979" Count="5" />
+      <LineId Id="232" Count="7" />
+      <LineId Id="985" Count="0" />
+      <LineId Id="240" Count="5" />
+      <LineId Id="986" Count="0" />
+      <LineId Id="246" Count="6" />
+      <LineId Id="305" Count="0" />
+      <LineId Id="71" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

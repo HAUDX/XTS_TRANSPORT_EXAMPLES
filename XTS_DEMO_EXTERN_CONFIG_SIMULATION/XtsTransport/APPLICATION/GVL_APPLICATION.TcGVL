@@ -1,0 +1,166 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.20">
+  <GVL Name="GVL_APPLICATION" Id="{b83de342-914f-4ad1-86ba-5efc40943708}">
+    <Declaration><![CDATA[VAR_GLOBAL CONSTANT
+  // These my be the number of processes YOU require
+  MAX_PROCESS       : E_INSTANCE := E_INSTANCE.EXAMPLE_DISTRIBUTOR_BY_QUEUE;
+END_VAR
+{attribute 'qualified_only'}
+VAR_GLOBAL
+  //-----------------------------------------------------------------------------------------------
+  // APPLICATION territory, your territory
+  //
+  //  - here you find diplomats for building and grouping of your transport logic:
+  //    - see XTS_TRANSPORT_EXAMPLES repository for implementation examples
+  //
+  //    - grouping of stations
+  //      - multiplication of single stations into processes vis ProcessCollector
+  //      - dedicated transport procedures by extending fb_Instance
+  //        - transport procedure on this level always uses a ProcessCollector
+  //
+  //    - cyclic process ticket list
+  //      - input for process tickets via any network or protocol
+  //
+  //    - process conductor
+  //      - distributes process tickets to process index
+  //
+  //    - list buffered ticket conductor
+  //      - sends its tickets to control and state structures of a cyclic linked list controller
+  //
+  //    - YardMaster as mid-layer orchestrator of the transport system
+  //
+  //    - fb_Instance extensions for [1 to m]; [m to 1]; and [1 to 1] transport
+  //      - instances are controlled via ctrl/state structures too. 
+  //        - see example RECTANGLE_TRACK for implementation details
+  //
+  //-----------------------------------------------------------------------------------------------
+  //-----------------------------------------------------------------------------------------------
+  //-----------------------------------------------------------------------------------------------
+  // YardMaster
+  //  - organiser for command sequences
+  //    - init      : init XtsTransport, clear ProcessCollectors and ProcessLists 
+  //    - enable    : clear group, build group, enable group, enable all movers, check for vaild Xpu states
+  //    - disable
+  //    - work      : start TRANSPORT_START
+  //-----------------------------------------------------------------------------------------------
+  YardMaster            : fb_YardMaster;
+  YardControl           : ST_YARD_CTRL;
+  YardState             : ST_YARD_STATE;
+  //-----------------------------------------------------------------------------------------------
+  //-----------------------------------------------------------------------------------------------
+  // visualisation data helper
+  // collects data from all over the GVL_XTS and GVL_APPLICATION
+  VisuPoolData          : ST_VISU_POOL;
+  //-----------------------------------------------------------------------------------------------
+  //-----------------------------------------------------------------------------------------------
+  // fb_Instance control and state
+  //  - structs are used to command Instances during production 
+  //-----------------------------------------------------------------------------------------------
+  InstanceCtrl          : ARRAY[1..MAX_PROCESS] OF ST_INSTANCE_CTRL;
+  InstanceState         : ARRAY[1..MAX_PROCESS] OF ST_INSTANCE_STATE;
+  //-----------------------------------------------------------------------------------------------
+  // fb_Instance extension primitives
+  //-----------------------------------------------------------------------------------------------
+  DistributorByTicket   : fb_DistributorByTicket;
+  ProcessByTicket       : fb_ProcessByTicket;
+  DistributorByQueue    : fb_DistributorByQueue;
+  //-----------------------------------------------------------------------------------------------
+  // Linked List instances
+  //-----------------------------------------------------------------------------------------------
+  ProcessList           : ARRAY[1..MAX_PROCESS] OF fb_Process_LinkedList; // information transfer between processes
+  ItfProcessList        : ARRAY[1..MAX_PROCESS] OF I_Process_LinkedList;  // use this interface in your function blocks
+  //-----------------------------------------------------------------------------------------------
+  //-----------------------------------------------------------------------------------------------
+  // Collector instances
+  //
+  //  - layer for grouping parallel XtsStations for process handshakes
+  //-----------------------------------------------------------------------------------------------
+  //  - fb_ProcessCollector:
+  //    - uses .ProcessCtrl and .ProcessState for handshakes with application
+  //
+  //    - .ActivateStation is evaluated after enabling infeed in state 
+  //      E_PROCESS_STATE.PROCESS_DISABLE:/E_PROGRESS.PROGRESS_BUSY:
+  //      
+  //    - ST_PROCESS_STATE:
+  //      - contains 3 enumerations for you to check
+  //      - State           : E_PROCESS_STATE;
+  //        - main state for handshakes
+  //
+  //      - Result          : E_PROGRESS;
+  //        - substate for checks during handshake; 
+  //          PROGRESS_BUSY --> handshakes are accepted (see fb_ProcessCollecotr.Cycle())
+  //
+  //      - Check           : E_PROCESS_CHECK;
+  //        - cyclic pointer check: use this on startup of your application
+  //
+  //    - inherits fb_StationCollector
+  //-----------------------------------------------------------------------------------------------
+  //-----------------------------------------------------------------------------------------------
+  ProcessCollector      : ARRAY[1..MAX_PROCESS] OF fb_ProcessCollector;       // grouping of XtsStations
+  ItfProcessCollector   : ARRAY[1..MAX_PROCESS] OF I_ProcessCollector;        // interface for use in your function blocks like BufferInfeed etc.
+  //-----------------------------------------------------------------------------------------------
+  //-----------------------------------------------------------------------------------------------
+  // Distribution of LinkedList ticket
+  //
+  //  - fb_TicketConductor
+  //    - is controlled via instance Ctrl/State pair
+  //
+  //    - consumes I_Process_LinkedList for moving the ticket
+  //       from its input list 
+  //        to the structures of a cyclic linked list controller
+  //
+  //    - handshakes the cyclic linked list controller
+  //-----------------------------------------------------------------------------------------------
+  TicketConductor      : fb_TicketConductor;
+  //-----------------------------------------------------------------------------------------------
+  // cyclic linked list controller
+  //
+  //  - fb_LinkedListCtrl
+  //    - is controlled via Ctrl/State pair
+  //      - E_LIST_CTRL - commands available
+  //
+  //    - performs requested command
+  //      - main use case: appending tickets to a list (LIST_CTRL_ADD_TAIL)
+  //
+  //    - provides I_Process_LinkedList for use in conected class (ProcessConductor)
+  //-----------------------------------------------------------------------------------------------
+  TicketList            : fb_Process_LinkedListCtrl;
+  TicketListControl     : ST_LIST_CTRL;
+  TicketListState       : ST_LIST_STATE;
+  TicketListDataInput   : ST_LIST_NODE_DATA;   // datafield for you to write(add) your data
+  TicketListDataOutput  : ST_LIST_NODE_DATA;   // datafield for you to read (get) your data
+  //-----------------------------------------------------------------------------------------------
+  //-----------------------------------------------------------------------------------------------
+  // Distribution of LinkedList ticket
+  //
+  //  - fb_ProcessConductor
+  //    - is controlled via instance Ctrl/State pair
+  //    - consumes I_Process_LinkedList for moving the ticket
+  //       from the cyclic fb_Process_LinkedListCtrl list 
+  //        to the process list of ST_PROCESS_DATA.nProcessId
+  //-----------------------------------------------------------------------------------------------
+  ProcessConductor      : fb_ProcessConductor;
+  //-----------------------------------------------------------------------------------------------
+  //-----------------------------------------------------------------------------------------------
+  // Configuration of XtsTransport
+  //
+  //  - fb_Configuration stores data in xml format
+  //    - is controlled via data Ctrl/State pair
+  //-----------------------------------------------------------------------------------------------
+  StationConfig         : fb_Configuration;
+  ConfigCtrl            : ST_DATA_CTRL;
+  ConfigState           : ST_DATA_STATE;
+  //-----------------------------------------------------------------------------------------------
+  //-----------------------------------------------------------------------------------------------
+  // static mover offsets XtsTransport
+  //
+  //  - fb_MoverPositionOffsetData stores data in xml format
+  //    - is controlled via data Ctrl/State pair
+  //-----------------------------------------------------------------------------------------------
+  MoverOffsetsData      : fb_MoverPositionOffsetData;
+  OffsetDataCtrl        : ST_DATA_CTRL;
+  OffsetDataState       : ST_DATA_STATE;
+  //-----------------------------------------------------------------------------------------------
+END_VAR]]></Declaration>
+  </GVL>
+</TcPlcObject>

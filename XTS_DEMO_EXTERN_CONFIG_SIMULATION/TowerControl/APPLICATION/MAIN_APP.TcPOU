@@ -1,0 +1,696 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="MAIN_APP" Id="{88c725a4-6c17-4e49-9688-89157c201df6}" SpecialFunc="None">
+    <Declaration><![CDATA[//---------------------------------------------------------------------------------------------------------------
+//
+//  HAUD 2026.11.02
+//
+//  - TowerControl
+//
+//    - this is the main application switchboard
+//
+//    - top level transport abstractions are handshaked here:
+//    --------------------------------------------
+//    - top level transport abstractions
+//      - Instances contain the required transport logic
+//      - Instances control their assigned ProcessCollector
+//      - Instances are controlled in timer based application
+//
+//
+//---------------------------------------------------------------------------------------------------------------
+PROGRAM MAIN_APP
+VAR
+  eInitExternControl  AT %I*    : E_PROGRESS;   // initialization from ExternControl PLC
+  eInitXtsTransport   AT %I*    : E_PROGRESS;   // initialization from XtsTransport PLC
+  eInit                         : E_PROGRESS;   // local startup
+
+  //-------------------------------------------------------------------------------------------------------------
+  //-------------------------------------------------------------------------------------------------------------
+  // testing stuff
+  //-------------------------------------------------------------------------------------------------------------
+  bStart                        : BOOL;
+  Puppets                       : ARRAY[1..MAX_PROCESS] OF fb_DisposableHeros;
+
+  {attribute 'displaymode':='bin'}
+  wActivateStation              : ARRAY[1..MAX_PROCESS] OF T_PROCESS;
+  {attribute 'displaymode':='bin'}
+  TargetMask                    : ARRAY[1..MAX_PROCESS] OF BYTE;
+
+  // this is still a subsystem for transport --> dwell time
+  tProcess                      : ARRAY[1..MAX_PROCESS] OF TIME;
+  nIdx                          : E_INSTANCE;
+  nState                        : UDINT;    // monolithic case with sequences to run this example
+
+  stWriteTargetInit             : ST_PROCESS_LIST_RESULT;
+  stProcessData                 : ST_PROCESS_DATA;
+
+  // message pipeline(s) handling
+  eMtrState,
+  eMsgState                     : E_MESSAGE_STATE;
+  eMtrProgress,
+  eMsgProgress                  : E_PROGRESS;
+  stMsg                         : ST_Message;
+  //-------------------------------------------------------------------------------------------------------------
+  tIdleWriteMotion              : TIME := T#5S;
+  tIdleWriteApplication         : TIME := T#5S;
+  tIdleWriteMetric              : TIME := T#5S;
+  tonIdleWriteMotion            : Tc2_Standard.TON;
+  tonIdleWriteApplication       : Tc2_Standard.TON;
+  tonIdleWriteMetric            : Tc2_Standard.TON;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[//#################################################################################################################
+// Local time; used for timestamps
+//#################################################################################################################
+GVL_MSG_XTS.fbLocalTime();
+GVL_MSG_XTS.sLocalTime                              := GVL_MSG_XTS.fbLocalTime.LocalTimeString;
+GVL_MSG_XTS.dtLocalTime                             := GVL_MSG_XTS.fbLocalTime.LocalTime;
+//-----------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------
+// check for Initialisation from ExternControl
+//  - wait for transport layers to be fully started up
+//-----------------------------------------------------------------------------------------------------------------
+IF NOT (eInitExternControl = E_PROGRESS.PROGRESS_DONE) THEN eInit  := E_PROGRESS.PROGRESS_INVALID; RETURN; END_IF
+//-----------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------
+CASE eInit
+OF
+  //---------------------------------------------------------------------------------------------------------------
+  E_PROGRESS.PROGRESS_INVALID:
+    GVL_MSG_XTS.MetricsMessageCtrl.Cmd              := E_MESSAGE_CTRL.MSG_CTRL_NULL;
+    GVL_MSG_XTS.ApplicationMessageCtrl.Cmd          := E_MESSAGE_CTRL.MSG_CTRL_NULL;
+    GVL_MSG_XTS.TransportMessageCtrl.Cmd            := E_MESSAGE_CTRL.MSG_CTRL_NULL;
+
+    GVL_APPLICATION.TicketListControl.Cmd           := E_LIST_CTRL.LIST_CTRL_INIT;
+    GVL_APPLICATION.YardControl.Cmd                 := E_INSTANCE_CMD.NULL;
+    eInit                                           := E_PROGRESS.PROGRESS_INIT;
+  //---------------------------------------------------------------------------------------------------------------
+  E_PROGRESS.PROGRESS_INIT:
+    IF (GVL_APPLICATION.TicketListState.State = E_LIST_STATE.LIST_STATE_INIT + E_PROGRESS.PROGRESS_DONE)
+    THEN
+      GVL_MSG_XTS.MetricsMessageCtrl.Cmd            := E_MESSAGE_CTRL.MSG_CTRL_INIT;
+      GVL_MSG_XTS.ApplicationMessageCtrl.Cmd        := E_MESSAGE_CTRL.MSG_CTRL_INIT;
+      GVL_MSG_XTS.TransportMessageCtrl.Cmd          := E_MESSAGE_CTRL.MSG_CTRL_INIT;
+
+      GVL_APPLICATION.TicketListControl.Cmd         := E_LIST_CTRL.LIST_CTRL_NULL;
+      GVL_APPLICATION.YardControl.Cmd               := E_INSTANCE_CMD.INIT;
+      eInit                                         := E_PROGRESS.PROGRESS_BUSY;
+    END_IF
+  //---------------------------------------------------------------------------------------------------------------
+  E_PROGRESS.PROGRESS_BUSY:
+    IF (GVL_APPLICATION.YardState.State = E_INSTANCE_STATE.INIT + E_PROGRESS.PROGRESS_ERROR)
+    THEN
+      eInit                                         := E_PROGRESS.PROGRESS_ERROR;
+
+    ELSIF (GVL_APPLICATION.YardState.State = E_INSTANCE_STATE.INIT + E_PROGRESS.PROGRESS_DONE)
+    THEN
+      GVL_APPLICATION.YardControl.Cmd               := E_INSTANCE_CMD.ENABLE;
+      eInit                                         := E_PROGRESS.PROGRESS_PREPARE;
+    END_IF
+  //---------------------------------------------------------------------------------------------------------------
+  E_PROGRESS.PROGRESS_PREPARE:
+    IF (GVL_APPLICATION.YardState.State = E_INSTANCE_STATE.ENABLED + E_PROGRESS.PROGRESS_DONE)
+    THEN
+      eInit                                         := E_PROGRESS.PROGRESS_OCCUPIED;
+    END_IF
+  //---------------------------------------------------------------------------------------------------------------
+  E_PROGRESS.PROGRESS_STARTUP:
+    GVL_APPLICATION.YardControl.Cmd                 := E_INSTANCE_CMD.WORK;
+
+    IF (GVL_APPLICATION.YardState.State = E_INSTANCE_STATE.WORKING + E_PROGRESS.PROGRESS_DONE)
+    THEN
+      GVL_APPLICATION.YardControl.Cmd               := E_INSTANCE_CMD.WORK;
+      eInit                                         := E_PROGRESS.PROGRESS_DONE;
+    END_IF
+  //---------------------------------------------------------------------------------------------------------------
+  E_PROGRESS.PROGRESS_OCCUPIED:
+    tProcess[INSERT_FLANGE]                         := T#400MS;
+    tProcess[INSERT_EXT_CONTACT]                    := T#400MS;
+    tProcess[PRESS_CONTACT_FLANGE]                  := T#600MS;
+    tProcess[MEAS_FLANGE]                           := T#700MS;
+    tProcess[INSERT_INSULATOR]                      := T#400MS;
+    tProcess[INSERT_INT_CONTACT]                    := T#400MS;
+    tProcess[MEAS_INSULATOR]                        := T#600MS;
+
+    tProcess[GYRO_INT_CONTACT]                      := T#1200MS;
+
+    tProcess[FLIP_AND_SET]                          := T#600MS;
+    tProcess[INSERT_O_RING]                         := T#300MS;
+    tProcess[PRESS_O_RING]                          := T#400MS;
+    tProcess[INSERT_CASE]                           := T#400MS;
+
+    tProcess[PRESS_CASE]                            := T#750MS;
+    tProcess[TEST_LEAK]                             := T#4500MS;
+
+    tProcess[MEAS_EXT_CASE]                         := T#1200MS;
+    tProcess[TEST_HV]                               := T#700MS;
+    tProcess[CAMERA_CHECK]                          := T#700MS;
+
+    tProcess[LASER_DMC]                             := T#1900MS;
+    tProcess[READ_DMC]                              := T#500MS;
+
+    tProcess[OUTFEED]                               := T#400MS;
+    tProcess[CHECK_EMPTY]                           := T#600MS;
+
+    wActivateStation[GYRO_DISTRIBUTOR]              := 2#_0011;
+    wActivateStation[FLIP_DISTRIBUTOR]              := 2#_0011;
+    wActivateStation[PRESS_DISTRIBUTOR]             := 2#_0011;
+    wActivateStation[TEST_DISTRIBUTOR]              := 2#_0001_1111;
+    wActivateStation[MEAS_EXT_DISTRIBUTOR]          := 2#_0011;
+    wActivateStation[LASER_DISTRIBUTOR]             := 2#_0011;
+    wActivateStation[OUTFEED_DISTRIBUTOR]           := 2#_0011;
+
+    TargetMask[FLIP_DISTRIBUTOR]                    := 2#_0000_0011;
+
+    // string up the puppets
+    Puppets[GYRO_DISTRIBUTOR].ProcessId_Connect           := GYRO_INT_CONTACT;
+    Puppets[GYRO_DISTRIBUTOR].ProcessId_ConnectTarget     := FLIP_DISTRIBUTOR;
+
+    Puppets[FLIP_DISTRIBUTOR].ProcessId_Connect           := FLIP_AND_SET;
+    Puppets[FLIP_DISTRIBUTOR].ProcessId_ConnectTarget     := INSERT_O_RING;
+
+    Puppets[PRESS_DISTRIBUTOR].ProcessId_Connect          := PRESS_CASE;
+    Puppets[PRESS_DISTRIBUTOR].ProcessId_ConnectTarget    := CLEAN_ASM;
+
+    Puppets[TEST_DISTRIBUTOR].ProcessId_Connect           := TEST_LEAK;
+    Puppets[TEST_DISTRIBUTOR].ProcessId_ConnectTarget     := MEAS_EXT_DISTRIBUTOR;
+
+    Puppets[MEAS_EXT_DISTRIBUTOR].ProcessId_Connect       := MEAS_EXT_CASE;
+    Puppets[MEAS_EXT_DISTRIBUTOR].ProcessId_ConnectTarget := TEST_HV;
+
+    Puppets[LASER_DISTRIBUTOR].ProcessId_Connect          := LASER_DMC;
+    Puppets[LASER_DISTRIBUTOR].ProcessId_ConnectTarget    := READ_DMC;
+
+    Puppets[OUTFEED_DISTRIBUTOR].ProcessId_Connect        := OUTFEED;
+    Puppets[OUTFEED_DISTRIBUTOR].ProcessId_ConnectTarget  := CHECK_EMPTY;
+
+    eInit                                                 := E_PROGRESS.PROGRESS_DONE;
+END_CASE
+//-----------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------
+// /assign dataflow
+//-----------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------
+CASE nState OF
+  0:
+    IF (eInit = E_PROGRESS.PROGRESS_DONE)
+    THEN
+      nState                                        := 1;
+    END_IF
+
+  1:
+    // TicketConductor is self initializing after a power cycle
+    // DISABLED state is default after successful initialization
+    IF (GVL_APPLICATION.TicketConductorState.ProcessState = E_INSTANCE_STATE.DISABLED)
+    THEN
+      nState                                        := 10;
+    END_IF
+
+  10:
+    IF bStart
+    THEN
+      nState                                        := 11;
+      memset(ADR(stProcessData), 0, SIZEOF(stProcessData));
+
+      FOR nIdx := 1 TO GVL_APPLICATION.MAX_PROCESS
+      DO
+        Puppets[nIdx](Start                         := FALSE, 
+                      DwellTime                     := tProcess[nIdx], 
+                      StationMask                   := wActivateStation[nIdx],
+                      NestMask                      := TargetMask[nIdx]);
+
+        GVL_APPLICATION.InstanceCtrl[nIdx].Cmd      := E_INSTANCE_CMD.ENABLE;
+      END_FOR
+    END_IF
+
+  11:
+    IF (GVL_APPLICATION.YardState.State = E_INSTANCE_STATE.ENABLED + E_PROGRESS.PROGRESS_DONE)
+    THEN
+      nState                                        := 20;
+    ELSIF (GVL_APPLICATION.YardState.State = E_INSTANCE_STATE.WORKING + E_PROGRESS.PROGRESS_DONE)
+    THEN
+      nState                                        := 100;
+    ELSE
+      GVL_APPLICATION.YardControl.Cmd               := E_INSTANCE_CMD.ENABLE;
+    END_IF
+
+  20:
+    GVL_APPLICATION.YardControl.Cmd                 := E_INSTANCE_CMD.WORK;
+    IF (GVL_APPLICATION.YardState.State = E_INSTANCE_STATE.WORKING + E_PROGRESS.PROGRESS_DONE)
+    THEN
+      nState                                        := 100;
+    END_IF
+
+  100:
+    // the first round of tickets I write here, because the puppets only write tickets AFTER a mover lifecycle
+    // why two tickets? --> Master of Puppets (you) can only pull for movers (wActivateStation) in a process,
+    //                       if he commands a distributor to send them to him
+    //-------------------------------------------------------------------------------------------------------------
+    stProcessData.ProcessId                         := E_INSTANCE.GYRO_DISTRIBUTOR;
+    stProcessData.TargetId                          := E_INSTANCE.GYRO_INT_CONTACT;
+    stProcessData.Target                            := wActivateStation[E_INSTANCE.GYRO_DISTRIBUTOR];
+
+    stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
+
+    stProcessData.ProcessId                         := E_INSTANCE.GYRO_INT_CONTACT;
+    stProcessData.TargetId                          := E_INSTANCE.FLIP_DISTRIBUTOR;
+    stProcessData.Target                            := wActivateStation[E_INSTANCE.GYRO_DISTRIBUTOR];
+
+    stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
+    //-------------------------------------------------------------------------------------------------------------
+    stProcessData.ProcessId                         := E_INSTANCE.FLIP_DISTRIBUTOR;
+    stProcessData.TargetId                          := E_INSTANCE.FLIP_AND_SET;
+    stProcessData.Target                            := wActivateStation[E_INSTANCE.FLIP_DISTRIBUTOR];
+    stProcessData.NestMask                          := TargetMask[FLIP_DISTRIBUTOR];
+
+    stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
+
+    stProcessData.ProcessId                         := E_INSTANCE.FLIP_AND_SET;
+    stProcessData.TargetId                          := E_INSTANCE.INSERT_O_RING;
+    stProcessData.Target                            := wActivateStation[E_INSTANCE.FLIP_DISTRIBUTOR];
+
+    stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
+    //-------------------------------------------------------------------------------------------------------------
+    stProcessData.ProcessId                         := E_INSTANCE.PRESS_DISTRIBUTOR;
+    stProcessData.TargetId                          := E_INSTANCE.PRESS_CASE;
+    stProcessData.Target                            := wActivateStation[E_INSTANCE.PRESS_DISTRIBUTOR];
+    stProcessData.NestMask                          := 0;
+
+    stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
+
+    stProcessData.ProcessId                         := E_INSTANCE.PRESS_CASE;
+    stProcessData.TargetId                          := E_INSTANCE.CLEAN_ASM;
+    stProcessData.Target                            := wActivateStation[E_INSTANCE.PRESS_DISTRIBUTOR];
+
+    stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
+    //-------------------------------------------------------------------------------------------------------------
+    stProcessData.ProcessId                         := E_INSTANCE.TEST_DISTRIBUTOR;
+    stProcessData.TargetId                          := E_INSTANCE.TEST_LEAK;
+    stProcessData.Target                            := wActivateStation[E_INSTANCE.TEST_DISTRIBUTOR];
+
+    stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
+
+    stProcessData.ProcessId                         := E_INSTANCE.TEST_LEAK;
+    stProcessData.TargetId                          := E_INSTANCE.MEAS_EXT_DISTRIBUTOR;
+    stProcessData.Target                            := wActivateStation[E_INSTANCE.TEST_DISTRIBUTOR];
+
+    stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
+    //-------------------------------------------------------------------------------------------------------------
+    stProcessData.ProcessId                         := E_INSTANCE.MEAS_EXT_DISTRIBUTOR;
+    stProcessData.TargetId                          := E_INSTANCE.MEAS_EXT_CASE;
+    stProcessData.Target                            := wActivateStation[E_INSTANCE.MEAS_EXT_DISTRIBUTOR];
+
+    stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
+
+    stProcessData.ProcessId                         := E_INSTANCE.MEAS_EXT_CASE;
+    stProcessData.TargetId                          := E_INSTANCE.TEST_HV;
+    stProcessData.Target                            := wActivateStation[E_INSTANCE.MEAS_EXT_DISTRIBUTOR];
+
+    stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
+    //-------------------------------------------------------------------------------------------------------------
+    stProcessData.ProcessId                         := E_INSTANCE.LASER_DISTRIBUTOR;
+    stProcessData.TargetId                          := E_INSTANCE.LASER_DMC;
+    stProcessData.Target                            := wActivateStation[E_INSTANCE.LASER_DISTRIBUTOR];
+
+    stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
+
+    stProcessData.ProcessId                         := E_INSTANCE.LASER_DMC;
+    stProcessData.TargetId                          := E_INSTANCE.READ_DMC;
+    stProcessData.Target                            := wActivateStation[E_INSTANCE.LASER_DISTRIBUTOR];
+
+    stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
+    //-------------------------------------------------------------------------------------------------------------
+    stProcessData.ProcessId                         := E_INSTANCE.OUTFEED_DISTRIBUTOR;
+    stProcessData.TargetId                          := E_INSTANCE.OUTFEED;
+    stProcessData.Target                            := wActivateStation[E_INSTANCE.OUTFEED_DISTRIBUTOR];
+
+    stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
+
+    stProcessData.ProcessId                         := E_INSTANCE.OUTFEED;
+    stProcessData.TargetId                          := E_INSTANCE.CHECK_EMPTY;
+    stProcessData.Target                            := wActivateStation[E_INSTANCE.OUTFEED_DISTRIBUTOR];
+
+    stWriteTargetInit                               := GVL_APPLICATION.TicketConductorList.AddTailValue(stProcessData);
+    //-------------------------------------------------------------------------------------------------------------
+
+    GVL_APPLICATION.TicketConductorCtrl.Cmd         := E_INSTANCE_CMD.ENABLE;
+
+    nState                                          := 200;
+
+
+  200:
+    FOR nIdx := 1 TO GVL_APPLICATION.MAX_PROCESS
+    DO
+      Puppets[nIdx](Start                           := bStart, 
+                    DwellTime                       := tProcess[nIdx], 
+                    StationMask                     := wActivateStation[nIdx],
+                    NestMask                        := TargetMask[nIdx]);
+    END_FOR
+
+    IF NOT bStart THEN nState := 300; END_IF
+
+
+
+  300:
+    FOR nIdx := 1 TO GVL_APPLICATION.MAX_PROCESS
+    DO
+      GVL_APPLICATION.InstanceCtrl[nIdx].Cmd        := E_INSTANCE_CMD.INIT; 
+    END_FOR
+    nState                                          := 400;
+
+  400:
+    GVL_APPLICATION.TicketConductorCtrl.Cmd         := E_INSTANCE_CMD.DISABLE;
+    bStart                                          := FALSE;
+    nState                                          := 500;
+
+  500:
+    GVL_APPLICATION.YardControl.Cmd                 := E_INSTANCE_CMD.CLEAR;
+    IF (GVL_APPLICATION.YardState.State = E_INSTANCE_STATE.CLEARED + E_PROGRESS.PROGRESS_DONE)
+    THEN
+      nState                                        := 600;
+    END_IF
+
+  600:
+    GVL_APPLICATION.YardControl.Cmd                 := E_INSTANCE_CMD.DISABLE;
+    IF (GVL_APPLICATION.YardState.State = E_INSTANCE_STATE.DISABLED + E_PROGRESS.PROGRESS_DONE)
+    THEN
+      nState                                        := 0;
+    END_IF
+
+END_CASE
+//-----------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------
+FOR nIdx := 1 TO GVL_APPLICATION.MAX_PROCESS
+DO
+  Puppets[nIdx].ProcessId                           :=   nIdx;
+  Puppets[nIdx].InstanceCtrl                        REF= GVL_APPLICATION.InstanceCtrl;
+  Puppets[nIdx].InstanceState                       REF= GVL_APPLICATION.InstanceState;
+  Puppets[nIdx].TicketLinkedList                    :=   GVL_APPLICATION.TicketConductorList;
+END_FOR
+//-----------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------
+GVL_APPLICATION.TicketConductor.TicketLinkedList    :=   GVL_APPLICATION.TicketConductorList;
+GVL_APPLICATION.TicketConductor.Ctrl                REF= GVL_APPLICATION.TicketConductorCtrl;
+GVL_APPLICATION.TicketConductor.State               REF= GVL_APPLICATION.TicketConductorState;
+
+GVL_APPLICATION.TicketConductor.CyclicListCtrl      REF= GVL_APPLICATION.TicketListControl;
+GVL_APPLICATION.TicketConductor.CyclicListState     REF= GVL_APPLICATION.TicketListState;
+GVL_APPLICATION.TicketConductor.CyclicListData      REF= GVL_APPLICATION.TicketListDataInput;
+GVL_APPLICATION.TicketConductor();
+//-----------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------
+
+
+
+
+//-----------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------
+//#################################################################################################################
+//  /logging
+//    - all life is problem solving
+//#################################################################################################################
+GVL_MSG_XTS.TransportMessageData.Ctrl               REF= GVL_MSG_XTS.TransportMessageCtrl;
+GVL_MSG_XTS.TransportMessageData.State              REF= GVL_MSG_XTS.TransportMessageState;
+GVL_MSG_XTS.TransportMessageData.MessageIndex       REF= GVL_MSG_XTS.MessageTransportIndex;
+GVL_MSG_XTS.TransportMessageData.ErrorIndex         REF= GVL_MSG_XTS.MessageTransportError;
+GVL_MSG_XTS.TransportMessageData.DirRoot            :=   ADR(GVL_MSG_XTS.LOG_DIR);
+GVL_MSG_XTS.TransportMessageData.FileRoot           :=   ADR(GVL_MSG_XTS.LOG_FILE);
+GVL_MSG_XTS.TransportMessageData.MsgList            :=   ADR(GVL_MSG_XTS.TransportMessages);
+GVL_MSG_XTS.TransportMessageData.LocalTime          :=   ADR(GVL_MSG_XTS.dtLocalTime);
+GVL_MSG_XTS.TransportMessageData();
+eMsgState                                           :=   f_GetState   (GVL_MSG_XTS.TransportMessageState.State);
+eMsgProgress                                        :=   f_GetProgress(GVL_MSG_XTS.TransportMessageState.State);
+
+CASE eMsgState
+OF
+  E_MESSAGE_STATE.MSG_STATE_NULL:
+    CASE eMsgProgress
+    OF
+      E_PROGRESS.PROGRESS_INVALID,
+      E_PROGRESS.PROGRESS_DONE:
+        IF (GVL_MSG_XTS.MessageTransportIndex > GVL_MSG_XTS.MAX_MESSAGE/101) OR
+           (GVL_MSG_XTS.MessageTransportError > 0)
+        THEN
+          GVL_MSG_XTS.TransportMessageCtrl.Cmd      := E_MESSAGE_CTRL.MSG_CTRL_WRITE;
+        ELSE
+          tonIdleWriteMotion(IN := TRUE, PT:= tIdleWriteMotion);
+          IF (tonIdleWriteMotion.Q)
+          THEN
+            GVL_MSG_XTS.TransportMessageCtrl.Cmd    := E_MESSAGE_CTRL.MSG_CTRL_WRITE;
+          END_IF
+        END_IF
+    END_CASE
+
+  E_MESSAGE_STATE.MSG_STATE_WRITE:
+    CASE eMsgProgress
+    OF
+      E_PROGRESS.PROGRESS_ERROR,
+      E_PROGRESS.PROGRESS_DONE:
+          tonIdleWriteMotion(IN := FALSE, PT:= tIdleWriteMotion);
+        GVL_MSG_XTS.TransportMessageCtrl.Cmd        := E_MESSAGE_CTRL.MSG_CTRL_NULL;
+    END_CASE
+
+ELSE
+    CASE eMsgProgress
+    OF
+      E_PROGRESS.PROGRESS_DONE:
+          tonIdleWriteMotion(IN := FALSE, PT:= tIdleWriteMotion);
+        GVL_MSG_XTS.TransportMessageCtrl.Cmd        := E_MESSAGE_CTRL.MSG_CTRL_NULL;
+    END_CASE
+END_CASE
+//#################################################################################################################
+// /application logging
+//#################################################################################################################
+GVL_MSG_XTS.ApplicationMessageData.Ctrl             REF= GVL_MSG_XTS.ApplicationMessageCtrl;
+GVL_MSG_XTS.ApplicationMessageData.State            REF= GVL_MSG_XTS.ApplicationMessageState;
+
+GVL_MSG_XTS.ApplicationMessageData.MessageIndex     REF= GVL_MSG_XTS.MessageApplicationIndex;
+GVL_MSG_XTS.ApplicationMessageData.ErrorIndex       REF= GVL_MSG_XTS.MessageApplicationError;
+
+GVL_MSG_XTS.ApplicationMessageData.DirRoot          :=   ADR(GVL_MSG_XTS.LOG_DIR);
+GVL_MSG_XTS.ApplicationMessageData.FileRoot         :=   ADR(GVL_MSG_XTS.LOG_FILE_APP);
+GVL_MSG_XTS.ApplicationMessageData.MsgList          :=   ADR(GVL_MSG_XTS.ApplicationMessages);
+GVL_MSG_XTS.ApplicationMessageData.LocalTime        :=   ADR(GVL_MSG_XTS.dtLocalTime);
+
+GVL_MSG_XTS.ApplicationMessageData();
+
+eMsgState                                           := f_GetState   (GVL_MSG_XTS.ApplicationMessageState.State);
+eMsgProgress                                        := f_GetProgress(GVL_MSG_XTS.ApplicationMessageState.State);
+
+
+CASE eMsgState
+OF
+  E_MESSAGE_STATE.MSG_STATE_NULL:
+    CASE eMsgProgress
+    OF
+      E_PROGRESS.PROGRESS_INVALID:
+        IF (GVL_MSG_XTS.MessageApplicationIndex > GVL_MSG_XTS.MAX_MESSAGE/13) OR
+           (GVL_MSG_XTS.MessageApplicationError > 0)
+        THEN
+          GVL_MSG_XTS.ApplicationMessageCtrl.Cmd    := E_MESSAGE_CTRL.MSG_CTRL_WRITE;
+        ELSE
+          tonIdleWriteApplication(IN := TRUE, PT:= tIdleWriteApplication);
+          IF (tonIdleWriteApplication.Q)
+          THEN
+            GVL_MSG_XTS.ApplicationMessageCtrl.Cmd  := E_MESSAGE_CTRL.MSG_CTRL_WRITE;
+          END_IF
+        END_IF
+    END_CASE
+
+  E_MESSAGE_STATE.MSG_STATE_WRITE:
+    CASE eMsgProgress
+    OF
+      E_PROGRESS.PROGRESS_ERROR,
+      E_PROGRESS.PROGRESS_DONE:
+        tonIdleWriteApplication(IN := FALSE, PT:= tIdleWriteApplication);
+        GVL_MSG_XTS.ApplicationMessageCtrl.Cmd      := E_MESSAGE_CTRL.MSG_CTRL_NULL;
+    END_CASE
+
+ELSE
+    CASE eMsgProgress
+    OF
+      E_PROGRESS.PROGRESS_DONE:
+        tonIdleWriteApplication(IN := FALSE, PT:= tIdleWriteApplication);
+        GVL_MSG_XTS.ApplicationMessageCtrl.Cmd      := E_MESSAGE_CTRL.MSG_CTRL_NULL;
+    END_CASE
+END_CASE
+//#################################################################################################################
+// logging/
+//#################################################################################################################
+//#################################################################################################################
+//  /Transport Metrics
+//#################################################################################################################
+GVL_MSG_XTS.MetricsMessageData.Ctrl                 REF= GVL_MSG_XTS.MetricsMessageCtrl;
+GVL_MSG_XTS.MetricsMessageData.State                REF= GVL_MSG_XTS.MetricsMessageState;
+
+GVL_MSG_XTS.MetricsMessageData.MessageIndex         REF= GVL_MSG_XTS.MessageMetricsIndex;
+GVL_MSG_XTS.MetricsMessageData.ErrorIndex           REF= GVL_MSG_XTS.MessageMetricsError;
+
+GVL_MSG_XTS.MetricsMessageData.DirRoot              :=   ADR(GVL_MSG_XTS.LOG_DIR);
+GVL_MSG_XTS.MetricsMessageData.FileRoot             :=   ADR(GVL_MSG_XTS.LOG_FILE_METRIC);
+GVL_MSG_XTS.MetricsMessageData.MsgList              :=   ADR(GVL_MSG_XTS.MetricsMessages);
+GVL_MSG_XTS.MetricsMessageData.LocalTime            :=   ADR(GVL_MSG_XTS.dtLocalTime);
+
+GVL_MSG_XTS.MetricsMessageData();
+
+eMtrState                                           := f_GetState   (GVL_MSG_XTS.MetricsMessageState.State);
+eMtrProgress                                        := f_GetProgress(GVL_MSG_XTS.MetricsMessageState.State);
+
+CASE eMtrState
+OF
+  E_MESSAGE_STATE.MSG_STATE_NULL:
+    CASE eMtrProgress
+    OF
+      E_PROGRESS.PROGRESS_INVALID:
+        IF (GVL_MSG_XTS.MessageMetricsIndex > GVL_MSG_XTS.MAX_MESSAGE/5) OR
+           (GVL_MSG_XTS.MessageMetricsError > 0)
+        THEN
+          GVL_MSG_XTS.MetricsMessageCtrl.Cmd        := E_MESSAGE_CTRL.MSG_CTRL_WRITE;
+        ELSE
+          tonIdleWriteMetric(IN := TRUE, PT:= tIdleWriteMetric);
+          IF (tonIdleWriteMetric.Q)
+          THEN
+            GVL_MSG_XTS.MetricsMessageCtrl.Cmd      := E_MESSAGE_CTRL.MSG_CTRL_WRITE;
+          END_IF
+        END_IF
+    END_CASE
+
+  E_MESSAGE_STATE.MSG_STATE_WRITE:
+    CASE eMtrProgress
+    OF
+      E_PROGRESS.PROGRESS_ERROR,
+      E_PROGRESS.PROGRESS_DONE:
+        tonIdleWriteMetric(IN := FALSE, PT:= tIdleWriteMetric);
+        GVL_MSG_XTS.MetricsMessageCtrl.Cmd          := E_MESSAGE_CTRL.MSG_CTRL_NULL;
+    END_CASE
+ELSE
+    CASE eMtrProgress
+    OF
+      E_PROGRESS.PROGRESS_DONE:
+        tonIdleWriteMetric(IN := FALSE, PT:= tIdleWriteMetric);
+        GVL_MSG_XTS.MetricsMessageCtrl.Cmd          := E_MESSAGE_CTRL.MSG_CTRL_NULL;
+    END_CASE
+END_CASE
+//#################################################################################################################
+//  Transport Metrics/
+//#################################################################################################################
+//#################################################################################################################
+//#################################################################################################################
+]]></ST>
+    </Implementation>
+    <LineIds Name="MAIN_APP">
+      <LineId Id="732" Count="18" />
+      <LineId Id="1442" Count="1" />
+      <LineId Id="1441" Count="0" />
+      <LineId Id="1444" Count="0" />
+      <LineId Id="751" Count="6" />
+      <LineId Id="1446" Count="1" />
+      <LineId Id="1445" Count="0" />
+      <LineId Id="1448" Count="0" />
+      <LineId Id="758" Count="32" />
+      <LineId Id="1457" Count="4" />
+      <LineId Id="1059" Count="0" />
+      <LineId Id="1489" Count="0" />
+      <LineId Id="1463" Count="0" />
+      <LineId Id="1490" Count="0" />
+      <LineId Id="1466" Count="3" />
+      <LineId Id="1491" Count="0" />
+      <LineId Id="1462" Count="0" />
+      <LineId Id="1471" Count="0" />
+      <LineId Id="1492" Count="0" />
+      <LineId Id="1475" Count="0" />
+      <LineId Id="1472" Count="0" />
+      <LineId Id="1477" Count="0" />
+      <LineId Id="1493" Count="0" />
+      <LineId Id="1478" Count="1" />
+      <LineId Id="1494" Count="0" />
+      <LineId Id="1481" Count="1" />
+      <LineId Id="1476" Count="0" />
+      <LineId Id="1498" Count="0" />
+      <LineId Id="1062" Count="0" />
+      <LineId Id="1484" Count="4" />
+      <LineId Id="1450" Count="2" />
+      <LineId Id="1096" Count="0" />
+      <LineId Id="1079" Count="0" />
+      <LineId Id="1097" Count="0" />
+      <LineId Id="1495" Count="2" />
+      <LineId Id="1499" Count="14" />
+      <LineId Id="1282" Count="0" />
+      <LineId Id="1090" Count="0" />
+      <LineId Id="799" Count="13" />
+      <LineId Id="1157" Count="1" />
+      <LineId Id="1163" Count="1" />
+      <LineId Id="1159" Count="1" />
+      <LineId Id="1162" Count="0" />
+      <LineId Id="1161" Count="0" />
+      <LineId Id="1036" Count="0" />
+      <LineId Id="814" Count="3" />
+      <LineId Id="1516" Count="1" />
+      <LineId Id="1185" Count="4" />
+      <LineId Id="1453" Count="0" />
+      <LineId Id="1191" Count="1" />
+      <LineId Id="1190" Count="0" />
+      <LineId Id="818" Count="0" />
+      <LineId Id="1242" Count="3" />
+      <LineId Id="1247" Count="0" />
+      <LineId Id="1257" Count="4" />
+      <LineId Id="1246" Count="0" />
+      <LineId Id="1248" Count="6" />
+      <LineId Id="1148" Count="1" />
+      <LineId Id="1126" Count="3" />
+      <LineId Id="1112" Count="2" />
+      <LineId Id="1116" Count="0" />
+      <LineId Id="1115" Count="0" />
+      <LineId Id="1118" Count="5" />
+      <LineId Id="1194" Count="0" />
+      <LineId Id="1357" Count="2" />
+      <LineId Id="1514" Count="0" />
+      <LineId Id="1360" Count="11" />
+      <LineId Id="1515" Count="0" />
+      <LineId Id="1372" Count="55" />
+      <LineId Id="1440" Count="0" />
+      <LineId Id="1255" Count="1" />
+      <LineId Id="1117" Count="0" />
+      <LineId Id="836" Count="8" />
+      <LineId Id="1454" Count="0" />
+      <LineId Id="845" Count="0" />
+      <LineId Id="1180" Count="1" />
+      <LineId Id="1166" Count="0" />
+      <LineId Id="1182" Count="1" />
+      <LineId Id="1165" Count="0" />
+      <LineId Id="1168" Count="2" />
+      <LineId Id="1173" Count="1" />
+      <LineId Id="1176" Count="0" />
+      <LineId Id="1175" Count="0" />
+      <LineId Id="1177" Count="0" />
+      <LineId Id="1179" Count="0" />
+      <LineId Id="1193" Count="0" />
+      <LineId Id="1263" Count="0" />
+      <LineId Id="1262" Count="0" />
+      <LineId Id="1264" Count="11" />
+      <LineId Id="1178" Count="0" />
+      <LineId Id="846" Count="0" />
+      <LineId Id="1103" Count="1" />
+      <LineId Id="1106" Count="1" />
+      <LineId Id="1130" Count="0" />
+      <LineId Id="1110" Count="0" />
+      <LineId Id="1124" Count="1" />
+      <LineId Id="1111" Count="0" />
+      <LineId Id="1032" Count="1" />
+      <LineId Id="848" Count="0" />
+      <LineId Id="1024" Count="1" />
+      <LineId Id="1058" Count="0" />
+      <LineId Id="1026" Count="2" />
+      <LineId Id="1030" Count="0" />
+      <LineId Id="1034" Count="1" />
+      <LineId Id="1031" Count="0" />
+      <LineId Id="1029" Count="0" />
+      <LineId Id="849" Count="174" />
+      <LineId Id="143" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,387 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="StationP1876_M10" Id="{23014357-a522-4da7-8c82-ddc9196cf95a}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION StationP1876_M10 : bool
+VAR
+  nStationParameter           : UINT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[//-----------------------------------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------------------------------
+//
+//  HAUD 2026.12.18
+//
+//  - reminder: (this you HAVE to check manually when setting up the transport)
+//-----------------------------------------------------------------------------
+//    - DO NOT place the modulo turn within the range of a station
+//
+//    - in case the extern process requires multiple xts stations, 
+//      - the range must be closed and in strict order
+//-----------------------------------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------------------------------
+// THIS IS ONLY FOR EXAMPLE USE, 
+//  CHECK GVL_XTS.MAX_STATION MANUALLY
+//-----------------------------------------------------------------------------------------------------------------------------------------
+FOR nStationParameter := 1 TO MAX_STATION
+DO
+  GVL_XTS.StationParameter[nStationParameter].rGap              := MAIN_APP.rDefaultGap;
+
+  GVL_XTS.StationParameter[nStationParameter].rVelo             := MAIN_APP.rDefaultVelocity;
+  GVL_XTS.StationParameter[nStationParameter].rAccDec           := MAIN_APP.rDefaultAccDec;
+  GVL_XTS.StationParameter[nStationParameter].rJerk             := MAIN_APP.rDefaultJerk;
+END_FOR
+//---------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------
+nStationParameter                    := 1;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'STN_010_INSERT_FLANGE';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=     10.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=     82.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     40.0; // relative to Mover.ActPos
+//---------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------
+nStationParameter                    := 2;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'STN_020_INSERT_EXT';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=    400.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=     82.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     40.0; // relative to Mover.ActPos
+//---------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------
+nStationParameter                    := 3;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'STN_030_PRESS_CONTACT';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=    800.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=     32.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     40.0; // relative to Mover.ActPos
+//---------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------
+nStationParameter                    := 4;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'STN_040_MEAS_FLANGE';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   1100.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=     82.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     40.0; // relative to Mover.ActPos
+//---------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------
+nStationParameter                    := 5;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'STN_050_INSERT_I';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   1600.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=     12.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     40.0; // relative to Mover.ActPos
+//---------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------
+nStationParameter                    := 6;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'STN_060_INSERT_IC';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   2200.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=     82.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     40.0; // relative to Mover.ActPos
+//---------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------
+nStationParameter                    := 7;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'STN_070_MEAS_INS';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   2700.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=     32.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     40.0; // relative to Mover.ActPos
+//---------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------
+nStationParameter                    := 10;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'DST_080_GYRO';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   2800.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=      0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     -5.0; // relative to Mover.ActPos
+
+nStationParameter                    := 11;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'STN_081_GYRO';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   2900.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=     52.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     50.0; // relative to Mover.ActPos
+
+nStationParameter                    := 12;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'STN_082_GYRO';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   3000.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=     62.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     -5.0; // relative to Mover.ActPos
+
+//---------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------
+nStationParameter                    := 15;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'DST_090_FLIP';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   3100.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=      0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     -5.0; // relative to Mover.ActPos
+
+nStationParameter                    := 16;
+GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount:= 2;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'STN_091_FLIP';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   3200.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=     77.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[2]         :=    112.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     50.0; // relative to Mover.ActPos
+
+nStationParameter                    := 17;
+GVL_XTS.StationParameter[nStationParameter].nConfiguredStopCount:= 2;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'STN_092_FLIP';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   3300.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=     87.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rPosStop[2]         :=    122.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     -5.0; // relative to Mover.ActPos
+
+//---------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------
+nStationParameter                    := 20;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'QUE_100';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   3500.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=      0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     -5.0; // relative to Mover.ActPos
+
+//---------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------
+nStationParameter                    := 21;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'STN_100_INSERT_RING';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   3600.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=     67.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     -5.0; // relative to Mover.ActPos
+
+//---------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------
+nStationParameter                    := 22;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'STN_110_PRESS_RING';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   3900.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=     67.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     -5.0; // relative to Mover.ActPos
+
+//---------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------
+nStationParameter                    := 23;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'STN_120_INSERT_CASE';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   4200.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=     27.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     -5.0; // relative to Mover.ActPos
+
+//---------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------
+nStationParameter                    := 25;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'DST_130_PRESS_CASE';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   4800.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=      0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     -5.0; // relative to Mover.ActPos
+
+nStationParameter                    := 26;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'STN_131_PRESS_CASE';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   4900.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=     77.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=    140.0; // relative to Mover.ActPos
+
+nStationParameter                    := 27;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'STN_132_PRESS_CASE';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   5000.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=    117.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     -5.0; // relative to Mover.ActPos
+
+//---------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------
+nStationParameter                    := 28;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'STN_140_CLEAN_ASM';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   5550.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=      0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     -5.0; // relative to Mover.ActPos
+
+//---------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------
+nStationParameter                    := 30;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'DST_150_TEST';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   5700.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=      0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     -5.0; // relative to Mover.ActPos
+
+nStationParameter                    := 31;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'STN_151_TEST';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   6075.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=      0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=    330.0; // relative to Mover.ActPos
+
+nStationParameter                    := 32;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'STN_152_TEST';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   6185.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=      0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=    220.0; // relative to Mover.ActPos
+
+nStationParameter                    := 33;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'STN_153_TEST';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   6295.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=      0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=    110.0; // relative to Mover.ActPos
+
+nStationParameter                    := 34;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'STN_154_TEST';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   6405.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=      0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     25.0; // relative to Mover.ActPos
+
+nStationParameter                    := 35;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'STN_155_TEST';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   6515.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=      0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     -5.0; // relative to Mover.ActPos
+
+//---------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------
+nStationParameter                    := 36;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'DST_160_MEAS_EXT';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   7000.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=      0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     -5.0; // relative to Mover.ActPos
+
+nStationParameter                    := 37;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'STN_161_MEAS_EXT';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   7100.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=     52.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     25.0; // relative to Mover.ActPos
+
+nStationParameter                    := 38;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'STN_162_MEAS_EXT';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   7200.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=     62.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     -5.0; // relative to Mover.ActPos
+
+//---------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------
+nStationParameter                    := 40;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'STN_170_TEST_HV';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   7400.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=     32.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     -5.0; // relative to Mover.ActPos
+
+//---------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------
+nStationParameter                    := 41;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'STN_180_CAMERA_CHECK';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   7500.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=     72.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     -5.0; // relative to Mover.ActPos
+
+//---------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------
+nStationParameter                    := 45;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'DST_190_LASER';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   7600.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=      0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     -5.0; // relative to Mover.ActPos
+
+nStationParameter                    := 46;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'STN_191_LASER';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   7700.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=     62.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=    110.0; // relative to Mover.ActPos
+
+nStationParameter                    := 47;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'STN_192_LASER';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   7800.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=     72.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     -5.0; // relative to Mover.ActPos
+
+//---------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------
+nStationParameter                    := 50;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'STN_200_READ_DMC';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   8000.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=     97.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     -5.0; // relative to Mover.ActPos
+
+//---------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------
+nStationParameter                    := 51;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'STN_210_CLEAN_ASM_ITF';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   8300.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=     40.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     -5.0; // relative to Mover.ActPos
+
+//---------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------
+nStationParameter                    := 52;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'DST_220_OUTFEED';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   8500.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=      0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     -5.0; // relative to Mover.ActPos
+
+nStationParameter                    := 53;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'STN_221_OUTFEED';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   8600.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=     85.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=    110.0; // relative to Mover.ActPos
+
+nStationParameter                    := 54;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'STN_222_OUTFEED';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   8800.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=      5.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     -5.0; // relative to Mover.ActPos
+
+//---------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------
+nStationParameter                    := 55;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'STN_230_CHECK_EMPTY';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   8980.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=      0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     -5.0; // relative to Mover.ActPos
+
+//---------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------
+nStationParameter                    := 56;
+GVL_XTS.StationParameter[nStationParameter].eType               := E_STATION_TYPE.STATION_PROCESS;
+GVL_XTS.StationParameter[nStationParameter].sText               := 'STN_240_CLEAN_WPC';
+GVL_XTS.StationParameter[nStationParameter].rPosWait            :=   9250.0; // absolute modulo position
+GVL_XTS.StationParameter[nStationParameter].rPosStop[1]         :=      0.0; // relative to rPosWait
+GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     -5.0; // relative to Mover.ActPos
+//-----------------------------------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------------------------------
+//  EOF
+//-----------------------------------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------------------------------
+StationP1876_M10    := TRUE;
+]]></ST>
+    </Implementation>
+    <LineIds Name="StationP1876_M10">
+      <LineId Id="1" Count="371" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

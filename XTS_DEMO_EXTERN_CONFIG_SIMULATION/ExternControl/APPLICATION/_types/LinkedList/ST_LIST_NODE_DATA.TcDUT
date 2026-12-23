@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="ST_LIST_NODE_DATA" Id="{09d3511a-de5e-4725-b0e3-918f7aaa74a4}">
+    <Declaration><![CDATA[{attribute 'pack_mode' := '2'}
+TYPE ST_LIST_NODE_DATA :
+STRUCT
+  ProcessData     : ST_PROCESS_DATA;  // target data
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

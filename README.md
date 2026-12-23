@@ -40,6 +40,11 @@ This repository serves as the blueprint for translating the XTS_TRANSPORT_LAYER 
 
 ## I. Encapsulation & Agnostic Routing
 These examples illustrate how to command the physical track from an abstracted, agnostic IT or Process layer.
+- **[XTS_DEMO_EXTERN_CONFIG_SIMULATION]**
+  mid-size feasibility study that uses 4 transport primitives: DistributorByQueue(1 to 1), ProcessByQueue(1 to 1), DistributorByTicket(1 to m), ProcessByTicket(m to 1).
+  3-PLC setup with configuration structures and startups, this way a fully configurable system of these 4 transport primitives can be run.
+  If you leave enough room in the station datafield you can design systems that are capable of switching topology designs without compilation of the transport layers (ExternControl & XtsTransport)
+  The separation into PLCs illustrates the separation and fractal design idea, putting it all into one or two PLCs might be helpful for you, from my experience, there is not a single setup that fits all.
 - **[XTS_DEMO_EXTERN_RECTANGLE_144 / XTS_DEMO_EXTERN_RECTANGLE_169]:** A triple-PLC case study of sending sparse bitmasks (tickets) via a central message pipeline into the Instance-transport-primitives with 160 stations grouped into 17 Collectors and Instances and 144/169 movers. 
   This demo features example code in the top most layer, use it, misuse it, build from it. The tickets are serialized at the PLC border and added at the tail once the border is crossed.
   The station placement and bitmask handling show lot size 1 functionality is available.

@@ -1,0 +1,16 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="ST_XPU_STRINGS" Id="{00a8e484-216a-405b-bed6-010ac38e618a}">
+    <Declaration><![CDATA[TYPE ST_XPU_STRINGS :
+STRUCT
+  sXpuState       ,
+  sXpuResult      ,
+  sXpuCyclicCheck ,
+  sXpuOpMode      ,
+  sXpuMoverId_DetectionMode,
+  sXpuMoverPosAssignement : STRING(30) := 'NULL';
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.20">
+  <DUT Name="ST_STATION_STATE" Id="{cf4bac64-a672-47d6-a8e1-01ca3f29401a}">
+    <Declaration><![CDATA[{attribute 'pack_mode' := '2'}
+TYPE ST_STATION_STATE :
+STRUCT
+  State           : E_STATION_STATE;
+  {attribute 'displaymode':='bin'}
+  nMask           : BYTE;
+  nMoverId        : USINT;
+  rMoverModPos    : LREAL;            // modulo position of detected mover
+  nQueue          : USINT;            // queue count for station
+END_STRUCT
+END_TYPE
+
+
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

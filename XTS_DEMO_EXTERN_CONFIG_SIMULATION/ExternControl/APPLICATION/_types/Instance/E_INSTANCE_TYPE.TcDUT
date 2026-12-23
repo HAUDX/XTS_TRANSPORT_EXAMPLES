@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="E_INSTANCE_TYPE" Id="{e9dd5f6a-286f-4247-b2b0-0324846ff294}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+{attribute 'strict'}
+{attribute 'to_string'}
+TYPE E_INSTANCE_TYPE :
+(
+  INSTANCE_TYPE_NULL,
+	DISTRIBUTOR_BY_QUEUE,
+  PROCESS_BY_QUEUE,
+	DISTRIBUTOR_BY_TICKET,
+  PROCESS_BY_TICKET  
+);
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

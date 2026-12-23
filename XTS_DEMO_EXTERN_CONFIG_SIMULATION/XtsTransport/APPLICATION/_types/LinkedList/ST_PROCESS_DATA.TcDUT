@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.20">
+  <DUT Name="ST_PROCESS_DATA" Id="{d57dca53-b145-470d-ad16-5fc9c7afd9b5}">
+    <Declaration><![CDATA[TYPE ST_PROCESS_DATA :
+STRUCT
+  ProcessId           : e_instance; // Conductor to nProcessId
+  TargetId            : e_instance; // nProcessId to nTargetId
+  Target              : T_PROCESS;  // where and how many stations are to be used in process
+  {attribute 'displaymode':='bin'}
+  NestMask            : BYTE;       // every bit is a PosStop in an XtsStation, one mask for all XtsStations, copied to every XtsStation control in process
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

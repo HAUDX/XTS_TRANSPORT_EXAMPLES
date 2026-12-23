@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.20">
+  <DUT Name="ST_MOVER_SELECTOR_CTRL" Id="{7aa4a613-8047-4e89-bdf4-2f0dd46d4153}">
+    <Declaration><![CDATA[TYPE ST_MOVER_SELECTOR_CTRL :
+STRUCT
+  Selector      : E_MOVER_SELECTOR; // select by array Index OR AXIS_REF.NcToPlc.AxisId 
+  Mover         : UINT;             // array Index OR AXIS_REF.NcToPlc.AxisId
+  Control       : ST_MOVER_CTRL;    // mover control struct, put motion command in here
+
+  Data          : ST_MOVE_DATA;     // write your movement parameters
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

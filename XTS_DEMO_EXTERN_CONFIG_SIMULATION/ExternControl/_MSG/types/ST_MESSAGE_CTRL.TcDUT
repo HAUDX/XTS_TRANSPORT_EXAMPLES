@@ -1,0 +1,11 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="ST_MESSAGE_CTRL" Id="{da6a3108-402e-4033-8c72-ce810e96e722}">
+    <Declaration><![CDATA[TYPE ST_MESSAGE_CTRL :
+STRUCT
+  Cmd         : E_MESSAGE_CTRL;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

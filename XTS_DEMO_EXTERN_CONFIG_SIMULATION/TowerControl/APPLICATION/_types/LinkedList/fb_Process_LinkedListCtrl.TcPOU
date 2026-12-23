@@ -1,0 +1,971 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="fb_Process_LinkedListCtrl" Id="{a14096a7-cc4c-4ada-9fb1-c8324e42ad26}" SpecialFunc="None">
+    <Declaration><![CDATA[//---------------------------------------------------------------------------------------------------------------
+//
+//  HAUD 2025.12.29
+//
+//  - fb_LinkedListCtrl
+//  -----------------------------
+//  - cyclic wrapper composing fb_LinkedList
+//  - used to send tickets over the mapping interfaces
+//  . Ctrl / State for you to use
+//---------------------------------------------------------------------------------------------------------------
+FUNCTION_BLOCK fb_Process_LinkedListCtrl
+VAR
+  _eCheck             : E_LIST_CHECK;
+  _eInit              : E_PROGRESS;
+
+  _eCmd,
+  _eCmdOld            : E_LIST_CTRL;
+  _eState             : E_LIST_STATE;
+  _eResult            : e_progress;
+
+  _ItfList            : I_Process_LinkedList;
+
+  _stCtrl             : REFERENCE TO ST_LIST_CTRL;
+  _stState            : REFERENCE TO ST_LIST_STATE;
+
+  _stNodeDataInput    : REFERENCE TO ST_LIST_NODE_DATA;   // datafield for you to write(add) your data
+  _stNodeDataOutput   : REFERENCE TO ST_LIST_NODE_DATA;   // datafield for you to read (get) your data
+
+  _stNodeDataProcess  : ST_LIST_NODE_DATA;                // local copy of ProcessData
+
+  _stMsg              : ST_Message;
+  _eDevice            : e_Device    := e_device.ProcessListCtrl;     // message device identifier
+  _MessageLevel       : E_MessageType;
+
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[//----------------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------
+_stMsg.eDevice                  := _eDevice;
+//----------------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------
+IF NOT Check() 
+THEN
+  _eInit                        := E_PROGRESS.PROGRESS_INVALID;
+  RETURN; 
+END_IF
+
+
+_eCmd                           := _stCtrl.Cmd;
+// check for command change
+// get state for cmd
+IF (_eCmd <> _eCmdOld)
+THEN
+  _eState                       := Cmd(_eCmd);
+  _eCmdOld                      := _eCmd;
+
+  IF (_MessageLevel > E_MessageType.eMessageError)
+  THEN
+    _stMsg.eType                := E_MessageType.eMessageInfo;
+    _stMsg.eSubdevice           := e_Subdevice.Process_LinkedList_Com;
+    _stMsg.iErrorNumber         := 0;
+    _stMsg.sText                := concat(TO_STRING(_eCmd), ': ');
+    _stMsg.sText                := concat(_stMsg.sText,  TO_STRING(_eState));
+    f_MessageSet(_stMsg);
+  END_IF
+END_IF
+
+CASE _eResult
+OF
+  E_PROGRESS.PROGRESS_INVALID:
+    _stState.State              := TO_UINT(_eResult);
+
+  E_PROGRESS.PROGRESS_ERROR:
+    _stState.State              := _eState + E_PROGRESS.PROGRESS_ERROR;
+
+  E_PROGRESS.PROGRESS_DONE:
+    _stState.State              := _eState + E_PROGRESS.PROGRESS_DONE;
+
+ELSE
+  _stState.State                := _eState + _eResult;
+
+  CASE _eState
+  OF
+    E_LIST_STATE.LIST_STATE_INIT:
+      _eResult := _eInit        := ListInit (TRUE);
+
+    E_LIST_STATE.LIST_STATE_GET_HEAD:
+      _eResult                  := ListGetHead(TRUE);
+
+    E_LIST_STATE.LIST_STATE_GET_TAIL:
+      _eResult                  := ListGetTail(TRUE);
+
+    E_LIST_STATE.LIST_STATE_ADD_HEAD:
+      _eResult                  := ListAddHead(TRUE);
+
+    E_LIST_STATE.LIST_STATE_ADD_TAIL:
+      _eResult                  := ListAddTail(TRUE);
+
+    E_LIST_STATE.LIST_STATE_DEL_HEAD:
+      _eResult                  := ListDelHead(TRUE);
+
+    E_LIST_STATE.LIST_STATE_DEL_TAIL:
+      _eResult                  := ListDelTail(TRUE);
+
+  ELSE
+    _eResult                    := E_PROGRESS.PROGRESS_INVALID;
+  END_CASE
+END_CASE
+
+_stState.Count                  := _ItfList.Count;
+_stState.Free                   := _ItfList.Free;
+_stState.Init                   := _eInit;
+
+]]></ST>
+    </Implementation>
+    <Folder Name="properties" Id="{2d42f011-7b1a-493a-901d-83e136598f78}" />
+    <Method Name="Check" Id="{67afc4fc-1b27-4b51-ab1e-44524e3c0f5b}">
+      <Declaration><![CDATA[METHOD Check : bool]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[
+IF NOT __ISVALIDREF(_stCtrl)
+THEN
+  _eCheck                     := E_LIST_CHECK.REFERENCE_CTRL_INVALID;
+  RETURN;
+END_IF
+
+IF NOT __ISVALIDREF(_stState)
+THEN
+  _eCheck                     := E_LIST_CHECK.REFERENCE_STATE_INVALID;
+  RETURN;
+END_IF
+
+IF NOT __ISVALIDREF(_stNodeDataInput)
+THEN
+  _eCheck                     := E_LIST_CHECK.REFERENCE_DATA_INPUT_INVALID;
+  RETURN;
+END_IF
+
+IF NOT __ISVALIDREF(_stNodeDataOutput)
+THEN
+  _eCheck                     := E_LIST_CHECK.REFERENCE_DATA_OUTPUT_INVALID;
+  RETURN;
+END_IF
+
+IF NOT (_ItfList <> 0)
+THEN
+  _eCheck                     := E_LIST_CHECK.LIST_ITF_INVALID;
+  RETURN;
+END_IF
+
+
+_eCheck                       := E_LIST_CHECK.CHECK_DONE;
+Check                         := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Cmd" Id="{5288eb5f-611b-4431-be9a-bbaa05f88421}">
+      <Declaration><![CDATA[METHOD Cmd    : E_LIST_STATE;
+VAR_INPUT
+  Command     : E_LIST_CTRL;
+END_VAR
+VAR_INST
+  _eRslt      : e_progress;
+  _eSt        : E_LIST_STATE;
+END_VAR]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT Check() THEN RETURN; END_IF
+
+CASE Command
+OF
+  E_LIST_CTRL.LIST_CTRL_NULL:  // clear all method calls
+    _eSt                      := E_LIST_STATE.LIST_STATE_NULL;
+    _eResult                  := E_PROGRESS.PROGRESS_INIT;
+    _eRslt                    := ListInit    (FALSE);
+    _eRslt                    := ListAddHead (FALSE);
+    _eRslt                    := ListAddTail (FALSE);
+    _eRslt                    := ListDelHead (FALSE);
+    _eRslt                    := ListDelTail (FALSE);
+    _eRslt                    := ListGetHead (FALSE);
+    _eRslt                    := ListGetTail (FALSE);
+
+  E_LIST_CTRL.LIST_CTRL_INIT:  // clear method for initialization
+    _eSt                      := E_LIST_STATE.LIST_STATE_INIT;
+    _eResult := _eInit        := ListInit (FALSE);
+
+ELSE
+  IF NOT (_eInit = E_PROGRESS.PROGRESS_DONE)
+  THEN
+    // no init, no further commands possible
+    _eSt                      := E_LIST_STATE.LIST_STATE_INVALID;
+    _eResult                  := E_PROGRESS.PROGRESS_INVALID;
+
+    _stMsg.eType              := E_MessageType.eMessageWarning;
+    _stMsg.eSubdevice         := e_Subdevice.Process_LinkedList_Com_Cmd;
+    _stMsg.iErrorNumber       := Command;
+    _stMsg.sText              := concat('_eInit: ', TO_STRING(_eInit));
+    _stMsg.sText              := concat(_stMsg.sText, ': ');
+    _stMsg.sText              := concat(_stMsg.sText, TO_STRING(_eSt));
+    f_MessageSet(_stMsg);
+
+  ELSE
+    CASE Command
+    OF
+      E_LIST_CTRL.LIST_CTRL_GET_HEAD:
+        _eSt                  := E_LIST_STATE.LIST_STATE_GET_HEAD;
+        _eResult              := ListGetHead(FALSE);
+
+      E_LIST_CTRL.LIST_CTRL_GET_TAIL:
+        _eSt                  := E_LIST_STATE.LIST_STATE_GET_TAIL;
+        _eResult              := ListGetTail(FALSE);
+
+      E_LIST_CTRL.LIST_CTRL_ADD_HEAD:
+        _eSt                  := E_LIST_STATE.LIST_STATE_ADD_HEAD;
+        _stNodeDataProcess    := _stNodeDataInput;
+        _eResult              := ListAddHead(FALSE);
+
+      E_LIST_CTRL.LIST_CTRL_ADD_TAIL:
+        _eSt                  := E_LIST_STATE.LIST_STATE_ADD_TAIL;
+        _stNodeDataProcess      := _stNodeDataInput;
+        _eResult              := ListAddTail(FALSE);
+
+      E_LIST_CTRL.LIST_CTRL_DEL_HEAD:
+        _eSt                  := E_LIST_STATE.LIST_STATE_DEL_HEAD;
+        _eResult              := ListDelHead(FALSE);
+
+      E_LIST_CTRL.LIST_CTRL_DEL_TAIL:
+        _eSt                  := E_LIST_STATE.LIST_STATE_DEL_TAIL;
+        _eResult              := ListDelTail(FALSE);
+
+    ELSE
+        _eSt                  := E_LIST_STATE.LIST_STATE_INVALID;
+        _eResult              := E_PROGRESS.PROGRESS_INVALID;
+
+        _stMsg.eType          := E_MessageType.eMessageError;
+        _stMsg.eSubdevice     := e_Subdevice.Process_LinkedList_Com_Cmd;
+        _stMsg.iErrorNumber   := Command;
+        _stMsg.sText          := concat('Command: ', TO_STRING(Command));
+        _stMsg.sText          := concat(_stMsg.sText, ': ');
+        _stMsg.sText          := concat(_stMsg.sText, TO_STRING(_eSt));
+        f_MessageSet(_stMsg);
+    END_CASE
+  END_IF
+END_CASE
+
+Cmd                           := _eSt;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Ctrl" Id="{11ffb895-bf94-43a9-a02b-2407316ab79c}" FolderPath="properties\">
+      <Declaration><![CDATA[PROPERTY Ctrl : REFERENCE TO ST_LIST_CTRL]]></Declaration>
+      <Set Name="Set" Id="{151d46aa-0967-4b62-a6fc-f53c7ae94741}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[_stCtrl ref= Ctrl;
+]]></ST>
+        </Implementation>
+      </Set>
+    </Property>
+    <Property Name="ItfList" Id="{b6033a43-387e-42dd-bd33-efd784128651}" FolderPath="properties\">
+      <Declaration><![CDATA[PROPERTY ItfList : I_Process_LinkedList]]></Declaration>
+      <Set Name="Set" Id="{e5fdd215-791b-41f4-bd55-75689d3d2834}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[_ItfList := ItfList;
+]]></ST>
+        </Implementation>
+      </Set>
+    </Property>
+    <Method Name="ListAddHead" Id="{2fbbeb89-34fc-46e7-a5e2-3c034465530f}">
+      <Declaration><![CDATA[METHOD ListAddHead  : e_progress
+VAR_INPUT
+  Execute           : BOOL;
+END_VAR
+VAR_INST
+  _ListResult       : ST_PROCESS_LIST_RESULT;
+  _nErrorId         : UDINT;
+  _eState           : E_PROGRESS;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[//-----------------------------------------------------------------------------
+IF NOT Execute 
+THEN 
+	_eState                       := E_PROGRESS.PROGRESS_INIT; 
+END_IF 
+//-----------------------------------------------------------------------------
+IF NOT Check() 
+THEN 
+	ListAddHead                   := E_PROGRESS.PROGRESS_ERROR; 
+	RETURN; 
+END_IF
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+CASE _eState
+OF
+  E_PROGRESS.PROGRESS_INIT:
+    IF Execute
+    THEN
+      _nErrorId                 := 0;
+      _eState                   := E_PROGRESS.PROGRESS_BUSY;
+    END_IF
+END_CASE
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+CASE _eState
+OF
+  E_PROGRESS.PROGRESS_BUSY:
+    IF (_ItfList.Free > 1)
+    THEN
+      _eState                   := E_PROGRESS.PROGRESS_PREPARE;
+      _ListResult               := _ItfList.AddHeadValue(_stNodeDataProcess.ProcessData);
+    ELSE
+      _eState                   := E_PROGRESS.PROGRESS_ERROR;
+    END_IF
+END_CASE
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+CASE _eState
+OF
+  E_PROGRESS.PROGRESS_PREPARE:
+
+    IF (_ListResult.wState <> 0)
+    THEN
+      _eState                   := E_PROGRESS.PROGRESS_ERROR;
+      _nErrorId                 := _ListResult.wState;
+
+      _stMsg.eType              := E_MessageType.eMessageError;
+      _stMsg.eSubdevice         := e_Subdevice.Process_LinkedList_Com_AddHead;
+      _stMsg.iErrorNumber       := _nErrorId;
+      _stMsg.sText              := '';
+      _stMsg.sText              := concat(_stMsg.sText, TO_STRING(_eState));
+      f_MessageSet(_stMsg);
+
+    ELSE
+      _eState                   := E_PROGRESS.PROGRESS_DONE;
+
+      IF (_MessageLevel > E_MessageType.eMessageError)
+      THEN
+        _stMsg.eType            := E_MessageType.eMessageInfo;
+        _stMsg.eSubdevice       := e_Subdevice.Process_LinkedList_Com_AddHead;
+        _stMsg.iErrorNumber     := 0;
+        _stMsg.sText            := '';
+        _stMsg.sText            := concat(_stMsg.sText, TO_STRING(_eState));
+        f_MessageSet(_stMsg);
+      END_IF
+    END_IF
+END_CASE
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+
+ListAddHead                     := _eState;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ListAddTail" Id="{9e97ad2f-f44a-4eae-98d0-ba1ee2688599}">
+      <Declaration><![CDATA[METHOD ListAddTail  : e_progress
+VAR_INPUT
+  Execute           : BOOL;
+END_VAR
+VAR_INST
+  _ListResult       : ST_PROCESS_LIST_RESULT;
+  _nErrorId         : UDINT;
+  _eState           : E_PROGRESS;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[//-----------------------------------------------------------------------------
+IF NOT Execute 
+THEN 
+	_eState                       := E_PROGRESS.PROGRESS_INIT; 
+END_IF 
+//-----------------------------------------------------------------------------
+IF NOT Check() 
+THEN 
+	ListAddTail                   := E_PROGRESS.PROGRESS_ERROR; 
+	RETURN; 
+END_IF
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+CASE _eState
+OF
+  E_PROGRESS.PROGRESS_INIT:
+    IF Execute
+    THEN
+      _nErrorId                 := 0;
+      _eState                   := E_PROGRESS.PROGRESS_BUSY;
+    END_IF
+END_CASE
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+CASE _eState
+OF
+  E_PROGRESS.PROGRESS_BUSY:
+    IF (_ItfList.Free > 1)
+    THEN
+      _eState                   := E_PROGRESS.PROGRESS_PREPARE;
+      _ListResult               := _ItfList.AddTailValue(_stNodeDataProcess.ProcessData);
+    ELSE
+      _eState                   := E_PROGRESS.PROGRESS_ERROR;
+    END_IF
+
+END_CASE
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+CASE _eState
+OF
+  E_PROGRESS.PROGRESS_PREPARE:
+
+    IF (_ListResult.wState <> 0)
+    THEN
+      _eState                   := E_PROGRESS.PROGRESS_ERROR;
+      _nErrorId                 := _ListResult.wState;
+
+      _stMsg.eType              := E_MessageType.eMessageError;
+      _stMsg.eSubdevice         := e_Subdevice.Process_LinkedList_Com_AddTail;
+      _stMsg.iErrorNumber       := _nErrorId;
+      _stMsg.sText              := '';
+      _stMsg.sText              := concat(_stMsg.sText, TO_STRING(_eState));
+      f_MessageSet(_stMsg);
+
+    ELSE
+      _eState                   := E_PROGRESS.PROGRESS_DONE;
+
+      IF (_MessageLevel > E_MessageType.eMessageError)
+      THEN
+        _stMsg.eType            := E_MessageType.eMessageInfo;
+        _stMsg.eSubdevice       := e_Subdevice.Process_LinkedList_Com_AddTail;
+        _stMsg.iErrorNumber     := 0;
+        _stMsg.sText            := '';
+        _stMsg.sText            := concat(_stMsg.sText, TO_STRING(_eState));
+        f_MessageSet(_stMsg);
+      END_IF
+    END_IF
+END_CASE
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+
+ListAddTail                     := _eState;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ListDelHead" Id="{43d12b5a-4ac1-46b9-ac6f-638991f0c7f5}">
+      <Declaration><![CDATA[METHOD ListDelHead  : e_progress
+VAR_INPUT
+  Execute           : BOOL;
+END_VAR
+VAR_INST
+  _ListResult       : ST_PROCESS_LIST_RESULT;
+  _nErrorId         : UDINT;
+  _eState           : E_PROGRESS;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[//-----------------------------------------------------------------------------
+IF NOT Execute 
+THEN 
+	_eState                       := E_PROGRESS.PROGRESS_INIT; 
+END_IF 
+//-----------------------------------------------------------------------------
+IF NOT Check() 
+THEN 
+	ListDelHead                   := E_PROGRESS.PROGRESS_ERROR; 
+	RETURN; 
+END_IF
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+CASE _eState
+OF
+  E_PROGRESS.PROGRESS_INIT:
+    IF Execute
+    THEN
+      _nErrorId                 := 0;
+      _eState                   := E_PROGRESS.PROGRESS_BUSY;
+    END_IF
+END_CASE
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+CASE _eState
+OF
+  E_PROGRESS.PROGRESS_BUSY:
+    _eState                     := E_PROGRESS.PROGRESS_PREPARE;
+    _ListResult                 := _ItfList.RemoveHeadValue();
+END_CASE
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+CASE _eState
+OF
+  E_PROGRESS.PROGRESS_PREPARE:
+
+    IF (_ListResult.wState <> 0)
+    THEN
+      _eState                   := E_PROGRESS.PROGRESS_ERROR;
+      _nErrorId                 := _ListResult.wState;
+
+      _stMsg.eType              := E_MessageType.eMessageError;
+      _stMsg.eSubdevice         := e_Subdevice.Process_LinkedList_Com_DelHead;
+      _stMsg.iErrorNumber       := _nErrorId;
+      _stMsg.sText              := '';
+      _stMsg.sText              := concat(_stMsg.sText, TO_STRING(_eState));
+      f_MessageSet(_stMsg);
+
+    ELSE
+      _eState                   := E_PROGRESS.PROGRESS_DONE;
+
+      IF (_MessageLevel > E_MessageType.eMessageError)
+      THEN
+        _stMsg.eType            := E_MessageType.eMessageInfo;
+        _stMsg.eSubdevice       := e_Subdevice.Process_LinkedList_Com_DelHead;
+        _stMsg.iErrorNumber     := 0;
+        _stMsg.sText            := '';
+        _stMsg.sText            := concat(_stMsg.sText, TO_STRING(_eState));
+        f_MessageSet(_stMsg);
+      END_IF
+    END_IF
+END_CASE
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+
+ListDelHead                     := _eState;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ListDelTail" Id="{92396d82-830d-44d4-a534-cd4b98b92501}">
+      <Declaration><![CDATA[METHOD ListDelTail  : e_progress
+VAR_INPUT
+  Execute           : BOOL;
+END_VAR
+VAR_INST
+  _ListResult       : ST_PROCESS_LIST_RESULT;
+  _nErrorId         : UDINT;
+  _eState           : E_PROGRESS;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[//-----------------------------------------------------------------------------
+IF NOT Execute 
+THEN 
+	_eState                       := E_PROGRESS.PROGRESS_INIT; 
+END_IF 
+//-----------------------------------------------------------------------------
+IF NOT Check() 
+THEN 
+	ListDelTail                   := E_PROGRESS.PROGRESS_ERROR; 
+	RETURN; 
+END_IF
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+CASE _eState
+OF
+  E_PROGRESS.PROGRESS_INIT:
+    IF Execute
+    THEN
+      _nErrorId                 := 0;
+      _eState                   := E_PROGRESS.PROGRESS_BUSY;
+    END_IF
+END_CASE
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+CASE _eState
+OF
+  E_PROGRESS.PROGRESS_BUSY:
+    _eState                     := E_PROGRESS.PROGRESS_PREPARE;
+    _ListResult                 := _ItfList.RemoveTailValue();
+END_CASE
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+CASE _eState
+OF
+  E_PROGRESS.PROGRESS_PREPARE:
+
+    IF (_ListResult.wState <> 0)
+    THEN
+      _eState                   := E_PROGRESS.PROGRESS_ERROR;
+      _nErrorId                 := _ListResult.wState;
+
+      _stMsg.eType              := E_MessageType.eMessageError;
+      _stMsg.eSubdevice         := e_Subdevice.Process_LinkedList_Com_DelTail;
+      _stMsg.iErrorNumber       := _nErrorId;
+      _stMsg.sText              := '';
+      _stMsg.sText              := concat(_stMsg.sText, TO_STRING(_eState));
+      f_MessageSet(_stMsg);
+
+    ELSE
+      _eState                   := E_PROGRESS.PROGRESS_DONE;
+
+      IF (_MessageLevel > E_MessageType.eMessageError)
+      THEN
+        _stMsg.eType            := E_MessageType.eMessageInfo;
+        _stMsg.eSubdevice       := e_Subdevice.Process_LinkedList_Com_DelTail;
+        _stMsg.iErrorNumber     := 0;
+        _stMsg.sText            := '';
+        _stMsg.sText            := concat(_stMsg.sText, TO_STRING(_eState));
+        f_MessageSet(_stMsg);
+      END_IF
+    END_IF
+END_CASE
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+
+ListDelTail                     := _eState;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ListGetHead" Id="{15045cad-9310-4aea-b311-6bdc438e552d}">
+      <Declaration><![CDATA[METHOD ListGetHead  : e_progress
+VAR_INPUT
+  Execute           : BOOL;
+END_VAR
+VAR_INST
+  _ListResult       : ST_PROCESS_LIST_RESULT;
+  _nErrorId         : UDINT;
+  _eState           : E_PROGRESS;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[//-----------------------------------------------------------------------------
+IF NOT Execute 
+THEN 
+	_eState                         := E_PROGRESS.PROGRESS_INIT; 
+END_IF 
+//-----------------------------------------------------------------------------
+IF NOT Check() 
+THEN 
+	ListGetHead                     := E_PROGRESS.PROGRESS_ERROR; 
+	RETURN; 
+END_IF
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+CASE _eState
+OF
+  E_PROGRESS.PROGRESS_INIT:
+    IF Execute
+    THEN
+      _nErrorId                   := 0;
+      _eState                     := E_PROGRESS.PROGRESS_BUSY;
+    END_IF
+END_CASE
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+CASE _eState
+OF
+  E_PROGRESS.PROGRESS_BUSY:
+    _eState                       := E_PROGRESS.PROGRESS_PREPARE;
+    _ListResult                   := _ItfList.GetHead();
+END_CASE
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+CASE _eState
+OF
+  E_PROGRESS.PROGRESS_PREPARE:
+
+    IF (_ListResult.wState <> 0)
+    THEN
+      _eState                     := E_PROGRESS.PROGRESS_ERROR;
+      _nErrorId                   := _ListResult.wState;
+
+      _stMsg.eType                := E_MessageType.eMessageError;
+      _stMsg.eSubdevice           := e_Subdevice.Process_LinkedList_Com_GetHead;
+      _stMsg.iErrorNumber         := _nErrorId;
+      _stMsg.sText                := '';
+      _stMsg.sText                := concat(_stMsg.sText, TO_STRING(_eState));
+      f_MessageSet(_stMsg);
+
+    ELSE
+      _stNodeDataProcess.ProcessData:= _ListResult.stData;
+      _stNodeDataOutput             := _stNodeDataProcess;
+
+      _eState                     := E_PROGRESS.PROGRESS_DONE;
+
+      IF (_MessageLevel > E_MessageType.eMessageError)
+      THEN
+        _stMsg.eType              := E_MessageType.eMessageInfo;
+        _stMsg.eSubdevice         := e_Subdevice.Process_LinkedList_Com_GetHead;
+        _stMsg.iErrorNumber       := 0;
+        _stMsg.sText              := '';
+        _stMsg.sText              := concat(_stMsg.sText, TO_STRING(_eState));
+        f_MessageSet(_stMsg);
+      END_IF
+    END_IF
+END_CASE
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+
+ListGetHead                       := _eState;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ListGetTail" Id="{369d32a5-6350-4cb3-80fc-0c76f5b874d8}">
+      <Declaration><![CDATA[METHOD ListGetTail  : e_progress
+VAR_INPUT
+  Execute           : BOOL;
+END_VAR
+VAR_INST
+  _ListResult       : ST_PROCESS_LIST_RESULT;
+  _nErrorId         : UDINT;
+  _eState           : E_PROGRESS;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[//-----------------------------------------------------------------------------
+IF NOT Execute 
+THEN 
+	_eState                         := E_PROGRESS.PROGRESS_INIT; 
+END_IF 
+//-----------------------------------------------------------------------------
+IF NOT Check() 
+THEN 
+	ListGetTail                     := E_PROGRESS.PROGRESS_ERROR; 
+	RETURN; 
+END_IF
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+CASE _eState
+OF
+  E_PROGRESS.PROGRESS_INIT:
+    IF Execute
+    THEN
+      _nErrorId                   := 0;
+      _eState                     := E_PROGRESS.PROGRESS_BUSY;
+    END_IF
+END_CASE
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+CASE _eState
+OF
+  E_PROGRESS.PROGRESS_BUSY:
+    _eState                       := E_PROGRESS.PROGRESS_PREPARE;
+    _ListResult                   := _ItfList.GetTail();
+END_CASE
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+CASE _eState
+OF
+  E_PROGRESS.PROGRESS_PREPARE:
+
+    IF (_ListResult.wState <> 0)
+    THEN
+      _eState                     := E_PROGRESS.PROGRESS_ERROR;
+      _nErrorId                   := _ListResult.wState;
+
+      _stMsg.eType                := E_MessageType.eMessageError;
+      _stMsg.eSubdevice           := e_Subdevice.Process_LinkedList_Com_GetTail;
+      _stMsg.iErrorNumber         := _nErrorId;
+      _stMsg.sText                := '';
+      _stMsg.sText                := concat(_stMsg.sText, TO_STRING(_eState));
+      f_MessageSet(_stMsg);
+
+    ELSE
+      _stNodeDataProcess.ProcessData:= _ListResult.stData;
+      _stNodeDataOutput             := _stNodeDataProcess;
+
+      _eState                     := E_PROGRESS.PROGRESS_DONE;
+
+      IF (_MessageLevel > E_MessageType.eMessageError)
+      THEN
+        _stMsg.eType              := E_MessageType.eMessageInfo;
+        _stMsg.eSubdevice         := e_Subdevice.Process_LinkedList_Com_GetTail;
+        _stMsg.iErrorNumber       := 0;
+        _stMsg.sText              := '';
+        _stMsg.sText              := concat(_stMsg.sText, TO_STRING(_eState));
+        f_MessageSet(_stMsg);
+      END_IF
+    END_IF
+END_CASE
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+
+ListGetTail                       := _eState;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ListInit" Id="{71b84c6b-89c4-400c-9a37-cdb077fb1418}">
+      <Declaration><![CDATA[METHOD ListInit  : e_progress
+VAR_INPUT
+  Execute           : BOOL;
+END_VAR
+VAR_INST
+  _ListResult       : BOOL;
+
+  _nErrorId         : UDINT;
+  _eState           : E_PROGRESS;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[//-----------------------------------------------------------------------------
+IF NOT Execute 
+THEN 
+	_eState                       := E_PROGRESS.PROGRESS_INIT; 
+END_IF 
+//-----------------------------------------------------------------------------
+IF NOT Check() 
+THEN 
+	ListInit                      := E_PROGRESS.PROGRESS_ERROR; 
+	RETURN; 
+END_IF
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+CASE _eState
+OF
+  E_PROGRESS.PROGRESS_INIT:
+    IF Execute
+    THEN
+      _nErrorId                 := 0;
+      _eState                   := E_PROGRESS.PROGRESS_BUSY;
+    END_IF
+END_CASE
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+CASE _eState
+OF
+  E_PROGRESS.PROGRESS_BUSY:
+    _eState                     := E_PROGRESS.PROGRESS_PREPARE;
+    _ListResult                 := _ItfList.InitList();
+END_CASE
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+CASE _eState
+OF
+  E_PROGRESS.PROGRESS_PREPARE:
+
+    IF NOT (_ListResult)
+    THEN
+      _eState                   := E_PROGRESS.PROGRESS_ERROR;
+      _nErrorId                 := 666;
+
+      _stMsg.eType              := E_MessageType.eMessageError;
+      _stMsg.eSubdevice         := e_Subdevice.Process_LinkedList_Com_Init;
+      _stMsg.iErrorNumber       := _nErrorId;
+      _stMsg.sText              := '';
+      _stMsg.sText              := concat(_stMsg.sText, TO_STRING(_eState));
+      f_MessageSet(_stMsg);
+
+    ELSE
+      _eState                   := E_PROGRESS.PROGRESS_DONE;
+
+      IF (_MessageLevel > E_MessageType.eMessageError)
+      THEN
+        _stMsg.eType            := E_MessageType.eMessageInfo;
+        _stMsg.eSubdevice       := e_Subdevice.Process_LinkedList_Com_Init;
+        _stMsg.iErrorNumber     := 0;
+        _stMsg.sText            := '';
+        _stMsg.sText            := concat(_stMsg.sText, TO_STRING(_eState));
+        f_MessageSet(_stMsg);
+      END_IF
+    END_IF
+END_CASE
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+
+ListInit                        := _eState;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="MessageLevel" Id="{1de2eb8f-f6d3-4083-b4ad-20e167a8c38b}" FolderPath="properties\">
+      <Declaration><![CDATA[PROPERTY MessageLevel : e_MessageType]]></Declaration>
+      <Get Name="Get" Id="{9ae37d7d-8236-4440-a422-ae334aa6b079}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[MessageLevel := _MessageLevel;
+]]></ST>
+        </Implementation>
+      </Get>
+      <Set Name="Set" Id="{ea3619ee-157a-41a8-b5af-9cd9c475a58c}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[_MessageLevel := MessageLevel;
+]]></ST>
+        </Implementation>
+      </Set>
+    </Property>
+    <Property Name="NodeDataInput" Id="{afad6e7f-9c11-4857-b332-47d426024209}" FolderPath="properties\">
+      <Declaration><![CDATA[PROPERTY NodeDataInput : reference to st_list_node_data]]></Declaration>
+      <Set Name="Set" Id="{0c7cd7f9-5c9f-4838-a23f-73d7ccf44155}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[_stNodeDataInput REF= NodeDataInput;
+]]></ST>
+        </Implementation>
+      </Set>
+    </Property>
+    <Property Name="NodeDataOutput" Id="{f08f83b1-d3b8-4a2c-bd08-d417b8c58041}" FolderPath="properties\">
+      <Declaration><![CDATA[PROPERTY NodeDataOutput : reference to st_list_node_data]]></Declaration>
+      <Set Name="Set" Id="{79185674-e2c1-4e0d-bef1-21d2e822e2cd}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[_stNodeDataOutput REF= NodeDataOutput;
+]]></ST>
+        </Implementation>
+      </Set>
+    </Property>
+    <Property Name="State" Id="{575c850d-3279-4120-9bb0-f89e82ebacab}" FolderPath="properties\">
+      <Declaration><![CDATA[PROPERTY State : REFERENCE TO ST_LIST_STATE]]></Declaration>
+      <Set Name="Set" Id="{8e7b42c9-87a8-463a-8ed9-65a31a958074}">
+        <Declaration><![CDATA[
+VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[_stState ref= State;]]></ST>
+        </Implementation>
+      </Set>
+    </Property>
+    <LineIds Name="fb_Process_LinkedListCtrl">
+      <LineId Id="1" Count="77" />
+    </LineIds>
+    <LineIds Name="fb_Process_LinkedListCtrl.Check">
+      <LineId Id="1" Count="34" />
+    </LineIds>
+    <LineIds Name="fb_Process_LinkedListCtrl.Cmd">
+      <LineId Id="1" Count="79" />
+    </LineIds>
+    <LineIds Name="fb_Process_LinkedListCtrl.Ctrl.Set">
+      <LineId Id="1" Count="1" />
+    </LineIds>
+    <LineIds Name="fb_Process_LinkedListCtrl.ItfList.Set">
+      <LineId Id="1" Count="1" />
+    </LineIds>
+    <LineIds Name="fb_Process_LinkedListCtrl.ListAddHead">
+      <LineId Id="1" Count="71" />
+    </LineIds>
+    <LineIds Name="fb_Process_LinkedListCtrl.ListAddTail">
+      <LineId Id="1" Count="72" />
+    </LineIds>
+    <LineIds Name="fb_Process_LinkedListCtrl.ListDelHead">
+      <LineId Id="1" Count="66" />
+    </LineIds>
+    <LineIds Name="fb_Process_LinkedListCtrl.ListDelTail">
+      <LineId Id="1" Count="66" />
+    </LineIds>
+    <LineIds Name="fb_Process_LinkedListCtrl.ListGetHead">
+      <LineId Id="1" Count="69" />
+    </LineIds>
+    <LineIds Name="fb_Process_LinkedListCtrl.ListGetTail">
+      <LineId Id="1" Count="69" />
+    </LineIds>
+    <LineIds Name="fb_Process_LinkedListCtrl.ListInit">
+      <LineId Id="1" Count="66" />
+    </LineIds>
+    <LineIds Name="fb_Process_LinkedListCtrl.MessageLevel.Get">
+      <LineId Id="1" Count="1" />
+    </LineIds>
+    <LineIds Name="fb_Process_LinkedListCtrl.MessageLevel.Set">
+      <LineId Id="1" Count="1" />
+    </LineIds>
+    <LineIds Name="fb_Process_LinkedListCtrl.NodeDataInput.Set">
+      <LineId Id="1" Count="1" />
+    </LineIds>
+    <LineIds Name="fb_Process_LinkedListCtrl.NodeDataOutput.Set">
+      <LineId Id="1" Count="1" />
+    </LineIds>
+    <LineIds Name="fb_Process_LinkedListCtrl.State.Set">
+      <LineId Id="1" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>
