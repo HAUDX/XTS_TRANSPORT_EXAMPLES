@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1">
-  <POU Name="StationP1876_M10" Id="{23014357-a522-4da7-8c82-ddc9196cf95a}" SpecialFunc="None">
-    <Declaration><![CDATA[FUNCTION StationP1876_M10 : bool
+  <POU Name="StationParameterSet" Id="{23014357-a522-4da7-8c82-ddc9196cf95a}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION StationParameterSet : bool
 VAR
   nStationParameter           : UINT;
 END_VAR
@@ -380,8 +380,9 @@ GVL_XTS.StationParameter[nStationParameter].rReleaseDistance    :=     -5.0; // 
 StationP1876_M10    := TRUE;
 ]]></ST>
     </Implementation>
-    <LineIds Name="StationP1876_M10">
-      <LineId Id="1" Count="371" />
+    <LineIds Name="StationParameterSet">
+      <LineId Id="373" Count="0" />
+      <LineId Id="2" Count="370" />
     </LineIds>
   </POU>
 </TcPlcObject>

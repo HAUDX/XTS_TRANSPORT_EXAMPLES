@@ -218,6 +218,7 @@ OF
     // second write the ticket for the Process
     _stProcessData.ProcessId             := _nProcessConnect;
     _stProcessData.TargetId              := _nProcessConnectTarget;
+    _stProcessData.NestMask              := 0;
     // third send the ticket to the Process
     _WriteResult                          := _ItfTicketList.AddTailValue(_stProcessData);
     //-----------------------------------------------------------------------------
@@ -681,7 +682,9 @@ END_IF
       <LineId Id="158" Count="19" />
       <LineId Id="88" Count="5" />
       <LineId Id="179" Count="0" />
-      <LineId Id="94" Count="28" />
+      <LineId Id="94" Count="7" />
+      <LineId Id="180" Count="0" />
+      <LineId Id="102" Count="20" />
     </LineIds>
     <LineIds Name="fb_DisposableHeros.BitGet">
       <LineId Id="1" Count="5" />

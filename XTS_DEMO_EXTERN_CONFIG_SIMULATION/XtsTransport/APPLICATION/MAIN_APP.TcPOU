@@ -86,7 +86,7 @@ OF
       GVL_XTS.StationStart.rAccDec            := rDefaultAccDec;
       GVL_XTS.StationStart.rJerk              := rDefaultJerk;
 
-      StationP1876_M10();
+      StationParameterSet();
 
       eInit                                   := E_PROGRESS.PROGRESS_WORKING;
     ELSE
@@ -204,7 +204,7 @@ VISU_POOL();
 ]]></ST>
     </Implementation>
     <LineIds Name="MAIN_APP">
-      <LineId Id="858" Count="155" />
+      <LineId Id="1014" Count="155" />
       <LineId Id="506" Count="0" />
     </LineIds>
   </POU>
