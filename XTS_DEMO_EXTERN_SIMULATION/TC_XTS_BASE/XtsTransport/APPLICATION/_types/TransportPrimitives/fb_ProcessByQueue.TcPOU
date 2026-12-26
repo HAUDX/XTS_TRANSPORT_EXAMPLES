@@ -1,0 +1,768 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.20">
+  <POU Name="fb_ProcessByQueue" Id="{4530a245-3ec8-4a96-a9b9-b8e5a5ff25c8}" SpecialFunc="None">
+    <Declaration><![CDATA[//---------------------------------------------------------------------------------------------------------------
+//
+//  HAUD 2026.12.18
+//
+//
+//  fb_ProcessByQueue
+//  - uses 1 XtsStation via _ItfProcessCollector (StationCount = 1)
+//  - checks its station queue after being enabled, then runs a stationary process or bypass
+//    - why only 1 to 1?
+//      --> intended to work a single station without the need for a ticket
+//      --> single station, static ProcessTarget (latched on ENABLE) and optional static TargetNestMask
+//
+//  - the sequence:
+//      enable    [enables and detects mover in station queue],
+//      - proceed [allows infeed into station/nest and waits for mover to arrive],
+//      - work    [completes current stop; loops back to proceed if more nests remain],
+//      finish    [sends mover out and disables;
+//                 if sent in ENABLED  --> bypasses station without stopping,
+//                 if sent in WORKING  --> forces outfeed and ignores remaining nests]
+//      disable   [backs out to DISABLED from DETECTION or ENABLED / PROGRESS_OCCUPIED]
+//
+//  - inherits fb_Instance, which provides a design pattern to build specific processes in a structured way
+//  - constructed with fb_Instance main state (_eStateInstance) and substate (_eStateProgress)
+//    to prevent race conditions with small, clearly separated steps
+//
+//---------------------------------------------------------------------------------------------------------------//
+// This SOFTWARE is provided as an Example by THE PROVIDER "as is" and "with all faults." THE PROVIDER makes no  //
+// representations or warranties of any kind concerning the safety, suitability, lack of viruses, inaccuracies,  //
+// typographical errors, or other harmful components of this SOFTWARE. There are inherent dangers in the use of  //
+// any software, and you are solely responsible for determining whether this SOFTWARE is compatible with your    //
+// equipment and other software installed on your equipment. You are also solely responsible for the protection  //
+// of your equipment and backup of your data, and THE PROVIDER will not be liable for any damages you may suffer //
+// in connection with using, modifying, or distributing this SOFTWARE.                                           //
+//---------------------------------------------------------------------------------------------------------------//
+FUNCTION_BLOCK fb_ProcessByQueue EXTENDS fb_Instance
+VAR
+  _nProcessTarget               : E_INSTANCE;     // to whom am I connected
+  // target XTS station
+  _nTargetStation               : UINT;           // where does the target process has its station?
+
+  _nTargetIndex                 : ARRAY[1..SIZEOF(T_PROCESS)*8] OF USINT; // helper var to copy to my process (_ItfProcessCollector[_nProcess].TargetIndex)
+  _StationState                 : ST_STATION_STATE;                       // only one XtsStation to work
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="Clear" Id="{af61dae4-443a-4931-9512-e5caf6ad218d}">
+      <Declaration><![CDATA[METHOD Clear : BOOL
+VAR_INPUT
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[memset(ADR(_nTargetIndex), 0, SIZEOF(_nTargetIndex));
+
+//_eStateInstance                         := E_INSTANCE_STATE.DISABLED;
+_eStateProgress                 := E_PROGRESS.PROGRESS_INIT;
+
+Clear                           := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Cycle" Id="{d5c32b3e-0924-4678-a7f5-c33eaa1ea7db}">
+      <Declaration><![CDATA[METHOD Cycle : E_PROGRESS
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+// check pointer and interface
+// connect Ctrl/State to _ItfProcessCollector
+// set message device identification
+//-----------------------------------------------------------------------------
+IF NOT Check() THEN 
+  Cycle                                       := E_PROGRESS.PROGRESS_ERROR;
+  RETURN; 
+END_IF
+//-----------------------------------------------------------------------------
+// check init command (hard reset)
+//-----------------------------------------------------------------------------
+_eCmd                                         := _stInstanceCtrl[_nProcess].Cmd;
+IF (_eCmd <> _eCmdOld)
+THEN
+  CASE _eCmd
+  OF
+    E_INSTANCE_CMD.INIT:
+      // clear init info
+      _eInit                                  := _ItfProcessCollector[_nProcess].Init(FALSE);
+  
+      IF _ItfProcessList[_nProcess].InitList()  // clear linked list
+      THEN
+        Clear();
+        _eStateInstance                       := E_INSTANCE_STATE.INIT;
+        _eStateProgress                       := E_PROGRESS.PROGRESS_INIT;
+      END_IF
+
+    E_INSTANCE_CMD.CLEAR:
+        _eStateInstance                       := E_INSTANCE_STATE.DISABLED;
+        _eStateProgress                       := E_PROGRESS.PROGRESS_INIT;
+  END_CASE
+  CmdLog();
+  _eCmdOld                                    := _eCmd;
+END_IF
+//-----------------------------------------------------------------------------
+// cyclic information of station
+//-----------------------------------------------------------------------------
+_StationState                                 := _ItfProcessCollector[_nProcess].GetStationState  (_ItfProcessCollector[_nProcess].StationFirst);
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+// state machine to work/send a mover as soon as added to the station's queue
+//-----------------------------------------------------------------------------
+CASE _eStateInstance // main state machine
+OF
+  E_INSTANCE_STATE.NULL:                      // first cycle init
+    IF _ItfProcessList[_nProcess].InitList()
+    THEN
+      _eInit                                  := _ItfProcessCollector[_nProcess].Init(FALSE);
+      _eStateProgress                         := E_PROGRESS.PROGRESS_INIT;
+      _eStateInstance                         := E_INSTANCE_STATE.INIT;
+    END_IF
+
+
+  E_INSTANCE_STATE.INIT:                      // plausibility checks and _ItfProcessCollector Init
+    //-------------------------------------------------------------------------
+    CASE _eStateProgress
+    OF
+    //-------------------------------------------------------------------------
+      E_PROGRESS.PROGRESS_ERROR:
+        IF (_nProcessTarget > 0) AND
+           (_nProcessTarget < E_INSTANCE.INSTANCE_MAX)
+        THEN
+          IF (_ItfProcessCollector[_nProcess].StationCount = 1)
+          THEN
+            _eStateProgress                   := E_PROGRESS.PROGRESS_INIT;
+          END_IF
+        END_IF
+
+    // E_INSTANCE_STATE.INIT:
+    //-------------------------------------------------------------------------
+      E_PROGRESS.PROGRESS_INIT:
+        IF (_stCollectorState.Check = E_PROCESS_CHECK.CHECK_DONE)
+        THEN
+          _eStateProgress                     := E_PROGRESS.PROGRESS_BUSY;
+        END_IF
+
+    // E_INSTANCE_STATE.INIT:
+    //-------------------------------------------------------------------------
+      E_PROGRESS.PROGRESS_BUSY:
+        IF NOT (_nProcessTarget > 0) OR
+           NOT (_nProcessTarget < E_INSTANCE.INSTANCE_MAX)
+        THEN
+          // an invalid target you must have not
+          _eStateProgress                     := E_PROGRESS.PROGRESS_ERROR;
+        ELSE
+          IF NOT (_ItfProcessCollector[_nProcess].StationCount = 1)
+          THEN
+            // a single station you must have
+            _eStateProgress                   := E_PROGRESS.PROGRESS_ERROR;
+
+            _stMsg.eType                      := E_MessageType.eMessageError;
+            _stMsg.eSubdevice                 := e_Subdevice.Instance_ProcessByQueue;
+            _stMsg.iErrorNumber               := _ItfProcessCollector[_nProcess].StationCount;
+            _stMsg.sText                      := concat(TO_STRING(_eStateInstance), ': StationCount: ');
+            _stMsg.sText                      := concat(_stMsg.sText, TO_STRING(_eStateProgress));
+            f_MessageSet(_stMsg);
+
+          ELSE
+            _eStateProgress                   := E_PROGRESS.PROGRESS_PREPARE;
+            _nTargetStation                   := _ItfProcessCollector[_nProcessTarget].StationLast;
+          END_IF
+        END_IF
+
+    // E_INSTANCE_STATE.INIT:
+    //-------------------------------------------------------------------------
+      E_PROGRESS.PROGRESS_PREPARE:
+        // wait for my process collector check (_State.Check) to be done
+        IF (_stCollectorState.Check = E_PROCESS_CHECK.CHECK_DONE)
+        THEN
+          _eInit                              := _ItfProcessCollector[_nProcess].Init(TRUE);
+  
+          IF (_eInit = E_PROGRESS.PROGRESS_DONE)
+          THEN
+            _ItfProcessCollector[_nProcess].Init(FALSE);
+
+            // initialization of Infeed: _ItfProcessCollector with XtsStation
+            _stCollectorCtrl.Cmd              := E_PROCESS_CTRL.PROCESS_DISABLE;  // first, switch off _ItfProcessCollector and XtsStation
+            _eStateProgress                   := E_PROGRESS.PROGRESS_INIT;        // clear sub state
+            _eStateInstance                   := E_INSTANCE_STATE.DISABLED;       // switch to disabled as default after startup
+          END_IF
+        END_IF
+    END_CASE
+END_CASE
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+// DISABLED:
+//  - wait for enable from the outside
+//-----------------------------------------------------------------------------
+CASE _eStateInstance
+OF
+  E_INSTANCE_STATE.DISABLED:
+    //-------------------------------------------------------------------------
+    CASE _eStateProgress
+    OF
+      E_PROGRESS.PROGRESS_INIT:
+        IF NOT (_nProcessTarget > 0) OR
+           NOT (_nProcessTarget < E_INSTANCE.INSTANCE_MAX)
+        THEN
+          // an invalid target you must have not
+          _eStateInstance                     := E_INSTANCE_STATE.INIT;   // this must be correct, go back to init
+          _eStateProgress                     := E_PROGRESS.PROGRESS_ERROR;
+
+          _stMsg.eType                        := E_MessageType.eMessageError;
+          _stMsg.eSubdevice                   := e_Subdevice.Instance_ProcessByQueue;
+          _stMsg.iErrorNumber                 := _nProcessTarget;
+          _stMsg.sText                        := concat(TO_STRING(_eStateInstance), ': ProcessTarget: ');
+          _stMsg.sText                        := concat(_stMsg.sText, TO_STRING(_eStateProgress));
+          f_MessageSet(_stMsg);
+
+        ELSE
+          _stCollectorCtrl.Cmd                := E_PROCESS_CTRL.PROCESS_DISABLE;  // first, switch off _ItfProcessCollector and XtsStation
+          _eStateProgress                     := E_PROGRESS.PROGRESS_BUSY;
+          _stCollectorCtrl.ActivateStation    := 0;
+        END_IF
+
+        
+    // E_INSTANCE_STATE.DISABLED:
+    //-------------------------------------------------------------------------
+      E_PROGRESS.PROGRESS_BUSY:
+        //----------------------------------
+        //  wait for command from higher up
+        //----------------------------------
+        CASE _eCmd
+        OF
+          E_INSTANCE_CMD.ENABLE:              // higher up decided to enable
+            IF NOT (_nProcessTarget > 0) OR
+               NOT (_nProcessTarget < E_INSTANCE.INSTANCE_MAX)
+            THEN
+              _eStateProgress                 := E_PROGRESS.PROGRESS_INIT; // back to init and set error
+            ELSE
+              _eStateInstance                 := E_INSTANCE_STATE.DETECTION;
+              _eStateProgress                 := E_PROGRESS.PROGRESS_BUSY;
+              _nTargetStation                 := _ItfProcessCollector[_nProcessTarget].StationLast;
+            END_IF
+  
+            IF (_MessageLevel > E_MessageType.eMessageInfo)
+            THEN
+              _stMsg.eType                    := E_MessageType.eMessageVerbose;
+              _stMsg.eSubdevice               := e_Subdevice.Instance_ProcessByQueue;
+              _stMsg.iErrorNumber             := 0;
+              _stMsg.sText                    := concat(TO_STRING(_eStateInstance), ': ');
+              _stMsg.sText                    := concat(_stMsg.sText, TO_STRING(_eStateProgress));
+              f_MessageSet(_stMsg);
+            END_IF
+        END_CASE
+    END_CASE
+END_CASE
+//-----------------------------------------------------------------------------
+// DETECTION: 
+//  - check station queue
+//  - switch on collector when mover is detected
+//-----------------------------------------------------------------------------
+CASE _eStateInstance
+OF
+  E_INSTANCE_STATE.DETECTION:
+    //-------------------------------------------------------------------------
+    CASE _eStateProgress
+    OF
+      E_PROGRESS.PROGRESS_BUSY:
+        IF (_eCmd = E_INSTANCE_CMD.DISABLE)
+        THEN
+          _eStateInstance                     := E_INSTANCE_STATE.DISABLED;
+          _eStateProgress                     := E_PROGRESS.PROGRESS_INIT;
+
+
+
+        ELSIF (_StationState.nQueue > 0)
+        THEN
+          // as this instance is an automated sender to route movers, checking the queue is enough
+          _eStateProgress                     := E_PROGRESS.PROGRESS_CHECK;
+
+          IF (_MessageLevel > E_MessageType.eMessageError)
+          THEN
+            _stMsg.eType                      := E_MessageType.eMessageInfo;
+            _stMsg.eSubdevice                 := e_Subdevice.Process_StationQueue_Check;
+            _stMsg.iErrorNumber               := 0;
+            _stMsg.sText                      := concat(TO_STRING(_eStateInstance), ': ');
+            _stMsg.sText                      := concat(_stMsg.sText, '_StationState.nQueue: ');
+            _stMsg.sText                      := concat(_stMsg.sText, TO_STRING(_StationState.nQueue));
+            f_MessageSet(_stMsg);
+          END_IF
+
+          IF (_MessageLevel = E_MessageType.eMessageBatch)
+          THEN
+            _stMsg.eType                      := E_MessageType.eMessageBatch;
+            _stMsg.eSubdevice                 := e_Subdevice.Instance_ProcessByQueue;
+            _stMsg.iErrorNumber               := _StationState.nMoverId;
+            _stMsg.sText                      := concat(TO_STRING(_eStateProgress), ': ');
+            _stMsg.sText                      := concat(_stMsg.sText, TO_STRING(e_message_batch.MSG_BATCH_JOB_STARTED));
+            f_MessageSet(_stMsg);
+          END_IF
+        END_IF
+    END_CASE
+    // E_INSTANCE_STATE.DETECTION
+    //-------------------------------------------------------------------------
+    CASE _eStateProgress
+    OF
+      E_PROGRESS.PROGRESS_CHECK:
+        // check state of CollectorInterface
+        CASE _stCollectorState.State
+        OF
+          E_PROCESS_STATE.PROCESS_DISABLE:
+
+          CASE _stCollectorState.Result
+          OF
+            // busy from _State.Result means, waiting for input
+            E_PROGRESS.PROGRESS_BUSY:
+              // now the preparation for the target process may begin
+              _stCollectorCtrl.Cmd            := E_PROCESS_CTRL.PROCESS_ENABLE;
+              // I am a single process (1 to 1), there is only one XtsStation to work
+              _stCollectorCtrl.ActivateStation:= 1;
+
+              _eStateInstance                 := E_INSTANCE_STATE.ENABLED;      // go check if my process is switched on
+              _eStateProgress                 := E_PROGRESS.PROGRESS_INIT;      // reset substate
+
+              IF (_MessageLevel > E_MessageType.eMessageInfo)
+              THEN
+                _stMsg.eType                  := E_MessageType.eMessageVerbose;
+                _stMsg.eSubdevice             := e_Subdevice.Instance_ProcessByQueue;
+                _stMsg.iErrorNumber           := 0;
+                _stMsg.sText                  := concat(TO_STRING(_eStateInstance), ': ');
+                _stMsg.sText                  := concat(_stMsg.sText, TO_STRING(_eStateProgress));
+                f_MessageSet(_stMsg);
+              END_IF
+          END_CASE
+        END_CASE
+    END_CASE
+END_CASE
+//-----------------------------------------------------------------------------
+// ENABLED
+//  - switch to infeed
+//  - check if infeed is active
+//  - allow mover to enter
+//  - check if mover arrived at PosStop[1]
+//-----------------------------------------------------------------------------
+CASE _eStateInstance
+OF
+  E_INSTANCE_STATE.ENABLED:
+    //-------------------------------------------------------------------------
+    CASE _eStateProgress
+    OF
+      E_PROGRESS.PROGRESS_INIT:
+        CASE _stCollectorState.State
+        OF
+          E_PROCESS_STATE.PROCESS_ENABLE:
+          CASE _stCollectorState.Result
+          OF
+            E_PROGRESS.PROGRESS_BUSY:
+              _eStateProgress                 := E_PROGRESS.PROGRESS_BUSY; // go check how the infeed into my process is doing
+          END_CASE
+        END_CASE
+    END_CASE
+    // E_INSTANCE_STATE.ENABLED:
+    //-------------------------------------------------------------------------
+    CASE _eStateProgress
+    OF
+      E_PROGRESS.PROGRESS_BUSY:
+        // now my process and all XtsStations within are switched on
+        // check infeed into my process
+        _stCollectorCtrl.Cmd                  := E_PROCESS_CTRL.PROCESS_STATIONS_INFEED; // tells my process to go check the infeed
+        _eStateProgress                       := E_PROGRESS.PROGRESS_PREPARE;            // go check where the mover is
+
+        IF (_MessageLevel > E_MessageType.eMessageInfo)
+        THEN
+          _stMsg.eType                        := E_MessageType.eMessageVerbose;
+          _stMsg.eSubdevice                   := e_Subdevice.Instance_ProcessByQueue;
+          _stMsg.iErrorNumber                 := _stCollectorCtrl.ActivateStation;
+          _stMsg.sText                        := concat(TO_STRING(_eStateInstance), ': ');
+          _stMsg.sText                        := concat(_stMsg.sText, TO_STRING(_eStateProgress));
+          f_MessageSet(_stMsg);
+        END_IF
+    END_CASE
+    // E_INSTANCE_STATE.ENABLED:
+    //-------------------------------------------------------------------------
+    CASE _eStateProgress
+    OF
+      E_PROGRESS.PROGRESS_PREPARE:
+        CASE _stCollectorState.State
+        OF
+          E_PROCESS_STATE.PROCESS_STATIONS_INFEED,
+          E_PROCESS_STATE.PROCESS_STATIONS_NEST:
+          CASE _stCollectorState.Result
+          OF
+            E_PROGRESS.PROGRESS_BUSY:
+              // now we know who wants to enter
+              _StationState                   := _ItfProcessCollector[_nProcess].GetStationState(_ItfProcessCollector[_nProcess].StationFirst);
+              // check if the mover is in range
+              IF (_rCheckPositionEnd > _rCheckPositionStart)
+              THEN
+                IF (_StationState.rMoverModPos > _rCheckPositionStart) AND
+                   (_StationState.rMoverModPos < _rCheckPositionEnd)
+                THEN
+                  _eStateProgress             := E_PROGRESS.PROGRESS_OCCUPIED;
+
+                  IF (_MessageLevel > E_MessageType.eMessageInfo)
+                  THEN
+                    _stMsg.eType              := E_MessageType.eMessageVerbose;
+                    _stMsg.eSubdevice         := e_Subdevice.Instance_ProcessByQueue;
+                    _stMsg.iErrorNumber       := TO_DINT(_StationState.rMoverModPos);
+                    _stMsg.sText              := concat(TO_STRING(_eStateInstance), ': MoverModPos: ');
+                    _stMsg.sText              := concat(_stMsg.sText, TO_STRING(_eStateProgress));
+                    f_MessageSet(_stMsg);
+                  END_IF
+                END_IF
+              ELSE
+                IF (_StationState.rMoverModPos > _rCheckPositionStart) OR
+                   (_StationState.rMoverModPos < _rCheckPositionEnd)
+                THEN
+                  _eStateProgress             := E_PROGRESS.PROGRESS_OCCUPIED;
+
+                  IF (_MessageLevel > E_MessageType.eMessageInfo)
+                  THEN
+                    _stMsg.eType              := E_MessageType.eMessageVerbose;
+                    _stMsg.eSubdevice         := e_Subdevice.Instance_ProcessByQueue;
+                    _stMsg.iErrorNumber       := TO_DINT(_StationState.rMoverModPos);
+                    _stMsg.sText              := concat(TO_STRING(_eStateInstance), ': MoverModPos: ');
+                    _stMsg.sText              := concat(_stMsg.sText, TO_STRING(_eStateProgress));
+                    f_MessageSet(_stMsg);
+                  END_IF
+                END_IF
+              END_IF
+          END_CASE
+        END_CASE
+    END_CASE
+    // E_INSTANCE_STATE.ENABLED:
+    //-------------------------------------------------------------------------
+    CASE _eStateProgress
+    OF
+      E_PROGRESS.PROGRESS_OCCUPIED:
+        CASE _stCollectorState.State
+        OF
+          E_PROCESS_STATE.PROCESS_STATIONS_INFEED:
+          CASE _stCollectorState.Result
+          OF
+            E_PROGRESS.PROGRESS_BUSY:
+              //----------------------------------
+              //  wait for command from higher up
+              //----------------------------------
+              CASE _eCmd                      // check for proceed command
+              OF
+                E_INSTANCE_CMD.DISABLE:
+                  _stCollectorCtrl.Cmd        := E_PROCESS_CTRL.PROCESS_DISABLE;
+                  _eStateInstance             := E_INSTANCE_STATE.DISABLED;
+                  _eStateProgress             := E_PROGRESS.PROGRESS_INIT;
+
+                E_INSTANCE_CMD.PROCEED:
+                  _stCollectorCtrl.Cmd        := E_PROCESS_CTRL.PROCESS_STATIONS_ENTER; // Infeed has work to do, let mover enter
+                  _eStateProgress             := E_PROGRESS.PROGRESS_STARTUP;           // go check start of my process
+
+                E_INSTANCE_CMD.FINISH:
+                  _stCollectorCtrl.Cmd        := E_PROCESS_CTRL.PROCESS_STATIONS_SEND; // no work, send mover
+
+                  _eStateInstance             := E_INSTANCE_STATE.FINISH;
+                  _eStateProgress             := E_PROGRESS.PROGRESS_INIT;
+              END_CASE
+          END_CASE
+
+          E_PROCESS_STATE.PROCESS_STATIONS_NEST:
+          CASE _stCollectorState.Result
+          OF
+            E_PROGRESS.PROGRESS_BUSY:
+              //----------------------------------
+              //  wait for command from higher up
+              //----------------------------------
+              CASE _eCmd                      // check for proceed command
+              OF
+                E_INSTANCE_CMD.PROCEED:
+                  _stCollectorCtrl.Cmd        := E_PROCESS_CTRL.PROCESS_STATIONS_ENTER; // Infeed has work to do, let mover enter
+                  _eStateProgress             := E_PROGRESS.PROGRESS_STARTUP;           // go check start of my process
+              END_CASE
+          END_CASE
+        END_CASE
+    END_CASE
+    // E_INSTANCE_STATE.ENABLED:
+    //-------------------------------------------------------------------------
+    CASE _eStateProgress
+    OF
+      E_PROGRESS.PROGRESS_STARTUP:
+        CASE _stCollectorState.State
+        OF
+          E_PROCESS_STATE.PROCESS_START:
+          CASE _stCollectorState.Result
+          OF
+            E_PROGRESS.PROGRESS_BUSY:
+              // mover at PosStop[1] in standstill
+              // my process wants to work
+              _eStateInstance                 := E_INSTANCE_STATE.WORKING;   // go check if mover is in place
+              _eStateProgress                 := E_PROGRESS.PROGRESS_BUSY;   // reset substate
+
+              IF (_MessageLevel > E_MessageType.eMessageInfo)
+              THEN
+                _stMsg.eType                  := E_MessageType.eMessageVerbose;
+                _stMsg.eSubdevice             := e_Subdevice.Instance_ProcessByQueue;
+                _stMsg.iErrorNumber           := 0;
+                _stMsg.sText                  := concat(TO_STRING(_eStateInstance), ': ');
+                _stMsg.sText                  := concat(_stMsg.sText, TO_STRING(_eStateProgress));
+                f_MessageSet(_stMsg);
+              END_IF
+          END_CASE
+        END_CASE
+    END_CASE
+END_CASE
+//-----------------------------------------------------------------------------
+// WORKING:
+//  - wait for start
+//  - wait for done
+//-----------------------------------------------------------------------------
+CASE _eStateInstance
+OF
+  E_INSTANCE_STATE.WORKING:
+    //-------------------------------------------------------------------------
+    CASE _eStateProgress
+    OF
+      E_PROGRESS.PROGRESS_BUSY:
+        //----------------------------------
+        //  wait for command from higher up
+        //----------------------------------
+        CASE _eCmd
+        OF
+          E_INSTANCE_CMD.WORK:
+            _stCollectorCtrl.Cmd              := E_PROCESS_CTRL.PROCESS_DONE;
+            _eStateProgress                   := E_PROGRESS.PROGRESS_CHECK;
+
+            IF (_MessageLevel > E_MessageType.eMessageError)
+            THEN
+              _stMsg.eType                    := E_MessageType.eMessageInfo;
+              _stMsg.eSubdevice               := e_Subdevice.Instance_ProcessByQueue;
+              _stMsg.iErrorNumber             := 0;
+              _stMsg.sText                    := concat(TO_STRING(_eStateInstance), ': ');
+              _stMsg.sText                    := concat(_stMsg.sText, TO_STRING(_eStateProgress));
+              f_MessageSet(_stMsg);
+            END_IF
+
+          E_INSTANCE_CMD.FINISH:              // this will force the mover(s) out
+            _stCollectorCtrl.Cmd              := E_PROCESS_CTRL.PROCESS_START;
+
+            _eStateInstance                   := E_INSTANCE_STATE.FINISH;
+            _eStateProgress                   := E_PROGRESS.PROGRESS_INIT;
+
+            IF (_MessageLevel > E_MessageType.eMessageInfo)
+            THEN
+              _stMsg.eType                    := E_MessageType.eMessageVerbose;
+              _stMsg.eSubdevice               := e_Subdevice.Instance_ProcessByQueue;
+              _stMsg.iErrorNumber             := 0;
+              _stMsg.sText                    := concat(TO_STRING(_eStateInstance), ': ');
+              _stMsg.sText                    := concat(_stMsg.sText, TO_STRING(_eStateProgress));
+              f_MessageSet(_stMsg);
+            END_IF
+        END_CASE
+    END_CASE
+    //-------------------------------------------------------------------------
+    CASE _eStateProgress
+    OF
+      E_PROGRESS.PROGRESS_CHECK:
+        CASE _stCollectorState.State
+        OF
+          E_PROCESS_STATE.PROCESS_STATIONS_NEST:
+            _eStateInstance                   := E_INSTANCE_STATE.ENABLED;
+            _eStateProgress                   := E_PROGRESS.PROGRESS_PREPARE;
+
+          E_PROCESS_STATE.PROCESS_STATIONS_OUTFEED:
+          CASE _stCollectorState.Result
+          OF
+            E_PROGRESS.PROGRESS_BUSY:
+              _eStateProgress                 := E_PROGRESS.PROGRESS_OCCUPIED;
+          END_CASE
+        END_CASE
+    END_CASE
+    //-------------------------------------------------------------------------
+    CASE _eStateProgress
+    OF
+      E_PROGRESS.PROGRESS_OCCUPIED:
+        //----------------------------------
+        //  wait for command from higher up
+        //----------------------------------
+        CASE _eCmd
+        OF
+          E_INSTANCE_CMD.FINISH:
+            _eStateInstance                   := E_INSTANCE_STATE.FINISH;
+            _eStateProgress                   := E_PROGRESS.PROGRESS_INIT;
+
+            IF (_MessageLevel > E_MessageType.eMessageInfo)
+            THEN
+              _stMsg.eType                    := E_MessageType.eMessageVerbose;
+              _stMsg.eSubdevice               := e_Subdevice.Instance_ProcessByQueue;
+              _stMsg.iErrorNumber             := 0;
+              _stMsg.sText                    := concat(TO_STRING(_eStateInstance), ': ');
+              _stMsg.sText                    := concat(_stMsg.sText, TO_STRING(_eStateProgress));
+              f_MessageSet(_stMsg);
+            END_IF
+        END_CASE
+    END_CASE
+END_CASE
+//-----------------------------------------------------------------------------
+// FINISH:
+//  - write target to XtsStation
+//  - command outfeed of mover
+//  - check to proceed
+//-----------------------------------------------------------------------------
+CASE _eStateInstance
+OF
+  E_INSTANCE_STATE.FINISH:
+    //-------------------------------------------------------------------------
+    CASE _eStateProgress
+    OF
+      E_PROGRESS.PROGRESS_INIT:
+      _eStateProgress                         := E_PROGRESS.PROGRESS_BUSY;
+      // mover to target
+      _nTargetIndex[1]  := TO_USINT(_nTargetStation);
+  
+      _ItfProcessCollector[_nProcess].TargetIndex := _nTargetIndex; // write Xts target onto my ProcessCollector interface
+      _ItfProcessCollector[_nProcess].TargetMask  := _wTargetMask;
+    END_CASE
+    //-------------------------------------------------------------------------
+    CASE _eStateProgress
+    OF
+      E_PROGRESS.PROGRESS_BUSY:
+        CASE _stCollectorState.State
+        OF
+          E_PROCESS_STATE.PROCESS_DONE,
+          E_PROCESS_STATE.PROCESS_STATIONS_OUTFEED: // check my process' state
+          CASE _stCollectorState.Result
+          OF
+            E_PROGRESS.PROGRESS_BUSY:
+              // now data is prepared and copied to the right places
+              _stCollectorCtrl.Cmd            := E_PROCESS_CTRL.PROCESS_STATIONS_OUTFEED; // release the kraken!
+              _eStateProgress                 := E_PROGRESS.PROGRESS_DONE;
+
+              IF (_MessageLevel > E_MessageType.eMessageInfo)
+              THEN
+                _stMsg.eType                  := E_MessageType.eMessageVerbose;
+                _stMsg.eSubdevice             := e_Subdevice.Instance_ProcessByQueue;
+                _stMsg.iErrorNumber           := _nProcess;
+                _stMsg.sText                  := concat(TO_STRING(_eStateInstance), ': ');
+                _stMsg.sText                  := concat(_stMsg.sText, TO_STRING(_eStateProgress));
+                f_MessageSet(_stMsg);
+              END_IF
+          END_CASE
+        END_CASE
+    END_CASE
+    //-------------------------------------------------------------------------
+    CASE _eStateProgress
+    OF
+      E_PROGRESS.PROGRESS_DONE:
+        CASE _stCollectorState.State
+        OF
+          E_PROCESS_STATE.PROCESS_DISABLE:
+            IF (_MessageLevel > E_MessageType.eMessageVerbose)
+            THEN
+              _stMsg.eType                    := E_MessageType.eMessageSentient;
+              _stMsg.eSubdevice               := e_Subdevice.Instance_ProcessByQueue;
+              _stMsg.iErrorNumber             := 0;
+              _stMsg.sText                    := concat(TO_STRING(_eStateInstance), ': ');
+              _stMsg.sText                    := concat(_stMsg.sText, TO_STRING(_eStateProgress));
+              f_MessageSet(_stMsg);
+            END_IF
+    
+            IF (_MessageLevel = E_MessageType.eMessageBatch)
+            THEN
+              _stMsg.eType                    := E_MessageType.eMessageBatch;
+              _stMsg.eSubdevice               := e_Subdevice.Instance_ProcessByQueue;
+              _stMsg.iErrorNumber             := _StationState.nMoverId;
+              _stMsg.sText                    := concat(TO_STRING(_eStateProgress), ': ');
+              _stMsg.sText                    := concat(_stMsg.sText, TO_STRING(e_message_batch.MSG_BATCH_JOB_DONE));
+              f_MessageSet(_stMsg);
+            END_IF
+
+            _eStateInstance                   := E_INSTANCE_STATE.DISABLED;
+            _eStateProgress                   := E_PROGRESS.PROGRESS_INIT;
+        END_CASE
+    END_CASE
+END_CASE
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+_stInstanceState[_nProcess].ProcessIdentity   := _nProcess;
+_stInstanceState[_nProcess].ProcessState      := _eStateInstance;
+_stInstanceState[_nProcess].ProcessProgress   := _eStateProgress;
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+_stInstanceState[_nProcess].CollectorState    := _stCollectorState.State;
+_stInstanceState[_nProcess].CollectorProgress := _stCollectorState.Result;
+_stInstanceState[_nProcess].CollectorCheck    := _stCollectorState.Check;
+_stInstanceState[_nProcess].StationCount      := _ItfProcessCollector[_nProcess].StationCount;
+_stInstanceState[_nProcess].QueueProcessCount := _ItfProcessCollector[_nProcess].QueueProcessCount;
+_stInstanceState[_nProcess].ListCount         := to_uint(_ItfProcessList[_nProcess].Count);
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+Cycle                                         := E_PROGRESS.PROGRESS_WORKING;
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="ProcessTarget" Id="{b077784e-b819-4f39-80f3-78f11fa3aa33}">
+      <Declaration><![CDATA[PROPERTY ProcessTarget : E_INSTANCE]]></Declaration>
+      <Get Name="Get" Id="{61b4fc50-4ba2-4745-9222-e7d375dd0555}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[ProcessTarget := _nProcessTarget;
+]]></ST>
+        </Implementation>
+      </Get>
+      <Set Name="Set" Id="{666ef3b7-bdda-48a0-979d-be8e3c6a8c09}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[_nProcessTarget := ProcessTarget;
+]]></ST>
+        </Implementation>
+      </Set>
+    </Property>
+    <Property Name="TargetNestMask" Id="{344eb087-b883-4a5a-858e-9a263212ea8a}">
+      <Declaration><![CDATA[PROPERTY TargetNestMask : byte]]></Declaration>
+      <Get Name="Get" Id="{7e31722e-d69d-4e21-ba1f-726719ba5aa5}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[TargetNestMask := _wTargetMask;
+]]></ST>
+        </Implementation>
+      </Get>
+      <Set Name="Set" Id="{6c4d2b0a-a9c5-4b87-8164-ef9e4449b8e1}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[_wTargetMask := TargetNestMask;
+]]></ST>
+        </Implementation>
+      </Set>
+    </Property>
+    <LineIds Name="fb_ProcessByQueue">
+      <LineId Id="1" Count="0" />
+    </LineIds>
+    <LineIds Name="fb_ProcessByQueue.Clear">
+      <LineId Id="1" Count="6" />
+    </LineIds>
+    <LineIds Name="fb_ProcessByQueue.Cycle">
+      <LineId Id="1" Count="631" />
+    </LineIds>
+    <LineIds Name="fb_ProcessByQueue.ProcessTarget.Get">
+      <LineId Id="1" Count="1" />
+    </LineIds>
+    <LineIds Name="fb_ProcessByQueue.ProcessTarget.Set">
+      <LineId Id="1" Count="1" />
+    </LineIds>
+    <LineIds Name="fb_ProcessByQueue.TargetNestMask.Get">
+      <LineId Id="1" Count="1" />
+    </LineIds>
+    <LineIds Name="fb_ProcessByQueue.TargetNestMask.Set">
+      <LineId Id="1" Count="1" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

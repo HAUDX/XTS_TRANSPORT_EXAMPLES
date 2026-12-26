@@ -37,20 +37,11 @@ VAR_GLOBAL
   // ROCKER example processes.
   //-----------------------------------
   //-----------------------------------------------------------------------------------------------
-  InstanceDistributorInfeed         : fb_DistributorByTicket;
-  InstanceInfeed                    : fb_ProcessByTicket;
+  DistributorByQueue                : ARRAY[1..MAX_PROCESS] OF fb_DistributorByQueue;
+  ProcessByQueue                    : ARRAY[1..MAX_PROCESS] OF fb_ProcessByQueue;
 
-  InstanceDistributorFree           : fb_DistributorByTicket;
-  InstanceFree                      : fb_ProcessByTicket;
-
-  InstanceDistributorHousing        : fb_DistributorByTicket;
-  InstanceHousing                   : fb_ProcessByTicket;
-
-  InstanceDistributorRocker         : fb_DistributorByTicket;
-  InstanceRocker                    : fb_ProcessByTicket;
-
-  InstanceDistributorCheck          : fb_DistributorByTicket;
-  InstanceCheck                     : fb_ProcessByTicket;
+  DistributorByTicket               : ARRAY[1..MAX_PROCESS] OF fb_DistributorByTicket;
+  ProcessByTicket                   : ARRAY[1..MAX_PROCESS] OF fb_ProcessByTicket;
 
   //-----------------------------------------------------------------------------------------------
   // fb_Instance control and state
@@ -59,6 +50,15 @@ VAR_GLOBAL
   InstanceCtrl                      : ARRAY[1..MAX_PROCESS] OF ST_INSTANCE_CTRL;
   InstanceState                     : ARRAY[1..MAX_PROCESS] OF ST_INSTANCE_STATE;
 
+  //-----------------------------------------------------------------------------------------------
+  // Instance parameters
+  //-----------------------------------------------------------------------------------------------
+  ItfInstances                      : ARRAY[1..MAX_PROCESS] OF I_XtsTransport_Instance;
+
+  //-----------------------------------------------------------------------------------------------
+  // Instance parameters
+  //-----------------------------------------------------------------------------------------------
+  InstanceParameter                 : ARRAY[1..MAX_PROCESS] OF ST_INSTANCE_PARAMETER;
 
   //-----------------------------------------------------------------------------------------------
   // Linked List instances

@@ -78,10 +78,19 @@
     <Compile Include="APPLICATION\_types\Instance\E_INSTANCE_STATE.TcDUT">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="APPLICATION\_types\Instance\E_INSTANCE_TYPE.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Include="APPLICATION\_types\Instance\fb_Instance.TcPOU">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="APPLICATION\_types\Instance\I_XtsTransport_Instance.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Include="APPLICATION\_types\Instance\ST_INSTANCE_CTRL.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\Instance\ST_INSTANCE_PARAMETER.TcDUT">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="APPLICATION\_types\Instance\ST_INSTANCE_STATE.TcDUT">
@@ -127,6 +136,9 @@
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="APPLICATION\_types\TransportPrimitives\fb_DistributorByTicket.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="APPLICATION\_types\TransportPrimitives\fb_ProcessByQueue.TcPOU">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="APPLICATION\_types\TransportPrimitives\fb_ProcessByTicket.TcPOU">

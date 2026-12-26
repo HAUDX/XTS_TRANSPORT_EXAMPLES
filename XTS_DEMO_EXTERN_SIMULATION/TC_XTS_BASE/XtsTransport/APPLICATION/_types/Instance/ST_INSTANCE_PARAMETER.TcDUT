@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.20">
+  <DUT Name="ST_INSTANCE_PARAMETER" Id="{5aefbf3e-e042-476d-8c7c-2ce4f777c53a}">
+    <Declaration><![CDATA[TYPE ST_INSTANCE_PARAMETER :
+STRUCT
+  Name                  : STRING(30);       // description only
+  InstanceType          : E_INSTANCE_TYPE;
+  ProcessTarget         : E_INSTANCE;       // default static target, the ticket instances require this for startup to be correct
+
+  StationFirst          : UINT; // start index of range, required by the underlying collector
+  StationLast           : UINT; // end   index of range, required by the underlying collector
+
+  // How should the range work?
+  // - behind these positions the Instance has opportunity to change movement of the mover
+  //    - distribute  --> quick handshake and switch dyn constraints on the fly
+  //    - process     --> infeed to process mover
+  //    - do nothing  --> mover stops at WaitPos of underlying stations, waiting for infeed and work
+  //
+  // note: for processes the range has to encompass the physical space of all substations
+  //        why? - since a process may have stations that vary in their WaitPos, 
+  //                the Instance must be able to see the mover for every station in the process.
+  //---------------------------------------------------------------------------------------------
+  //  - modulo turn crossing is valid: CheckRangeStart > CheckRangeEnd)
+  //---------------------------------------------------------------------------------------------
+  CheckRangeStart       : REAL; // check position start, so the instance is waiting for the mover to cross this line and then starts altering its dyn properties (velo, position)
+  CheckRangeEnd         : REAL; // upper ceiling of the position check, for parallel processes with unique WaitPos, the position range must envelope the working positions of this process
+
+  // nest mask for ProcessByQueue (1 to 1) instances
+  //  - mask is read for every mover, so during DISABLE you can switch this mask
+  TargetNestMask        : BYTE; // this is intended for use with ProcessByQueue type if a static nest mask suits your application, otherwise I would switch to using a DistributorByTicket & ProcessByTicket pair, in the ticket you have full control over the masks.
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

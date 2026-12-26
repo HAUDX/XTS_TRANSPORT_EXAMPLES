@@ -1,27 +1,29 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.20">
-  <POU Name="fb_DistributorByTicket" Id="{fdb48803-2b1f-4ceb-aa04-09850d16cf09}" SpecialFunc="None">
+  <POU Name="fb_DistributorByTicket" Id="{f9102fc3-cab8-4cc7-89a3-294a96e2fae5}" SpecialFunc="None">
     <Declaration><![CDATA[//---------------------------------------------------------------------------------------------------------------
 //
 //  HAUD 2026.10.20
 //
 //
 //  fb_DistributorByTicket
-//  - uses 1 XtsStation via _ItfProcessCollector
-//  - this instance checks its process list for an entry (Count > 0)
-//      - pops ticket data from top of the list (GetHead)
-//      - sends the mover to target stations according to bitmask in ST_PROCESS_DATA.wTarget
+//  - uses 1 XtsStation via _ItfProcessCollector (StationCount = 1)
+//  - checks its process list for a ticket (Count > 0) and reads head data (GetHead)
+//  - fans movers out back-to-front (StationLast to StationFirst) according to ST_PROCESS_DATA.Target
+//    and stamps ST_PROCESS_DATA.NestMask onto every dispatched mover ("one mask to rule them all!")
+//  - deletes head ticket (RemoveHeadValue) once all bits in Target are cleared
+//  - ProcessTarget is used as a startup plausibility default and overwritten by each incoming ticket
 //
-//  - inherits fb_Instance, which provides a design pattern in order to build different specific processes in a structured way
-//  - used for targeting movers to predetermined bitmask of substations (one to many)
+//  - the sequence:
+//      enable    [enables, detects ticket, and distributes all movers in Target autonomously],
+//      disable   [acknowledges FINISH / PROGRESS_DONE and returns to DISABLED]
 //
-//
-//  - constructed with fb_Instance main state (_eState) in addition to a substate (_eStateProgress)
-//  - substate enables to handle procedures within main state by preventing race conditions 
-//    with the help of small steps and decisions with clear separation from each other 
+//  - inherits fb_Instance, which provides a design pattern to build specific processes in a structured way
+//  - constructed with fb_Instance main state (_eStateInstance) and substate (_eStateProgress)
+//    to prevent race conditions with small, clearly separated steps
 //
 //---------------------------------------------------------------------------------------------------------------//
-// This SOFTWARE is provided as an Exemple by THE PROVIDER "as is" and "with all faults." THE PROVIDER makes no  //
+// This SOFTWARE is provided as an Example by THE PROVIDER "as is" and "with all faults." THE PROVIDER makes no  //
 // representations or warranties of any kind concerning the safety, suitability, lack of viruses, inaccuracies,  //
 // typographical errors, or other harmful components of this SOFTWARE. There are inherent dangers in the use of  //
 // any software, and you are solely responsible for determining whether this SOFTWARE is compatible with your    //
@@ -56,13 +58,35 @@ VAR
 END_VAR
 ]]></Declaration>
     <Implementation>
-      <ST><![CDATA[//-----------------------------------------------------------------------------
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="Clear" Id="{c8c685e9-8417-4661-b8d4-16f23dbae80f}">
+      <Declaration><![CDATA[METHOD Clear : BOOL
+VAR_INPUT
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[memset(ADR(_nTargetIndex), 0, SIZEOF(_nTargetIndex));
+
+//_eStateInstance                         := E_INSTANCE_STATE.DISABLED;
+_eStateProgress                 := E_PROGRESS.PROGRESS_INIT;
+
+Clear                           := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Cycle" Id="{9eb2a179-f6dd-456a-9258-e6d341861fc8}">
+      <Declaration><![CDATA[METHOD Cycle : E_PROGRESS
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[//-----------------------------------------------------------------------------
 //-----------------------------------------------------------------------------
 // check pointer and interface
 // connect Ctrl/State to _ItfProcessCollector
 // set message device identification
 //-----------------------------------------------------------------------------
 IF NOT Check() THEN 
+  Cycle                                       := E_PROGRESS.PROGRESS_ERROR;
   RETURN; 
 END_IF
 //-----------------------------------------------------------------------------
@@ -93,7 +117,7 @@ END_IF
 _StationState                                 := _ItfProcessCollector[_nProcess].GetStationState  (_ItfProcessCollector[_nProcess].StationLast);
 //-----------------------------------------------------------------------------
 //-----------------------------------------------------------------------------
-// state machine for BufferInfeed work
+// state machine for sending a mover to its process
 //-----------------------------------------------------------------------------
 CASE _eStateInstance
 OF
@@ -118,54 +142,62 @@ OF
         IF (_nProcessTarget > 0) AND
            (_nProcessTarget < E_INSTANCE.INSTANCE_MAX)
         THEN
-          _eStateProgress                     := E_PROGRESS.PROGRESS_INIT;
+          IF (_ItfProcessCollector[_nProcess].StationCount = 1)
+          THEN
+            _eStateProgress                   := E_PROGRESS.PROGRESS_INIT;
+          END_IF
         END_IF
 
     // E_INSTANCE_STATE.INIT:
     //-------------------------------------------------------------------------
       E_PROGRESS.PROGRESS_INIT:
-        IF NOT (_nProcessTarget > 0) OR
-           NOT (_nProcessTarget < E_INSTANCE.INSTANCE_MAX)
+        IF (_stCollectorState.Check = E_PROCESS_CHECK.CHECK_DONE)
         THEN
-          _eStateProgress                     := E_PROGRESS.PROGRESS_ERROR;
-
-        ELSE
           _eStateProgress                     := E_PROGRESS.PROGRESS_BUSY;
         END_IF
 
     // E_INSTANCE_STATE.INIT:
     //-------------------------------------------------------------------------
       E_PROGRESS.PROGRESS_BUSY:
-        // wait for process collector check to be done
-        //  - checks range of XtsStations
-        //  - checks count of XtsStations
+        IF NOT (_nProcessTarget > 0) OR
+           NOT (_nProcessTarget < E_INSTANCE.INSTANCE_MAX)
+        THEN
+          // an invalid target you must have not
+          _eStateProgress                     := E_PROGRESS.PROGRESS_ERROR;
+        ELSE
+          IF NOT (_ItfProcessCollector[_nProcess].StationCount = 1)
+          THEN
+            // a single station you must have
+            _eStateProgress                   := E_PROGRESS.PROGRESS_ERROR;
+
+            _stMsg.eType                      := E_MessageType.eMessageError;
+            _stMsg.eSubdevice                 := e_Subdevice.Instance_DistributorByTicket;
+            _stMsg.iErrorNumber               := _ItfProcessCollector[_nProcess].StationCount;
+            _stMsg.sText                      := concat(TO_STRING(_eStateInstance), ': StationCount: ');
+            _stMsg.sText                      := concat(_stMsg.sText, TO_STRING(_eStateProgress));
+            f_MessageSet(_stMsg);
+
+          ELSE
+            _eStateProgress                   := E_PROGRESS.PROGRESS_PREPARE;
+          END_IF
+        END_IF
+
+    // E_INSTANCE_STATE.INIT:
+    //-------------------------------------------------------------------------
+      E_PROGRESS.PROGRESS_PREPARE:
+        // wait for my process collector check (_State.Check) to be done
         IF (_stCollectorState.Check = E_PROCESS_CHECK.CHECK_DONE)
         THEN
           _eInit                              := _ItfProcessCollector[_nProcess].Init(TRUE);
   
           IF (_eInit = E_PROGRESS.PROGRESS_DONE)
           THEN
-            IF NOT (_nProcessTarget > 0) OR
-               NOT (_nProcessTarget < E_INSTANCE.INSTANCE_MAX)
-            THEN
-              // an invalid target you must have not
-              _eStateProgress                 := E_PROGRESS.PROGRESS_ERROR;
+            _ItfProcessCollector[_nProcess].Init(FALSE);
 
-              _stMsg.eType                    := E_MessageType.eMessageError;
-              _stMsg.eSubdevice               := e_Subdevice.Instance_DistributorByTicket;
-              _stMsg.iErrorNumber             := _nProcessTarget;
-              _stMsg.sText                    := concat(TO_STRING(_eStateInstance), ': ProcessTarget: ');
-              _stMsg.sText                    := concat(_stMsg.sText, TO_STRING(_eStateProgress));
-              f_MessageSet(_stMsg);
-
-            ELSE
-              _ItfProcessCollector[_nProcess].Init(FALSE); // clear init procedure
-
-              // initialization of BufferInfeed: _ItfProcessCollector with XtsStation
-              _stCollectorCtrl.Cmd            := E_PROCESS_CTRL.PROCESS_DISABLE;  // switch off _ItfProcessCollector and XtsStation
-              _eStateProgress                 := E_PROGRESS.PROGRESS_INIT;        // clear sub state
-              _eStateInstance                 := E_INSTANCE_STATE.DISABLED;       // switch to disabled as default after startup
-            END_IF
+            // initialization of Infeed: _ItfProcessCollector with XtsStation
+            _stCollectorCtrl.Cmd              := E_PROCESS_CTRL.PROCESS_DISABLE;  // first, switch off _ItfProcessCollector and XtsStation
+            _eStateProgress                   := E_PROGRESS.PROGRESS_INIT;        // clear sub state
+            _eStateInstance                   := E_INSTANCE_STATE.DISABLED;       // switch to disabled as default after startup
           END_IF
         END_IF
     END_CASE
@@ -358,7 +390,7 @@ OF
             E_PROGRESS.PROGRESS_BUSY:         // busy from _State.Result means, waiting for input
               // now the preparation for the target process may begin
               _stCollectorCtrl.Cmd               := E_PROCESS_CTRL.PROCESS_ENABLE; // switch on my state machine in _ItfProcessCollector
-              _stCollectorCtrl.ActivateStation   := 1;                             // enable my XtsStation in _ItfProcessCollector (BufferInfeed has only one XtsStation)
+              _stCollectorCtrl.ActivateStation   := 1;                             // enable XtsStation
 
               _eStateInstance                 := E_INSTANCE_STATE.ENABLED;         // go check if my process is switched on
               _eStateProgress                 := E_PROGRESS.PROGRESS_INIT;         // reset substate
@@ -395,8 +427,7 @@ OF
           CASE _stCollectorState.Result
           OF
             E_PROGRESS.PROGRESS_BUSY:
-              // now my process and all XtsStations within are switched on
-              // check infeed into my process
+              // now my process and XtsStation are switched on
               _stCollectorCtrl.Cmd            := E_PROCESS_CTRL.PROCESS_STATIONS_SEND; // tells my process to go check the infeed
               _eStateProgress                 := E_PROGRESS.PROGRESS_BUSY; // go check how the infeed into my process is doing
 
@@ -475,7 +506,7 @@ OF
       // get target index for mover from process list entry
       FOR _idx := _nTargetStationLast TO _nTargetStationFirst BY(-1)
       DO
-        IF (ItfProcessCollector[_nPrc].BitGet(_stProcessData.Target, _idx-_nTargetStationFirst))
+        IF (_ItfProcessCollector[_nPrc].BitGet(_stProcessData.Target, _idx-_nTargetStationFirst))
         THEN
           _eStateProgress                     := E_PROGRESS.PROGRESS_BUSY;
 
@@ -575,7 +606,7 @@ OF
                 // IF you land here, there is something wrong with initialization or configuration of the linked list
                 _eStateProgress               := E_PROGRESS.PROGRESS_ERROR;
               ELSE
-                _eStateProgress               := E_PROGRESS.PROGRESS_WORKING; // job is done, now go and write ticket to _nTargetProcess
+                _eStateProgress               := E_PROGRESS.PROGRESS_WORKING;
 
                 IF (_MessageLevel > E_MessageType.eMessageError)
                 THEN
@@ -649,26 +680,14 @@ _stInstanceState[_nProcess].QueueProcessCount := _ItfProcessCollector[_nProcess]
 _stInstanceState[_nProcess].ListCount         := TO_UINT(_ItfProcessList[_nProcess].Count);
 //-----------------------------------------------------------------------------
 //-----------------------------------------------------------------------------
-]]></ST>
-    </Implementation>
-    <Method Name="Clear" Id="{921a8291-754d-4c25-b572-7ec8851eb800}">
-      <Declaration><![CDATA[METHOD Clear : BOOL
-VAR_INPUT
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[memset(ADR(_nTargetIndex), 0, SIZEOF(_nTargetIndex));
-
-//_eStateInstance                         := E_INSTANCE_STATE.DISABLED;
-_eStateProgress                 := E_PROGRESS.PROGRESS_INIT;
-
-Clear                           := TRUE;
-]]></ST>
+Cycle                                         := E_PROGRESS.PROGRESS_WORKING;
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------]]></ST>
       </Implementation>
     </Method>
-    <Property Name="ProcessTarget" Id="{ab338f90-e22c-44a0-a97b-95c502c7bcfc}">
+    <Property Name="ProcessTarget" Id="{7ca6832e-06db-40bf-bfd5-488b90fc37b6}">
       <Declaration><![CDATA[PROPERTY ProcessTarget : E_INSTANCE]]></Declaration>
-      <Get Name="Get" Id="{8e4042b9-81f8-44ae-94e9-06c0eceb5838}">
+      <Get Name="Get" Id="{1b002d69-77d8-409a-ba58-82d70648d227}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -677,7 +696,7 @@ END_VAR
 ]]></ST>
         </Implementation>
       </Get>
-      <Set Name="Set" Id="{65269bf5-ac7e-4736-8109-729e8aefb293}">
+      <Set Name="Set" Id="{0d9e832e-ebcb-4bd8-9c5e-6575b2bd4c8a}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -688,15 +707,13 @@ END_VAR
       </Set>
     </Property>
     <LineIds Name="fb_DistributorByTicket">
-      <LineId Id="643" Count="405" />
-      <LineId Id="1050" Count="132" />
-      <LineId Id="1192" Count="1" />
-      <LineId Id="1203" Count="8" />
-      <LineId Id="1213" Count="42" />
-      <LineId Id="597" Count="0" />
+      <LineId Id="1" Count="0" />
     </LineIds>
     <LineIds Name="fb_DistributorByTicket.Clear">
       <LineId Id="1" Count="6" />
+    </LineIds>
+    <LineIds Name="fb_DistributorByTicket.Cycle">
+      <LineId Id="1" Count="603" />
     </LineIds>
     <LineIds Name="fb_DistributorByTicket.ProcessTarget.Get">
       <LineId Id="1" Count="1" />

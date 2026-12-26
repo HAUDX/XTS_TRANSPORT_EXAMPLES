@@ -1,9 +1,9 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.20">
-  <POU Name="fb_Instance" Id="{8b8bf713-0d19-477c-a3e6-634f0bf2a601}" SpecialFunc="None">
+  <POU Name="fb_Instance" Id="{78bc4cec-4947-49ee-8c8f-d902595f9c76}" SpecialFunc="None">
     <Declaration><![CDATA[//---------------------------------------------------------------------------------------------------------------
 //
-//  HAUD 2026.11.23
+//  HAUD 2026.12.23
 //
 //
 //---------------------------------------------------------------------------------------------------------------
@@ -25,8 +25,6 @@
 //    - checking of queues
 //    - handshaking ranges of stations
 //      - automate handshake sequences with the collectors
-//    - letting the stations write station tickets
-//    - writing of process tickets
 //
 //  How an Instance is supposed to work:
 //  - An Instance is of the same nature as a fb_StationProcess.Cycle / fb_ProcessCollector.Cycle
@@ -55,11 +53,16 @@
 //        - there will be flowcharts for the existing extensions.
 //
 //---------------------------------------------------------------------------------------------------------------
-//  - there are already 3 primitives available
+//  - there are already 4 primitives available
+//
 //    - [1 to 1] DistributorByQueue
 //      - a single station for 
 //        - fly-by and change dynamics
 //        - simple one stop
+//
+//    - [1 to 1] ProcessByQueue
+//      - a single station for 
+//      - single and nested stops
 //
 //    - [1 to m] DistributorByTicket
 //      - a single station with ticket inbox check for
@@ -68,7 +71,8 @@
 //    - [m to 1] ProcessByTicket
 //      - a range of stations handling a stationary process with ticket inbox
 //      - single and nested stops
-//      - sends movers to a single target (distributor)
+//      - sends movers to a single target (distributor or *ByQueue primitive)
+//
 //---------------------------------------------------------------------------------------------------------------
 //
 //---------------------------------------------------------------------------------------------------------------
@@ -158,7 +162,7 @@
 // of your equipment and backup of your data, and THE PROVIDER will not be liable for any damages you may suffer //
 // in connection with using, modifying, or distributing this SOFTWARE.                                           //
 //---------------------------------------------------------------------------------------------------------------//
-FUNCTION_BLOCK ABSTRACT fb_Instance
+FUNCTION_BLOCK ABSTRACT fb_Instance IMPLEMENTS I_XtsTransport_Instance
 VAR
   // process index
   _nProcess               : E_INSTANCE;           // whoami
@@ -202,8 +206,8 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Folder Name="properties" Id="{e0ab636a-e016-4dc3-9da5-c4c83be879a2}" />
-    <Method Name="Check" Id="{ea70fec5-8e4c-4a18-bc24-a8a48bf4c9ba}">
+    <Folder Name="properties" Id="{4de88d29-91f0-4968-aa61-6ef8f4dead0b}" />
+    <Method Name="Check" Id="{1f153457-7d9b-4645-b8eb-4d87ba2a72c0}">
       <Declaration><![CDATA[METHOD Check : BOOL // call this method in the extending/inheriting class
 ]]></Declaration>
       <Implementation>
@@ -288,9 +292,9 @@ Check                     := TRUE;
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="CheckPositionEnd" Id="{39a745c4-d46e-4ec5-85d5-4d47710e8df9}" FolderPath="properties\">
+    <Property Name="CheckPositionEnd" Id="{f8e71ff6-a34e-416c-b8e5-f97d0f321b7d}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY CheckPositionEnd : lreal // end of the position window to execute logic (should be higher than the WaitPos this instance is working on)]]></Declaration>
-      <Get Name="Get" Id="{4f43bf97-91dc-4778-9c82-2db2c3d40de7}">
+      <Get Name="Get" Id="{2f5b2d48-5735-48f6-b070-a58b57f01cb6}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -299,7 +303,7 @@ END_VAR
 ]]></ST>
         </Implementation>
       </Get>
-      <Set Name="Set" Id="{cc26a1c7-76c6-44cb-b492-892203909b98}">
+      <Set Name="Set" Id="{47c618c5-21f7-4589-81ba-5e401c7777c1}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -309,9 +313,9 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="CheckPositionStart" Id="{95691b91-6402-4759-9255-8f316b33d07a}" FolderPath="properties\">
+    <Property Name="CheckPositionStart" Id="{22cbde15-df15-4718-9de1-4656eff761ee}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY CheckPositionStart : lreal // start of the position window to execute instance logic]]></Declaration>
-      <Get Name="Get" Id="{881d9ee6-ff79-4991-9028-ea85296f08a8}">
+      <Get Name="Get" Id="{60e8bf2e-cfef-4236-a0b9-f2f82707617f}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -320,7 +324,7 @@ END_VAR
 ]]></ST>
         </Implementation>
       </Get>
-      <Set Name="Set" Id="{bd022196-9254-4d8b-a431-a96b7daf45bb}">
+      <Set Name="Set" Id="{3a7bdaaf-ff83-4a19-ad20-087cd5eb2773}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -330,7 +334,7 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Method Name="CmdLog" Id="{4c90b45a-66ec-4e9d-99dd-6f6bc088882c}">
+    <Method Name="CmdLog" Id="{0416c293-79d9-4777-b366-ffba819a6631}">
       <Declaration><![CDATA[METHOD CmdLog
 ]]></Declaration>
       <Implementation>
@@ -346,9 +350,9 @@ END_IF
 ]]></ST>
       </Implementation>
     </Method>
-    <Property Name="CollectorInterface" Id="{447f0f4a-9c6e-4554-a73e-58d1a597acae}" FolderPath="properties\">
+    <Property Name="CollectorInterface" Id="{0510e08e-ad7e-46be-9ada-b885c444375e}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY CollectorInterface : array[1..MAX_PROCESS] of I_ProcessCollector]]></Declaration>
-      <Set Name="Set" Id="{db483e33-3ea7-40eb-8217-4f07e561a834}">
+      <Set Name="Set" Id="{805f9597-d495-4a6f-98f3-6cf82316390b}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -358,9 +362,18 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="InstanceCtrl" Id="{7068b195-0c1e-4c6f-8edf-ceb4208cb39a}" FolderPath="properties\">
+    <Method Name="Cycle" Id="{7985ce8b-e3e8-403c-9935-23f9d8b06227}">
+      <Declaration><![CDATA[METHOD Cycle : E_PROGRESS
+VAR_INPUT
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="InstanceCtrl" Id="{d95fddce-aa70-4751-acc7-509f8b801f72}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY InstanceCtrl : REFERENCE TO ARRAY[1..MAX_PROCESS] OF ST_INSTANCE_CTRL]]></Declaration>
-      <Set Name="Set" Id="{8658934a-e3de-4992-aeb9-1d258f1b4803}">
+      <Set Name="Set" Id="{73c0d296-3843-4bf1-8bc8-b06859317c81}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -370,9 +383,9 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="InstanceState" Id="{9b2cb8a6-4b1f-450a-b771-dddecf1528dd}" FolderPath="properties\">
+    <Property Name="InstanceState" Id="{e0ee493a-58c0-4844-95f8-373e6254a1fc}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY InstanceState : REFERENCE TO ARRAY[1..MAX_PROCESS] OF ST_INSTANCE_STATE]]></Declaration>
-      <Set Name="Set" Id="{27ba499e-23cb-4791-a2d2-5fa5c6a7ccde}">
+      <Set Name="Set" Id="{0318588d-7428-4179-94d0-96e362ef1833}">
         <Declaration><![CDATA[
 VAR
 END_VAR
@@ -382,9 +395,9 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="MessageLevel" Id="{0e26d72f-7312-4871-b860-0add755ed938}" FolderPath="properties\">
+    <Property Name="MessageLevel" Id="{b3d65057-20aa-46f0-8208-987c14fef32d}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY MessageLevel : e_MessageType]]></Declaration>
-      <Get Name="Get" Id="{6cd15b3e-6e5e-4c2a-ae38-7c6bf6c6d51c}">
+      <Get Name="Get" Id="{139f45da-f3f9-4f55-89d0-39f1e7d0f6f5}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -393,7 +406,7 @@ END_VAR
 ]]></ST>
         </Implementation>
       </Get>
-      <Set Name="Set" Id="{1bb8fd2b-438b-41fb-b37f-9098f21c07ee}">
+      <Set Name="Set" Id="{7ad35b1f-e8ec-4ecc-8a7a-9840d8b6836c}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -410,9 +423,9 @@ END_IF]]></ST>
         </Implementation>
       </Set>
     </Property>
-    <Property Name="ProcessId" Id="{05589074-0deb-4fba-bf30-ce14fec69b20}" FolderPath="properties\">
+    <Property Name="ProcessId" Id="{d11a23c7-d553-4a68-a774-4599ed699b55}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY ProcessId : E_INSTANCE]]></Declaration>
-      <Get Name="Get" Id="{6e0686d8-38a6-4d3c-bb1b-199f6b0deba6}">
+      <Get Name="Get" Id="{2e2b93e5-f035-45c7-afaa-65a6945ca246}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -421,7 +434,7 @@ END_VAR
 ]]></ST>
         </Implementation>
       </Get>
-      <Set Name="Set" Id="{7c99657b-ebbd-43ee-9386-75d031355c00}">
+      <Set Name="Set" Id="{28052103-b9d6-4aaf-983d-202f2e510925}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -431,9 +444,9 @@ END_VAR
         </Implementation>
       </Set>
     </Property>
-    <Property Name="ProcessLinkedLists" Id="{61cf9dd9-8a7b-47ad-b72e-eb9b08fe30e7}" FolderPath="properties\">
+    <Property Name="ProcessLinkedLists" Id="{95a9c9f6-4c25-4933-a1e0-f710092fe005}" FolderPath="properties\">
       <Declaration><![CDATA[PROPERTY ProcessLinkedLists : ARRAY[1..max_process] OF I_Process_LinkedList]]></Declaration>
-      <Set Name="Set" Id="{844281b6-9eb9-436a-9e64-fb6e2966f9a3}">
+      <Set Name="Set" Id="{687d8b3b-e8d3-423c-8891-0a3f909b2acb}">
         <Declaration><![CDATA[VAR
 END_VAR
 ]]></Declaration>
@@ -444,7 +457,7 @@ END_VAR
       </Set>
     </Property>
     <LineIds Name="fb_Instance">
-      <LineId Id="2" Count="0" />
+      <LineId Id="1" Count="0" />
     </LineIds>
     <LineIds Name="fb_Instance.Check">
       <LineId Id="1" Count="78" />
@@ -466,6 +479,9 @@ END_VAR
     </LineIds>
     <LineIds Name="fb_Instance.CollectorInterface.Set">
       <LineId Id="1" Count="1" />
+    </LineIds>
+    <LineIds Name="fb_Instance.Cycle">
+      <LineId Id="1" Count="0" />
     </LineIds>
     <LineIds Name="fb_Instance.InstanceCtrl.Set">
       <LineId Id="1" Count="1" />

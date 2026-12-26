@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.20">
+  <Itf Name="I_XtsTransport_Instance" Id="{7920672e-06d4-4228-a2d7-e41eb812bd33}">
+    <Declaration><![CDATA[INTERFACE I_XtsTransport_Instance
+]]></Declaration>
+    <Method Name="Cycle" Id="{e2914593-705e-4f1e-ad83-906d37146992}">
+      <Declaration><![CDATA[METHOD Cycle : E_PROGRESS
+VAR_INPUT
+END_VAR
+]]></Declaration>
+    </Method>
+  </Itf>
+</TcPlcObject>

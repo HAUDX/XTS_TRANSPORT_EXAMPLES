@@ -61,9 +61,18 @@ VAR_GLOBAL
   //-----------------------------------------------------------------------------------------------
   // fb_Instance extension primitives
   //-----------------------------------------------------------------------------------------------
-  DistributorByTicket   : fb_DistributorByTicket;
-  ProcessByTicket       : fb_ProcessByTicket;
-  DistributorByQueue    : fb_DistributorByQueue;
+  DistributorByQueue    : ARRAY[1..MAX_PROCESS] OF fb_DistributorByQueue;
+  ProcessByQueue        : ARRAY[1..MAX_PROCESS] OF fb_ProcessByQueue;
+  DistributorByTicket   : ARRAY[1..MAX_PROCESS] OF fb_DistributorByTicket;
+  ProcessByTicket       : ARRAY[1..MAX_PROCESS] OF fb_ProcessByTicket;
+  //-----------------------------------------------------------------------------------------------
+  // Instance parameters
+  //-----------------------------------------------------------------------------------------------
+  ItfInstances          : ARRAY[1..MAX_PROCESS] OF I_XtsTransport_Instance;
+  //-----------------------------------------------------------------------------------------------
+  // Instance parameters
+  //-----------------------------------------------------------------------------------------------
+  InstanceParameter     : ARRAY[1..MAX_PROCESS] OF ST_INSTANCE_PARAMETER;
   //-----------------------------------------------------------------------------------------------
   // Linked List instances
   //-----------------------------------------------------------------------------------------------
